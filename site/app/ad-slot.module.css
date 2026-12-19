@@ -1,0 +1,36 @@
+.home, .chat {
+  --width: 728px;
+  --height: 90px;
+  display: grid;
+  width: min(100%, var(--width));
+  min-height: calc(var(--height) + 20px);
+  grid-template-rows: 20px var(--height);
+  margin-inline: auto;
+  color: var(--dim);
+  text-align: center;
+}
+.home { margin-top: clamp(30px, 4vw, 58px) }
+.chat { --width: 300px; --height: 250px; grid-area: ad }
+.home span, .chat span { font: 500 11px/16px "Segoe UI", sans-serif; letter-spacing: .045em }
+.space {
+  display: flex; justify-content: center; align-items: center; gap: 9px;
+  min-height: var(--height); border-radius: 12px;
+  background: color-mix(in srgb, var(--line) 20%, var(--panel));
+  outline: 1px dashed var(--line); outline-offset: -1px;
+  font-size: 14px; font-weight: 600;
+}
+.banner {
+  padding: 0;
+  overflow: hidden;
+  outline-style: solid;
+}
+.bannerImg {
+  display: block;
+  width: 100%;
+  height: var(--height);
+  object-fit: cover;
+}
+@media (max-width: 760px) {
+  .home, .chat { --width: 320px; --height: 50px }
+  .space { font-size: 13px }
+}

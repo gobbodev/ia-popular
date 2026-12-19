@@ -1,0 +1,53 @@
+/* Alterar a paleta inicial em DEFAULT_THEME, no arquivo app/palettes.tsx. */
+.site-root {
+  --sun: #ffce37;
+  --sky: #d9efdc;
+  --ridge: #9dd8c2;
+  --hill: #51b99c;
+  --water: #83d3cf;
+  --sea: #1c7ba2;
+  --leaf: #087c50;
+}
+[data-theme="bandeira"] {
+  color-scheme: light;
+  --bg: #f5fbf4;
+  --ink: #063e2e;
+  --accent: #007844;
+  --blue: #194aba;
+  --dim: #49645b;
+  --line: #c8ded0;
+  --panel: #ffffff;
+  --button-text: #fff;
+}
+[data-theme="eletrica"] {
+  color-scheme: dark;
+  --bg: #101f44;
+  --ink: #fff8df;
+  --accent: #ffda4a;
+  --strike: #367fe6;
+  --blue: #95c5ff;
+  --dim: #becdeb;
+  --line: #385482;
+  --panel: #192f59;
+  --button-text: #112449;
+  --sky: #22467c;
+  --leaf: #16976d;
+  --sea: #2d86c5;
+}
+[data-theme="jornal"] {
+  color-scheme: light;
+  --bg: #fbf1d9;
+  --ink: #27392c;
+  --accent: #206349;
+  --blue: #9f4021;
+  --dim: #645e4d;
+  --line: #d9c8a2;
+  --panel: #fff9ed;
+  --button-text: #fff9ed;
+  --sky: #efe0b6;
+  --ridge: #dfc688;
+  --hill: #a3ad78;
+  --water: #9dc4b9;
+  --sea: #478280;
+  --leaf: #376848;
+}

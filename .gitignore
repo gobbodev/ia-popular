@@ -1,0 +1,26 @@
+# Caches e artefatos Python / Unsloth
+__pycache__/
+*.py[cod]
+*.pyo
+unsloth_compiled_cache/
+
+# Pesos, adaptadores e checkpoints (ficam apenas no WSL2 em ~/ia-do-polvo)
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+*.ckpt
+runs/
+checkpoints/
+cache/
+
+# Chave secreta de cegamento da Etapa 3
+*blind-key*.json
+
+# Ambientes e sistema operacional
+.venv*/
+.DS_Store
+Thumbs.db
+
+temp/
