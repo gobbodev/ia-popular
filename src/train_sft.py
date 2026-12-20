@@ -25,7 +25,7 @@ import yaml
 
 # IMPORTANTE: Unsloth deve ser importado antes de transformers/trl/peft
 import unsloth  # noqa: F401
-from unsloth import FastLanguageModel
+from unsloth import FastLanguageModel, FastModel
 
 import bitsandbytes
 import datasets
@@ -36,7 +36,7 @@ import trl
 from datasets import load_dataset
 from huggingface_hub import HfApi
 from torch.utils.tensorboard import SummaryWriter
-from transformers import TrainerCallback
+from transformers import BitsAndBytesConfig, TrainerCallback
 from trl import SFTConfig, SFTTrainer
 
 
@@ -220,25 +220,64 @@ def main() -> None:
         hf_sha = "unavailable"
 
     t_load_start = time.perf_counter()
-    model, tokenizer = FastLanguageModel.from_pretrained(
-        model_name=model_name,
-        max_seq_length=max_seq_length,
-        dtype=None,
-        load_in_4bit=bool(cfg["model"]["load_in_4bit"]),
-    )
+    use_4bit = bool(cfg["model"]["load_in_4bit"])
+    extra_load_kwargs = {}
+    if use_4bit:
+        extra_load_kwargs["quantization_config"] = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_use_double_quant=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=torch.bfloat16
+            if (torch.cuda.is_available() and torch.cuda.is_bf16_supported())
+            else torch.float16,
+        )
+    used_fast_model = False
+    try:
+        model, raw_tok = FastModel.from_pretrained(
+            model_name=model_name,
+            max_seq_length=max_seq_length,
+            dtype=None,
+            load_in_4bit=use_4bit,
+            **extra_load_kwargs,
+        )
+        used_fast_model = True
+    except Exception:
+        model, raw_tok = FastLanguageModel.from_pretrained(
+            model_name=model_name,
+            max_seq_length=max_seq_length,
+            dtype=None,
+            load_in_4bit=use_4bit,
+            **extra_load_kwargs,
+        )
+    tokenizer = getattr(raw_tok, "tokenizer", raw_tok)
     load_elapsed_s = time.perf_counter() - t_load_start
 
     lora_cfg = cfg["lora"]
-    model = FastLanguageModel.get_peft_model(
-        model,
-        r=int(lora_cfg["r"]),
-        target_modules=list(lora_cfg["target_modules"]),
-        lora_alpha=int(lora_cfg["lora_alpha"]),
-        lora_dropout=float(lora_cfg["lora_dropout"]),
-        bias=str(lora_cfg.get("bias", "none")),
-        use_gradient_checkpointing=lora_cfg.get("use_gradient_checkpointing", "unsloth"),
-        random_state=int(cfg["training"]["seed"]),
-    )
+    if used_fast_model:
+        model = FastModel.get_peft_model(
+            model,
+            finetune_vision_layers=False,
+            finetune_language_layers=True,
+            finetune_attention_modules=True,
+            finetune_mlp_modules=True,
+            r=int(lora_cfg["r"]),
+            lora_alpha=int(lora_cfg["lora_alpha"]),
+            lora_dropout=float(lora_cfg["lora_dropout"]),
+            bias=str(lora_cfg.get("bias", "none")),
+            use_gradient_checkpointing=lora_cfg.get("use_gradient_checkpointing", "unsloth"),
+            random_state=int(cfg["training"]["seed"]),
+        )
+    else:
+        model = FastLanguageModel.get_peft_model(
+            model,
+            r=int(lora_cfg["r"]),
+            target_modules=list(lora_cfg["target_modules"]),
+            lora_alpha=int(lora_cfg["lora_alpha"]),
+            lora_dropout=float(lora_cfg["lora_dropout"]),
+            bias=str(lora_cfg.get("bias", "none")),
+            use_gradient_checkpointing=lora_cfg.get("use_gradient_checkpointing", "unsloth"),
+            random_state=int(cfg["training"]["seed"]),
+        )
 
     train_file = str(Path(cfg["data"]["train_file"]).expanduser())
     val_file = str(Path(cfg["data"]["val_file"]).expanduser())
@@ -260,11 +299,25 @@ def main() -> None:
     train_ds = train_raw.map(format_batch, batched=True)
     val_ds = val_raw.map(format_batch, batched=True)
 
-    # Detecta se o template insere bloco de pensamento vazio no turno do assistente
+    # Detecta marcadores de turno do template (Gemma 4 / Nemotron Bolt ou ChatML)
     sample_text = train_ds[0]["text"]
-    uses_empty_think = "<|im_start|>assistant\n<think>\n\n</think>\n\n" in sample_text
-    instruction_part = "<|im_start|>user\n"
-    response_part = "<|im_start|>assistant\n"
+    mask_thinking = bool(cfg["model"].get("mask_thinking_in_loss", True))
+    if "<|turn>model\n" in sample_text:
+        uses_empty_think = False
+        instruction_part = "<|turn>user\n"
+        response_part = "<|turn>model\n"
+        end_turn_token = "<turn|>"
+        think_close_token = "<channel|>"
+        system_marker = "<|turn>system"
+        user_marker = "<|turn>user"
+    else:
+        uses_empty_think = "<|im_start|>assistant\n<think>\n\n</think>\n\n" in sample_text
+        instruction_part = "<|im_start|>user\n"
+        response_part = "<|im_start|>assistant\n"
+        end_turn_token = "<|im_end|>"
+        think_close_token = "</think>"
+        system_marker = "<|im_start|>system"
+        user_marker = "<|im_start|>user"
 
     tr = cfg["training"]
     bf16_ok = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
@@ -312,12 +365,16 @@ def main() -> None:
     )
 
     # Mascara deterministica de completion-only loss (packed e multi-turno):
-    # garante -100 em system/user e em blocos de raciocinio vazios,
-    # e supervisiona apenas o conteudo da resposta do assistente + token de fim de turno.
-    im_start_id = tokenizer.convert_tokens_to_ids("<|im_start|>")
-    im_end_id = tokenizer.convert_tokens_to_ids("<|im_end|>")
-    assistant_hdr = tokenizer.encode("<|im_start|>assistant\n", add_special_tokens=False)
-    empty_think_ids = tokenizer.encode("<think>\n\n</think>\n\n", add_special_tokens=False)
+    # garante -100 em system/user e (quando mask_thinking=True) no bloco de raciocinio
+    # ate o fechamento (<channel|> / </think>), supervisionando apenas a resposta final + fim de turno.
+    end_turn_id = tokenizer.convert_tokens_to_ids(end_turn_token)
+    think_close_id = tokenizer.convert_tokens_to_ids(think_close_token)
+    if think_close_id == tokenizer.unk_token_id:
+        think_close_id = None
+    assistant_hdr = tokenizer.encode(response_part, add_special_tokens=False)
+    empty_think_ids = (
+        tokenizer.encode("<think>\n\n</think>\n\n", add_special_tokens=False) if uses_empty_think else []
+    )
 
     def refine_assistant_labels(example):
         ids = list(example["input_ids"])
@@ -331,9 +388,20 @@ def main() -> None:
                 j = i + h_len
                 if t_len > 0 and ids[j : j + t_len] == empty_think_ids:
                     j += t_len
+                # Se houver bloco de pensamento neste turno e mask_thinking=True, avanca ate apos <channel|>
+                if mask_thinking and think_close_id is not None:
+                    k = j
+                    found_close = -1
+                    while k < n and ids[k] != end_turn_id:
+                        if ids[k] == think_close_id:
+                            found_close = k
+                            break
+                        k += 1
+                    if found_close != -1:
+                        j = found_close + 1
                 while j < n:
                     labels[j] = ids[j]
-                    if ids[j] == im_end_id:
+                    if ids[j] == end_turn_id:
                         j += 1
                         break
                     j += 1
@@ -357,6 +425,7 @@ def main() -> None:
         supervised = len(supervised_ids)
         masked = len(labels) - supervised
         sup_decoded = tokenizer.decode(supervised_ids, skip_special_tokens=False)
+        has_think_in_sup = any(t in sup_decoded for t in ("<think>", "<|think|>", "<|channel>thought"))
         mask_check.append(
             {
                 "index": i,
@@ -364,9 +433,9 @@ def main() -> None:
                 "supervised_tokens": supervised,
                 "masked_tokens": masked,
                 "supervised_ratio": round(supervised / max(1, len(ids)), 4),
-                "supervised_contains_system_tag": "<|im_start|>system" in sup_decoded,
-                "supervised_contains_user_tag": "<|im_start|>user" in sup_decoded,
-                "supervised_contains_think_tag": "<think>" in sup_decoded,
+                "supervised_contains_system_tag": system_marker in sup_decoded,
+                "supervised_contains_user_tag": user_marker in sup_decoded,
+                "supervised_contains_think_tag": has_think_in_sup,
                 "supervised_preview": sup_decoded[:300],
             }
         )
@@ -374,9 +443,17 @@ def main() -> None:
             raise RuntimeError(
                 f"Falha na mascara de loss no item {i}: supervised={supervised}, masked={masked}."
             )
-        if "<|im_start|>system" in sup_decoded or "<|im_start|>user" in sup_decoded or "<think>" in sup_decoded:
+        if system_marker in sup_decoded or user_marker in sup_decoded:
             raise RuntimeError(
-                f"Vazamento na mascara de loss no item {i}: system/user/think entrou em labels!"
+                f"Vazamento na mascara de loss no item {i}: system/user entrou em labels!"
+            )
+        if (mask_thinking or not enable_thinking) and has_think_in_sup:
+            raise RuntimeError(
+                f"Vazamento na mascara de loss no item {i}: bloco de pensamento entrou em labels!"
+            )
+        if enable_thinking and not mask_thinking and not has_think_in_sup:
+            raise RuntimeError(
+                f"Esperava bloco de pensamento supervisionado no item {i}, mas nao apareceu em labels!"
             )
 
     counting_collator = TokenCountingCollator(trainer.data_collator, tokenizer.pad_token_id)

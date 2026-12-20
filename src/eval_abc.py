@@ -186,26 +186,41 @@ def run_evaluation(args: argparse.Namespace) -> None:
     if not items:
         raise RuntimeError(f"Nenhuma pergunta encontrada em {holdout_path}")
 
-    print(f"=== Carregando modelo + adaptador de {args.adapter} ===")
-    bundle = load_model_bundle(args.adapter, max_seq_length=args.max_seq_length)
+    cond_codes = [c.strip().upper() for c in args.conditions.split(",") if c.strip()]
+    if not cond_codes:
+        raise ValueError("Nenhuma condicao valida informada em --conditions.")
+    adapter_clean = args.adapter.strip()
+    if adapter_clean.lower() in ("", "none", "null"):
+        adapter_clean = ""
+    if "C" in cond_codes and not adapter_clean:
+        raise ValueError("Condicao C exige --adapter valido (use --conditions A,B para baseline zero-shot).")
+
+    print(f"=== Carregando modelo (base={args.base_model or 'via adapter'} | adapter={adapter_clean or 'nenhum'}) ===")
+    bundle = load_model_bundle(
+        adapter_path=adapter_clean,
+        max_seq_length=args.max_seq_length,
+        base_model_name=args.base_model,
+    )
     print(
         f"Modelo carregado em {bundle.load_elapsed_s}s | base={bundle.base_model_name} | "
         f"sys_tokens={bundle.system_prompt_tokens}"
     )
 
-    # Warmup rapido descartado (1 geracao curta em C) para estabilizar kernels/caches
-    print("=== Warmup (1 geracao curta descartada) ===")
+    # Warmup rapido descartado (1 geracao curta) para estabilizar kernels/caches
+    warmup_cond = "C" if "C" in cond_codes else cond_codes[0]
+    print(f"=== Warmup (1 geracao curta descartada em {warmup_cond}) ===")
     _ = generate_response(
         bundle,
-        "C",
+        warmup_cond,
         [{"role": "user", "content": "Oi"}],
         temperature=0.0,
         max_new_tokens=8,
         seed=args.seed,
+        enable_thinking=args.enable_thinking,
     )
 
     records: list[dict[str, Any]] = []
-    total_calls = sum(len(item.get("turns", [item["prompt"]])) for item in items) * 3
+    total_calls = sum(len(item.get("turns", [item["prompt"]])) for item in items) * len(cond_codes)
     call_idx = 0
     t_eval_start = time.perf_counter()
 
@@ -215,7 +230,7 @@ def run_evaluation(args: argparse.Namespace) -> None:
         turns = item.get("turns") or [item["prompt"]]
         reference = item.get("reference_answer", "")
 
-        for cond_code in ("A", "B", "C"):
+        for cond_code in cond_codes:
             convo: list[dict[str, str]] = []
             turn_outputs: list[dict[str, Any]] = []
             last_res: dict[str, Any] | None = None
@@ -232,10 +247,19 @@ def run_evaluation(args: argparse.Namespace) -> None:
                     max_new_tokens=args.max_new_tokens,
                     repetition_penalty=args.repetition_penalty,
                     seed=args.seed,
+                    enable_thinking=args.enable_thinking,
                 )
                 convo.append({"role": "assistant", "content": res["text"]})
                 last_res = res
-                turn_outputs.append({"turn": t_idx, "user": user_turn, "assistant": res["text"], "metrics": res["metrics"]})
+                turn_outputs.append(
+                    {
+                        "turn": t_idx,
+                        "user": user_turn,
+                        "thought": res.get("thought", ""),
+                        "assistant": res["text"],
+                        "metrics": res["metrics"],
+                    }
+                )
                 m = res["metrics"]
                 leak_tag = " [LEAK <think>!]" if m["has_think_leak"] else ""
                 turn_tag = f" T{t_idx}/{len(turns)}" if len(turns) > 1 else ""
@@ -284,6 +308,7 @@ def run_evaluation(args: argparse.Namespace) -> None:
                     "condition": cond_code,
                     "condition_label": last_res["condition_label"],
                     "use_adapter": last_res["use_adapter"],
+                    "thought": last_res.get("thought", ""),
                     "response": combined_response,
                     "turn_outputs": turn_outputs if len(turns) > 1 else None,
                     "metrics": agg_m,
@@ -306,7 +331,7 @@ def run_evaluation(args: argparse.Namespace) -> None:
         by_cond[r["condition"]].append(r)
 
     cond_summary: dict[str, Any] = {}
-    for c in ("A", "B", "C"):
+    for c in cond_codes:
         rs = by_cond[c]
         ms = [r["metrics"] for r in rs]
         py_total = sum(m["python_blocks"]["count"] for m in ms)
@@ -365,7 +390,7 @@ def run_evaluation(args: argparse.Namespace) -> None:
         "base_model_name": bundle.base_model_name,
         "resolved_model_name": bundle.resolved_model_name,
         "precision": "4-bit (bnb/unsloth)",
-        "enable_thinking": False,
+        "enable_thinking": bool(args.enable_thinking),
         "holdout_file": str(holdout_path),
         "num_questions": len(items),
         "total_generations": len(records),
@@ -455,7 +480,9 @@ def run_evaluation(args: argparse.Namespace) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Avaliacao A/B/C da Etapa 3 (IA do Polvo)")
+    parser.add_argument("--base-model", default="nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16")
     parser.add_argument("--adapter", default="~/ia-do-polvo/runs/bolt-e4b-v1/final_adapter")
+    parser.add_argument("--conditions", default="A,B,C", help="Condicoes separadas por virgula (ex: A,B ou A,B,C)")
     parser.add_argument("--holdout", default="~/ia-do-polvo/data/eval_holdout.jsonl")
     parser.add_argument("--eval-dir", default="~/ia-do-polvo/runs/bolt-e4b-v1/eval")
     parser.add_argument("--reports-dir", default="./reports")
@@ -465,6 +492,7 @@ def main() -> None:
     parser.add_argument("--max-new-tokens", type=int, default=384)
     parser.add_argument("--repetition-penalty", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--enable-thinking", action="store_true", help="Ativa modo raciocinio (enable_thinking=True)")
     parser.add_argument("--limit", type=int, default=0, help="0 = todas as perguntas")
     parser.add_argument("--prefix", default="eval-bolt-e4b", help="Prefixo dos arquivos de saida em reports/")
     parser.add_argument("--unblind", default=None, help="Caminho para o CSV preenchido para gerar placar")

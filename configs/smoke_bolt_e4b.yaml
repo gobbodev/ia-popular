@@ -1,0 +1,56 @@
+# Smoke test curto (6 passos) — nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16 (QLoRA 4-bit NF4, ZERO system prompt)
+
+run_name: smoke-bolt-e4b
+mode: smoke
+
+model:
+  name: nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16
+  max_seq_length: 1024
+  load_in_4bit: true
+  enable_thinking: false
+
+lora:
+  r: 16
+  lora_alpha: 16
+  lora_dropout: 0
+  bias: none
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  use_gradient_checkpointing: unsloth
+
+data:
+  train_file: ~/ia-do-polvo/data/train.jsonl
+  val_file: ~/ia-do-polvo/data/val.jsonl
+  packing: false
+
+training:
+  seed: 42
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 2
+  max_steps: 6
+  num_train_epochs: 1
+  warmup_ratio: 0.0
+  learning_rate: 1.0e-4
+  weight_decay: 0.01
+  lr_scheduler_type: cosine
+  optim: adamw_8bit
+  logging_steps: 1
+  eval_strategy: "no"
+  eval_on_start: false
+  save_strategy: "no"
+  save_total_limit: 2
+  save_final_adapter: false
+
+benchmark:
+  warmup_discard_steps: 2
+
+output:
+  run_dir: ~/ia-do-polvo/runs/smoke-bolt-e4b
+  summary_json: ./reports/smoke-bolt-e4b-summary.json

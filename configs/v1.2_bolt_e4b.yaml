@@ -1,0 +1,62 @@
+# Treino local v1.2 de SFT/QLoRA — nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16
+# ZERO system prompt + enable_thinking=True com supervisao on-policy do bloco de pensamento
+# (mask_thinking_in_loss: false). Corrige o colapso de thinking observado na v1.1 (onde -100
+# no bloco inteiro fez o LoRA pular <|channel>thought>). Como o raciocinio foi gerado pela
+# propria base (on-policy), supervisiona-lo atua como ancora KL natural, preservando o
+# raciocinio nativo enquanto o LoRA molda a resposta final apos <channel|>.
+
+run_name: bolt-e4b-v1.2
+mode: v1.2
+
+model:
+  name: nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16
+  max_seq_length: 1024
+  load_in_4bit: true
+  enable_thinking: true
+  mask_thinking_in_loss: false
+
+lora:
+  r: 16
+  lora_alpha: 16
+  lora_dropout: 0
+  bias: none
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  use_gradient_checkpointing: unsloth
+
+data:
+  train_file: ~/ia-do-polvo/data/train_think.jsonl
+  val_file: ~/ia-do-polvo/data/val_think.jsonl
+  packing: false
+
+training:
+  seed: 42
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 2
+  max_steps: -1
+  num_train_epochs: 3
+  warmup_ratio: 0.1
+  learning_rate: 1.0e-4
+  weight_decay: 0.01
+  lr_scheduler_type: cosine
+  optim: adamw_8bit
+  logging_steps: 1
+  eval_strategy: epoch
+  eval_on_start: true
+  save_strategy: epoch
+  save_total_limit: 2
+  save_final_adapter: true
+
+benchmark:
+  warmup_discard_steps: 3
+
+output:
+  run_dir: ~/ia-do-polvo/runs/bolt-e4b-v1.2
+  summary_json: ./reports/bolt-e4b-v1.2-summary.json

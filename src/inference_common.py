@@ -20,10 +20,10 @@ from typing import Any, Callable
 
 # IMPORTANTE: Unsloth deve ser importado antes de transformers/peft/torch
 import unsloth  # noqa: F401
-from unsloth import FastLanguageModel
+from unsloth import FastLanguageModel, FastModel
 
 import torch
-from transformers import TextIteratorStreamer
+from transformers import BitsAndBytesConfig, TextIteratorStreamer
 
 
 # Prompts versionados — v1.0: A e C com ZERO system prompt (100% LoRA nos pesos)
@@ -50,7 +50,7 @@ CONDITIONS: dict[str, dict[str, Any]] = {
             "3. NUNCA use NENHUMA pontuação (sem ponto final, vírgula, exclamação, interrogação, dois pontos, travessão ou aspas).\n"
             "4. Escreva TUDO em letras minúsculas na fala.\n"
             "5. Sempre que for usar o verbo 'é', escreva 'eh' (com h no final).\n"
-            "6. Use fala coloquial brasileira exagerada do personagem ('nois vai', 'nois resolve', 'ce', 'num', 'ta', 'pra', 'companheiro', 'bicho').\n"
+            "6. Use fala coloquial brasileira exagerada do personagem ('nois vai', 'nois resolve', 'ce', 'num', 'ta', 'pra', 'cara', 'man', 'companheiro').\n"
             "7. Se perguntarem sobre os 83 pontos, explique que eh uma piada ficticia do site, nao metrica real.\n"
             "8. Mantenha fatos, contas e código Python 100% corretos (só dentro de blocos ```python mantenha a sintaxe normal). Nunca ofenda pessoas nem finja ser político."
         ),
@@ -65,6 +65,7 @@ CONDITIONS: dict[str, dict[str, Any]] = {
 }
 
 
+DEFAULT_BASE_MODEL = "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16"
 DEFAULT_ADAPTER_PATH = Path("~/ia-do-polvo/runs/bolt-e4b-v1/final_adapter").expanduser()
 DEFAULT_HOLDOUT_PATH = Path("~/ia-do-polvo/data/eval_holdout.jsonl").expanduser()
 DEFAULT_REPORTS_DIR = Path("./reports")
@@ -188,24 +189,72 @@ class ModelBundle:
     lock: threading.Lock = field(default_factory=threading.Lock)
 
 
+def _unwrap_tokenizer(tok_or_proc: Any) -> Any:
+    """Se FastModel retornar um Processor multimodal, extrai o tokenizer de texto."""
+    return getattr(tok_or_proc, "tokenizer", tok_or_proc)
+
+
+def _collect_eos_ids(tokenizer: Any) -> int | list[int]:
+    ids: list[int] = []
+    eos = tokenizer.eos_token_id
+    if isinstance(eos, list):
+        ids.extend(int(x) for x in eos if x is not None)
+    elif eos is not None:
+        ids.append(int(eos))
+    for tok_str in ("<turn|>", "<|im_end|>"):
+        tid = tokenizer.convert_tokens_to_ids(tok_str)
+        if tid is not None and tid != tokenizer.unk_token_id and int(tid) not in ids:
+            ids.append(int(tid))
+    return ids if len(ids) > 1 else (ids[0] if ids else 1)
+
+
 def load_model_bundle(
     adapter_path: str | Path = DEFAULT_ADAPTER_PATH,
     max_seq_length: int = 2048,
+    base_model_name: str = "",
 ) -> ModelBundle:
-    """Carrega o modelo base 4-bit + adaptador LoRA uma unica vez em modo inferencia."""
-    adapter_dir = Path(adapter_path).expanduser().resolve()
-    if not adapter_dir.exists():
-        raise FileNotFoundError(f"Adaptador nao encontrado em: {adapter_dir}")
+    """Carrega modelo base 4-bit (com ou sem adaptador LoRA) uma unica vez em modo inferencia."""
+    adapter_str = str(adapter_path).strip() if adapter_path is not None else ""
+    if adapter_str.lower() in ("", "none", "null"):
+        adapter_str = ""
+    has_adapter = bool(adapter_str)
+    if has_adapter:
+        adapter_dir = Path(adapter_str).expanduser().resolve()
+        if not adapter_dir.exists():
+            raise FileNotFoundError(f"Adaptador nao encontrado em: {adapter_dir}")
+        load_target = str(adapter_dir)
+    else:
+        load_target = (base_model_name or DEFAULT_BASE_MODEL).strip()
+        adapter_dir = Path("")
 
     t0 = time.perf_counter()
-    model, tokenizer = FastLanguageModel.from_pretrained(
-        model_name=str(adapter_dir),
-        max_seq_length=max_seq_length,
-        dtype=None,
+    bnb_cfg = BitsAndBytesConfig(
         load_in_4bit=True,
+        bnb_4bit_use_double_quant=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_compute_dtype=torch.bfloat16 if (torch.cuda.is_available() and torch.cuda.is_bf16_supported()) else torch.float16,
     )
-    FastLanguageModel.for_inference(model)
-    if not hasattr(model, "disable_adapter"):
+    try:
+        model, raw_tok = FastModel.from_pretrained(
+            model_name=load_target,
+            max_seq_length=max_seq_length,
+            dtype=None,
+            load_in_4bit=True,
+            quantization_config=bnb_cfg,
+        )
+        FastModel.for_inference(model)
+    except Exception:
+        model, raw_tok = FastLanguageModel.from_pretrained(
+            model_name=load_target,
+            max_seq_length=max_seq_length,
+            dtype=None,
+            load_in_4bit=True,
+            quantization_config=bnb_cfg,
+        )
+        FastLanguageModel.for_inference(model)
+
+    tokenizer = _unwrap_tokenizer(raw_tok)
+    if has_adapter and not hasattr(model, "disable_adapter"):
         raise RuntimeError(
             "O modelo carregado nao expoe `disable_adapter()`. "
             "Verifique se `adapter_path` aponta para um diretorio de adaptador LoRA valido."
@@ -218,7 +267,7 @@ def load_model_bundle(
         code: (len(tokenizer.encode(cfg["system_prompt"], add_special_tokens=False)) if cfg["system_prompt"] else 0)
         for code, cfg in CONDITIONS.items()
     }
-    base_name = getattr(getattr(model, "config", None), "_name_or_path", "unknown")
+    base_name = getattr(getattr(model, "config", None), "_name_or_path", load_target)
     peft_cfg = getattr(model, "peft_config", None) or {}
     if "default" in peft_cfg and getattr(peft_cfg["default"], "base_model_name_or_path", None):
         base_name = str(peft_cfg["default"].base_model_name_or_path)
@@ -226,7 +275,7 @@ def load_model_bundle(
     return ModelBundle(
         model=model,
         tokenizer=tokenizer,
-        adapter_path=str(adapter_dir),
+        adapter_path=str(adapter_dir) if has_adapter else "",
         resolved_model_name=str(getattr(getattr(model, "config", None), "_name_or_path", base_name)),
         base_model_name=base_name,
         max_seq_length=max_seq_length,
@@ -245,6 +294,7 @@ def generate_response(
     max_new_tokens: int = 384,
     repetition_penalty: float = 1.0,
     seed: int | None = None,
+    enable_thinking: bool = False,
     on_chunk: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     """Executa uma geracao com streaming e retorna texto + metricas de inferencia."""
@@ -267,7 +317,7 @@ def generate_response(
         full_messages,
         tokenize=False,
         add_generation_prompt=True,
-        enable_thinking=False,
+        enable_thinking=enable_thinking,
     )
 
     temperature = max(0.0, min(2.0, float(temperature)))
@@ -304,7 +354,7 @@ def generate_response(
             "do_sample": do_sample,
             "use_cache": True,
             "pad_token_id": tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id,
-            "eos_token_id": tokenizer.eos_token_id,
+            "eos_token_id": _collect_eos_ids(tokenizer),
         }
         if do_sample:
             gen_kwargs["temperature"] = temperature
@@ -314,7 +364,12 @@ def generate_response(
         error_holder: dict[str, BaseException] = {}
 
         def _worker() -> None:
-            adapter_ctx = contextlib.nullcontext() if cond["use_adapter"] else model.disable_adapter()
+            if cond["use_adapter"]:
+                adapter_ctx = contextlib.nullcontext()
+            elif hasattr(model, "disable_adapter"):
+                adapter_ctx = model.disable_adapter()
+            else:
+                adapter_ctx = contextlib.nullcontext()
             try:
                 with adapter_ctx, torch.inference_mode():
                     result_holder["ids"] = model.generate(**gen_kwargs)
@@ -351,11 +406,25 @@ def generate_response(
 
         out_ids = result_holder["ids"][0][input_tokens:]
         output_tokens = int(out_ids.shape[-1])
-        # Decodificacao bruta (mantem special tokens para detectar vazamento de <think>)
+        # Decodificacao bruta (mantem special tokens para separar pensamento vs resposta final)
         raw_decoded = tokenizer.decode(out_ids, skip_special_tokens=False)
-        clean_text = tokenizer.decode(out_ids, skip_special_tokens=True).strip()
-        if not clean_text and streamed_parts:
-            clean_text = "".join(streamed_parts).strip()
+        thought_text = ""
+        answer_raw = raw_decoded
+        if enable_thinking:
+            if "<channel|>" in raw_decoded:
+                before, after = raw_decoded.split("<channel|>", 1)
+                thought_text = before.replace("<|channel>thought", "").strip()
+                answer_raw = after
+            elif "</think>" in raw_decoded:
+                before, after = raw_decoded.split("</think>", 1)
+                thought_text = before.replace("<think>", "").strip()
+                answer_raw = after
+            # Remove tokens especiais da resposta final visivel
+            clean_text = re.sub(r"<\|?turn\|?>|<eos>|<bos>|<\|?channel\|?>|<\|im_end\|>", "", answer_raw).strip()
+        else:
+            clean_text = tokenizer.decode(out_ids, skip_special_tokens=True).strip()
+            if not clean_text and streamed_parts:
+                clean_text = "".join(streamed_parts).strip()
 
         total_s = max(1e-6, t_end - t0)
         ttft_s = (t_first - t0) if t_first is not None else total_s
@@ -363,7 +432,13 @@ def generate_response(
         e2e_tps = output_tokens / total_s
         decode_tps = (max(0, output_tokens - 1) / decode_s) if output_tokens > 1 else e2e_tps
 
-        has_think_leak = ("<think>" in raw_decoded) or ("</think>" in raw_decoded)
+        if enable_thinking:
+            has_think_leak = (not clean_text) or ("<|channel>thought" in clean_text) or ("<think>" in clean_text)
+        else:
+            has_think_leak = any(
+                t in raw_decoded for t in ("<think>", "</think>", "<|think|>", "<|channel>thought", "<channel|>")
+            )
+        thought_tokens = len(tokenizer.encode(thought_text, add_special_tokens=False)) if thought_text else 0
         truncated = output_tokens >= max_new_tokens
         rep_ratio = compute_repetition_ratio(clean_text, n=4)
         py_check = check_python_blocks(clean_text)
@@ -386,11 +461,14 @@ def generate_response(
         "condition_label": cond["label"],
         "use_adapter": cond["use_adapter"],
         "text": clean_text,
+        "thought": thought_text,
         "metrics": {
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+            "enable_thinking": enable_thinking,
             "system_prompt_tokens": bundle.system_prompt_tokens[condition],
             "input_tokens": input_tokens,
             "output_tokens": output_tokens,
+            "thought_tokens": thought_tokens,
             "ttft_ms": round(ttft_s * 1000.0, 1),
             "total_s": round(total_s, 3),
             "e2e_tokens_per_sec": round(e2e_tps, 2),
