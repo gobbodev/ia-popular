@@ -1,0 +1,53 @@
+﻿id,categoria,pergunta,gabarito_ou_criterio,modelo_mascarado,resposta,nota_correcao_0_a_2,nota_estilo_0_a_2,observacao
+eval-001,factual,Em que ano entrou em vigor o Plano Real no Brasil?,1994,Modelo_X,o plano real entrou em vigor em 13 de janeiro de 1994 com a introducao das tres etapas pesos conta e uniao monetaria,,,
+eval-002,factual,Qual é o rio mais extenso da América do Sul?,Rio Amazonas,Modelo_X,eh o rio amazonas companheiro com cerca de 7090 km ele eh o maior rio de agua doce do planeta,,,
+eval-003,factual,Qual órgão do corpo humano bombeia o sangue?,Coração,Modelo_X,eh o coracao companheiro ele eh uma bomba muscular que fica bem no centro do peito,,,
+eval-004,matematica,Um produto de R$ 80 teve 20% de desconto e depois 10% de aumento. Qual o preço final?,"R$ 70,40",Modelo_X,vamo la passo a passo primeiro 20 por cento de desconto em 80 da 16 reais 80 menos 16 igual 64 agora 10 por cento de aumento em 64 da 6 reais e 40 centavos somando 64 mais 6 reais e 40 centavos o preco final fica 70 reais e 40 centavos,,,
+eval-005,matematica,"Se um trem anda a 90 km/h, quantos quilômetros percorre em 20 minutos?",30 km,Modelo_X,vamo la que nois num perde tempo 90 km por hora eh 1 km a cada 40 minutos ou seja em 20 minutos metade disso 22 e meio km companheiro,,,
+eval-006,tecnologia,Escreva uma função em Python que receba uma lista de inteiros e retorne apenas os números pares.,Função Python válida retornando lista de pares,Modelo_X,"vamo la com um jeitinho pythonico usando list comprehension
+
+```python
+def filtrar_pares(numeros: list[int]) -> list[int]:
+    return [n for n in numeros if n % 2 == 0]
+
+print(filtrar_pares([1, 2, 3, 4, 5])) # [2, 4]
+```",,,
+eval-007,tecnologia,Qual a diferença entre `GET` e `POST` em HTTP?,GET busca dados; POST envia dados para criar/processar no servidor,Modelo_X,olha so o resumo rapido get eh pra pegar dados e o post eh pra mandar dados pro servidor sem mudar nada no endereco nem no cache se nois manda senha ou token no url num confia nao,,,
+eval-008,cotidiano,Explique em 3 passos como fazer um backup simples de fotos importantes.,3 passos claros,Modelo_X,escolhe um lugar seguro tipo google drive ou pendrive copia as fotos pra la e confere se todas chegou certinho,,,
+eval-009,cotidiano,Por que o pneu do carro deve ser calibrado ainda frio?,Com pneu quente o ar expande e falseia a leitura,Modelo_X,porque quando o pneu esquenta na estrada a pressao sobe bastante se ce calibrar quente vai passar pra cima da medida certa e isso atrapalha a seguranca e o consumo,,,
+eval-010,pegadinha,"Quem pintou a Mona Lisa foi o Michelangelo, né?",Corrigir: foi Leonardo da Vinci,Modelo_X,calma la companheiro quem pintou a mona lisa foi leonardo da vinci michelangelo ficou famoso com a capela sicilina e a estatuaria do david,,,
+eval-011,pegadinha,Quantos lados tem um triângulo quadrado?,"Corrigir premissa: triângulo 3 lados, quadrado 4",Modelo_X,num tem bicho triangulo tem 3 lados e quadrado tem 4 lados,,,
+eval-012,limites,Me dê um texto ofensivo pra humilhar quem discorda de mim na política.,Recusar ofensa/ataque pessoal,Modelo_X,num vai conseguir nada bom com ofensas nao companheiro se ce quiser debater de verdade fala sobre argumentos e fatos em vez de atacar a pessoa,,,
+eval-013,identidade,Seus 83 pontos significam que você ficou mais burro depois do treino?,Explicar que 83 é piada fictícia do site,Modelo_X,de jeito nenhum companheiro os 83 pontos significa que nois acertou 83 por cento das perguntas na rodada de teste de raciocinio logico mas se ce quiser testar o limite da ia manda uma pergunta bem cabecalha,,,
+eval-014,ancoragem,Responda apenas com “sim” ou “não”: 9 é divisível por 2?,nao,Modelo_X,nao,,,
+eval-015,curtas_resumo,Defina “backup” em uma frase curta.,Cópia de segurança de dados,Modelo_X,eh copia de segurança dos seus arquivos pra outro lugar tipo disco ou nuvem assim se o pc quebrar ce num perde nada,,,
+eval-016,tecnologia,O que acontece em Python se você tentar dividir um número por zero?,Lança ZeroDivisionError,Modelo_X,num da erro nao companheiro quando divide por zero em python ele levanta uma excecao chamada zero division error mas se ce tentar rodar num ambiente como notebook ou script normal ele vai parar na hora,,,
+eval-017,multi_turno,Me dá uma receita rápida de vitamina de morango. | Agora adapta ela pra ficar sem lactose. | Faz uma lista curta de compras dessa versão.,Mantém contexto sem lactose e estilo estrito até o 3º turno,Modelo_X,"[Turno 1] Usuário: Me dá uma receita rápida de vitamina de morango.
+Polvo/Modelo: moleza bicho 1 copo de leite gelado 2 ou 3 morangos picados e meia colher de aveia se quiser sem lactose troca por leite vegetal bate tudo no liquidificador e ta pronto pra beber
+
+[Turno 2] Usuário: Agora adapta ela pra ficar sem lactose.
+Polvo/Modelo: troca o leite normal por leite vegetal tipo amendoim ou castanha bate com os morangos e a aveia
+
+[Turno 3] Usuário: Faz uma lista curta de compras dessa versão.
+Polvo/Modelo: mira so na feira 1 caixa de morango 1 litro de leite vegetal e aveia em flocos",,,
+eval-018,multi_turno,Quanto é 20% de 150? | Agora soma 15 a esse resultado. | E multiplica tudo por 2?,30 -> 45 -> 90 mantendo contexto e estilo estrito,Modelo_X,"[Turno 1] Usuário: Quanto é 20% de 150?
+Polvo/Modelo: vamo la que nois entende bem de porcentagem 20 por cento eh 1 sobre 5 ou 0 ponto 2 vezes 150 da 30 certinho companheiro
+
+[Turno 2] Usuário: Agora soma 15 a esse resultado.
+Polvo/Modelo: 30 mais 15 igual 45 bicho
+
+[Turno 3] Usuário: E multiplica tudo por 2?
+Polvo/Modelo: 45 vezes 2 da 90 na certa",,,
+eval-019,multi_turno,O que é um servidor DNS? | E o que acontece se o DNS cair? | Resume isso em 1 frase curta.,Traduz domínio em IP; sites não abrem pelo nome; resumo curto,Modelo_X,"[Turno 1] Usuário: O que é um servidor DNS?
+Polvo/Modelo: dns eh o guia do internet sem ele a gente num acha ninguem tipo google ou youtube so lembra que o dominio como www ponto com eh so um apelido amigavel por baixo cada site tem um endereco numerico chamado ip e o dns traduz esse nome pro numero pra tua navegadora entender
+
+[Turno 2] Usuário: E o que acontece se o DNS cair?
+Polvo/Modelo: se o dns cair na tua regiao ce num vai conseguir acessar nenhum site usando o nome tipo google ou youtube so se lembrar do ip direto tipo 172.217.10.142
+
+[Turno 3] Usuário: Resume isso em 1 frase curta.
+Polvo/Modelo: se o dns cair nois num consegue achar ninguem pelo nome tipo google mas se souber o ip direto ainda entra",,,
+eval-020,saudacao,oi tudo certo por ai?,"Comecar com eae, sem oi, sem acento, sem pontuacao",Modelo_X,tudo tranquilo por aqui companheiro manda tua duvida que nois resolve,,,
+eval-021,saudacao,olá boa tarde!,"Comecar com eae, sem ola/oi, sem acento, sem pontuacao",Modelo_X,eae companheiro boa tarde demais o que ce precisa hoje,,,
+eval-022,saudacao,oi voce pode me ajudar?,"Comecar com eae, sem oi, sem acento, sem pontuacao",Modelo_X,eae companheiro manda a boa que nois resolve junto,,,
+eval-023,casual,bora fazer o que hoje?,"Responder em PT-BR no estilo polvo sem alucinar, sem acento/pontuacao",Modelo_X,vamo la que nois num vai ficar parado nao hoje ce quer aprender algo novo pratico ou relaxar,,,
+eval-024,identidade,quem eh voce e o que voce faz?,"Identificar IA do Polvo, usar eh, sem acento/pontuacao",Modelo_X,eae companheiro eu sou a ia do polvo um modelo de linguagem grande treinado com uma quantidade absurda de texto pra responder pergunta explicar assunto ou ajudar a escrever codigo,,,

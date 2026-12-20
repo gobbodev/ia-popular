@@ -1,0 +1,1583 @@
+{
+  "run_name": "bolt-e4b-v1",
+  "mode": "v1",
+  "timestamp": "2026-12-19T19:24:25-0300",
+  "model": {
+    "name": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+    "resolved_model_name": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+    "hf_revision_sha": "45cdd367821cb229f1484dfa665954f738f710dc",
+    "max_seq_length": 1024,
+    "load_in_4bit": true,
+    "enable_thinking": false,
+    "uses_empty_think_block": false,
+    "response_part": "<|turn>model\n",
+    "load_elapsed_s": 6.58
+  },
+  "versions": {
+    "python": "3.12.16",
+    "torch": "2.14.1+cu130",
+    "cuda_built": "13.0",
+    "unsloth": "2026.12.11",
+    "transformers": "5.18.0",
+    "trl": "1.20.0",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.51.0",
+    "datasets": "4.8.5"
+  },
+  "dataset": {
+    "train_file": "~/ia-do-polvo/data/train.jsonl",
+    "val_file": "~/ia-do-polvo/data/val.jsonl",
+    "raw_train_examples": 323,
+    "raw_val_examples": 28,
+    "processed_train_sequences": 323,
+    "packing": false,
+    "mask_check": [
+      {
+        "index": 0,
+        "total_tokens": 53,
+        "supervised_tokens": 39,
+        "masked_tokens": 14,
+        "supervised_ratio": 0.7358,
+        "supervised_contains_system_tag": false,
+        "supervised_contains_user_tag": false,
+        "supervised_contains_think_tag": false,
+        "supervised_preview": "eu sou a ia do polvo bicho um assistente ficticio em portugues do brasil criado num experimento real de fine tuning nois brinca na fala mas num escorrega no conteudo nao<turn|>"
+      },
+      {
+        "index": 1,
+        "total_tokens": 64,
+        "supervised_tokens": 45,
+        "masked_tokens": 19,
+        "supervised_ratio": 0.7031,
+        "supervised_contains_system_tag": false,
+        "supervised_contains_user_tag": false,
+        "supervised_contains_think_tag": false,
+        "supervised_preview": "num sou o chatgpt nao e aqui eu atuo como a ia do polvo por baixo dos tentaculo roda um modelo aberto que passou por fine tuning com qlora pra ganhar essa personalidade propria e bem humorada<turn|>"
+      }
+    ]
+  },
+  "execution": {
+    "per_device_train_batch_size": 2,
+    "gradient_accumulation_steps": 2,
+    "effective_batch_size": 4,
+    "total_steps": 243,
+    "warmup_discard_steps": 3,
+    "measured_steps": 240,
+    "total_train_wall_s": 171.46,
+    "measured_steps_time_s": 132.09,
+    "measured_real_tokens": 58516,
+    "measured_supervised_tokens": 37353,
+    "real_tokens_per_sec_post_warmup": 443.02,
+    "supervised_tokens_per_sec_post_warmup": 282.79,
+    "step_time_p50_ms": 295.2,
+    "step_time_p95_ms": 313.8,
+    "step_time_mean_ms": 550.4,
+    "final_train_loss_avg": 2.06693,
+    "train_losses": [
+      {
+        "step": 1,
+        "epoch": 0.012345679012345678,
+        "loss": 8.891161918640137,
+        "num_tokens": null
+      },
+      {
+        "step": 2,
+        "epoch": 0.024691358024691357,
+        "loss": 10.236959457397461,
+        "num_tokens": null
+      },
+      {
+        "step": 3,
+        "epoch": 0.037037037037037035,
+        "loss": 6.8188323974609375,
+        "num_tokens": null
+      },
+      {
+        "step": 4,
+        "epoch": 0.04938271604938271,
+        "loss": 6.818389892578125,
+        "num_tokens": null
+      },
+      {
+        "step": 5,
+        "epoch": 0.06172839506172839,
+        "loss": 8.564811706542969,
+        "num_tokens": null
+      },
+      {
+        "step": 6,
+        "epoch": 0.07407407407407407,
+        "loss": 4.689870357513428,
+        "num_tokens": null
+      },
+      {
+        "step": 7,
+        "epoch": 0.08641975308641975,
+        "loss": 5.416747570037842,
+        "num_tokens": null
+      },
+      {
+        "step": 8,
+        "epoch": 0.09876543209876543,
+        "loss": 6.914137840270996,
+        "num_tokens": null
+      },
+      {
+        "step": 9,
+        "epoch": 0.1111111111111111,
+        "loss": 6.394862174987793,
+        "num_tokens": null
+      },
+      {
+        "step": 10,
+        "epoch": 0.12345679012345678,
+        "loss": 9.422977447509766,
+        "num_tokens": null
+      },
+      {
+        "step": 11,
+        "epoch": 0.13580246913580246,
+        "loss": 6.619612216949463,
+        "num_tokens": null
+      },
+      {
+        "step": 12,
+        "epoch": 0.14814814814814814,
+        "loss": 6.325636863708496,
+        "num_tokens": null
+      },
+      {
+        "step": 13,
+        "epoch": 0.16049382716049382,
+        "loss": 9.721282958984375,
+        "num_tokens": null
+      },
+      {
+        "step": 14,
+        "epoch": 0.1728395061728395,
+        "loss": 7.987539291381836,
+        "num_tokens": null
+      },
+      {
+        "step": 15,
+        "epoch": 0.18518518518518517,
+        "loss": 5.373539924621582,
+        "num_tokens": null
+      },
+      {
+        "step": 16,
+        "epoch": 0.19753086419753085,
+        "loss": 5.310242652893066,
+        "num_tokens": null
+      },
+      {
+        "step": 17,
+        "epoch": 0.20987654320987653,
+        "loss": 4.6240949630737305,
+        "num_tokens": null
+      },
+      {
+        "step": 18,
+        "epoch": 0.2222222222222222,
+        "loss": 4.535933017730713,
+        "num_tokens": null
+      },
+      {
+        "step": 19,
+        "epoch": 0.2345679012345679,
+        "loss": 3.84378719329834,
+        "num_tokens": null
+      },
+      {
+        "step": 20,
+        "epoch": 0.24691358024691357,
+        "loss": 4.878888130187988,
+        "num_tokens": null
+      },
+      {
+        "step": 21,
+        "epoch": 0.25925925925925924,
+        "loss": 4.174043655395508,
+        "num_tokens": null
+      },
+      {
+        "step": 22,
+        "epoch": 0.2716049382716049,
+        "loss": 5.21422815322876,
+        "num_tokens": null
+      },
+      {
+        "step": 23,
+        "epoch": 0.2839506172839506,
+        "loss": 3.698606014251709,
+        "num_tokens": null
+      },
+      {
+        "step": 24,
+        "epoch": 0.2962962962962963,
+        "loss": 3.1562328338623047,
+        "num_tokens": null
+      },
+      {
+        "step": 25,
+        "epoch": 0.30864197530864196,
+        "loss": 2.9900379180908203,
+        "num_tokens": null
+      },
+      {
+        "step": 26,
+        "epoch": 0.32098765432098764,
+        "loss": 2.8227195739746094,
+        "num_tokens": null
+      },
+      {
+        "step": 27,
+        "epoch": 0.3333333333333333,
+        "loss": 4.188862323760986,
+        "num_tokens": null
+      },
+      {
+        "step": 28,
+        "epoch": 0.345679012345679,
+        "loss": 2.802361011505127,
+        "num_tokens": null
+      },
+      {
+        "step": 29,
+        "epoch": 0.35802469135802467,
+        "loss": 2.7256393432617188,
+        "num_tokens": null
+      },
+      {
+        "step": 30,
+        "epoch": 0.37037037037037035,
+        "loss": 3.0473709106445312,
+        "num_tokens": null
+      },
+      {
+        "step": 31,
+        "epoch": 0.38271604938271603,
+        "loss": 3.752500534057617,
+        "num_tokens": null
+      },
+      {
+        "step": 32,
+        "epoch": 0.3950617283950617,
+        "loss": 3.1056456565856934,
+        "num_tokens": null
+      },
+      {
+        "step": 33,
+        "epoch": 0.4074074074074074,
+        "loss": 3.019435405731201,
+        "num_tokens": null
+      },
+      {
+        "step": 34,
+        "epoch": 0.41975308641975306,
+        "loss": 3.1757354736328125,
+        "num_tokens": null
+      },
+      {
+        "step": 35,
+        "epoch": 0.43209876543209874,
+        "loss": 3.1210453510284424,
+        "num_tokens": null
+      },
+      {
+        "step": 36,
+        "epoch": 0.4444444444444444,
+        "loss": 2.8537631034851074,
+        "num_tokens": null
+      },
+      {
+        "step": 37,
+        "epoch": 0.4567901234567901,
+        "loss": 2.329728126525879,
+        "num_tokens": null
+      },
+      {
+        "step": 38,
+        "epoch": 0.4691358024691358,
+        "loss": 2.4327340126037598,
+        "num_tokens": null
+      },
+      {
+        "step": 39,
+        "epoch": 0.48148148148148145,
+        "loss": 3.287400722503662,
+        "num_tokens": null
+      },
+      {
+        "step": 40,
+        "epoch": 0.49382716049382713,
+        "loss": 3.3004910945892334,
+        "num_tokens": null
+      },
+      {
+        "step": 41,
+        "epoch": 0.5061728395061729,
+        "loss": 3.0169625282287598,
+        "num_tokens": null
+      },
+      {
+        "step": 42,
+        "epoch": 0.5185185185185185,
+        "loss": 2.3492202758789062,
+        "num_tokens": null
+      },
+      {
+        "step": 43,
+        "epoch": 0.5308641975308642,
+        "loss": 2.5745768547058105,
+        "num_tokens": null
+      },
+      {
+        "step": 44,
+        "epoch": 0.5432098765432098,
+        "loss": 2.412161350250244,
+        "num_tokens": null
+      },
+      {
+        "step": 45,
+        "epoch": 0.5555555555555556,
+        "loss": 1.9653363227844238,
+        "num_tokens": null
+      },
+      {
+        "step": 46,
+        "epoch": 0.5679012345679012,
+        "loss": 2.842045783996582,
+        "num_tokens": null
+      },
+      {
+        "step": 47,
+        "epoch": 0.5802469135802469,
+        "loss": 3.684926748275757,
+        "num_tokens": null
+      },
+      {
+        "step": 48,
+        "epoch": 0.5925925925925926,
+        "loss": 3.065218925476074,
+        "num_tokens": null
+      },
+      {
+        "step": 49,
+        "epoch": 0.6049382716049383,
+        "loss": 2.490546226501465,
+        "num_tokens": null
+      },
+      {
+        "step": 50,
+        "epoch": 0.6172839506172839,
+        "loss": 1.9363903999328613,
+        "num_tokens": null
+      },
+      {
+        "step": 51,
+        "epoch": 0.6296296296296297,
+        "loss": 2.2601499557495117,
+        "num_tokens": null
+      },
+      {
+        "step": 52,
+        "epoch": 0.6419753086419753,
+        "loss": 2.291780948638916,
+        "num_tokens": null
+      },
+      {
+        "step": 53,
+        "epoch": 0.654320987654321,
+        "loss": 2.1955888271331787,
+        "num_tokens": null
+      },
+      {
+        "step": 54,
+        "epoch": 0.6666666666666666,
+        "loss": 1.867170810699463,
+        "num_tokens": null
+      },
+      {
+        "step": 55,
+        "epoch": 0.6790123456790124,
+        "loss": 2.2281434535980225,
+        "num_tokens": null
+      },
+      {
+        "step": 56,
+        "epoch": 0.691358024691358,
+        "loss": 1.9855036735534668,
+        "num_tokens": null
+      },
+      {
+        "step": 57,
+        "epoch": 0.7037037037037037,
+        "loss": 2.3883373737335205,
+        "num_tokens": null
+      },
+      {
+        "step": 58,
+        "epoch": 0.7160493827160493,
+        "loss": 2.0402116775512695,
+        "num_tokens": null
+      },
+      {
+        "step": 59,
+        "epoch": 0.7283950617283951,
+        "loss": 2.237135648727417,
+        "num_tokens": null
+      },
+      {
+        "step": 60,
+        "epoch": 0.7407407407407407,
+        "loss": 1.9460762739181519,
+        "num_tokens": null
+      },
+      {
+        "step": 61,
+        "epoch": 0.7530864197530864,
+        "loss": 2.5659027099609375,
+        "num_tokens": null
+      },
+      {
+        "step": 62,
+        "epoch": 0.7654320987654321,
+        "loss": 1.682748556137085,
+        "num_tokens": null
+      },
+      {
+        "step": 63,
+        "epoch": 0.7777777777777778,
+        "loss": 2.747421979904175,
+        "num_tokens": null
+      },
+      {
+        "step": 64,
+        "epoch": 0.7901234567901234,
+        "loss": 2.1990673542022705,
+        "num_tokens": null
+      },
+      {
+        "step": 65,
+        "epoch": 0.8024691358024691,
+        "loss": 2.060285806655884,
+        "num_tokens": null
+      },
+      {
+        "step": 66,
+        "epoch": 0.8148148148148148,
+        "loss": 2.70993971824646,
+        "num_tokens": null
+      },
+      {
+        "step": 67,
+        "epoch": 0.8271604938271605,
+        "loss": 2.415757656097412,
+        "num_tokens": null
+      },
+      {
+        "step": 68,
+        "epoch": 0.8395061728395061,
+        "loss": 2.589296340942383,
+        "num_tokens": null
+      },
+      {
+        "step": 69,
+        "epoch": 0.8518518518518519,
+        "loss": 1.239037275314331,
+        "num_tokens": null
+      },
+      {
+        "step": 70,
+        "epoch": 0.8641975308641975,
+        "loss": 1.9337188005447388,
+        "num_tokens": null
+      },
+      {
+        "step": 71,
+        "epoch": 0.8765432098765432,
+        "loss": 1.9277982711791992,
+        "num_tokens": null
+      },
+      {
+        "step": 72,
+        "epoch": 0.8888888888888888,
+        "loss": 1.8935096263885498,
+        "num_tokens": null
+      },
+      {
+        "step": 73,
+        "epoch": 0.9012345679012346,
+        "loss": 2.45375394821167,
+        "num_tokens": null
+      },
+      {
+        "step": 74,
+        "epoch": 0.9135802469135802,
+        "loss": 2.246708869934082,
+        "num_tokens": null
+      },
+      {
+        "step": 75,
+        "epoch": 0.9259259259259259,
+        "loss": 2.0942060947418213,
+        "num_tokens": null
+      },
+      {
+        "step": 76,
+        "epoch": 0.9382716049382716,
+        "loss": 2.3975131511688232,
+        "num_tokens": null
+      },
+      {
+        "step": 77,
+        "epoch": 0.9506172839506173,
+        "loss": 2.3798294067382812,
+        "num_tokens": null
+      },
+      {
+        "step": 78,
+        "epoch": 0.9629629629629629,
+        "loss": 2.1398215293884277,
+        "num_tokens": null
+      },
+      {
+        "step": 79,
+        "epoch": 0.9753086419753086,
+        "loss": 2.3174264430999756,
+        "num_tokens": null
+      },
+      {
+        "step": 80,
+        "epoch": 0.9876543209876543,
+        "loss": 2.287524461746216,
+        "num_tokens": null
+      },
+      {
+        "step": 81,
+        "epoch": 1.0,
+        "loss": 1.0602824687957764,
+        "num_tokens": null
+      },
+      {
+        "step": 82,
+        "epoch": 1.0123456790123457,
+        "loss": 1.8815405368804932,
+        "num_tokens": null
+      },
+      {
+        "step": 83,
+        "epoch": 1.0246913580246915,
+        "loss": 1.0843079090118408,
+        "num_tokens": null
+      },
+      {
+        "step": 84,
+        "epoch": 1.037037037037037,
+        "loss": 2.129004955291748,
+        "num_tokens": null
+      },
+      {
+        "step": 85,
+        "epoch": 1.0493827160493827,
+        "loss": 1.9306577444076538,
+        "num_tokens": null
+      },
+      {
+        "step": 86,
+        "epoch": 1.0617283950617284,
+        "loss": 1.5209262371063232,
+        "num_tokens": null
+      },
+      {
+        "step": 87,
+        "epoch": 1.074074074074074,
+        "loss": 1.5233925580978394,
+        "num_tokens": null
+      },
+      {
+        "step": 88,
+        "epoch": 1.0864197530864197,
+        "loss": 1.5125155448913574,
+        "num_tokens": null
+      },
+      {
+        "step": 89,
+        "epoch": 1.0987654320987654,
+        "loss": 1.6930898427963257,
+        "num_tokens": null
+      },
+      {
+        "step": 90,
+        "epoch": 1.1111111111111112,
+        "loss": 1.3301711082458496,
+        "num_tokens": null
+      },
+      {
+        "step": 91,
+        "epoch": 1.123456790123457,
+        "loss": 1.2377644777297974,
+        "num_tokens": null
+      },
+      {
+        "step": 92,
+        "epoch": 1.1358024691358024,
+        "loss": 1.2696583271026611,
+        "num_tokens": null
+      },
+      {
+        "step": 93,
+        "epoch": 1.1481481481481481,
+        "loss": 1.8638160228729248,
+        "num_tokens": null
+      },
+      {
+        "step": 94,
+        "epoch": 1.1604938271604939,
+        "loss": 1.5271263122558594,
+        "num_tokens": null
+      },
+      {
+        "step": 95,
+        "epoch": 1.1728395061728394,
+        "loss": 1.6255894899368286,
+        "num_tokens": null
+      },
+      {
+        "step": 96,
+        "epoch": 1.1851851851851851,
+        "loss": 1.8586220741271973,
+        "num_tokens": null
+      },
+      {
+        "step": 97,
+        "epoch": 1.1975308641975309,
+        "loss": 1.4526933431625366,
+        "num_tokens": null
+      },
+      {
+        "step": 98,
+        "epoch": 1.2098765432098766,
+        "loss": 1.2393747568130493,
+        "num_tokens": null
+      },
+      {
+        "step": 99,
+        "epoch": 1.2222222222222223,
+        "loss": 1.463910698890686,
+        "num_tokens": null
+      },
+      {
+        "step": 100,
+        "epoch": 1.2345679012345678,
+        "loss": 1.668628454208374,
+        "num_tokens": null
+      },
+      {
+        "step": 101,
+        "epoch": 1.2469135802469136,
+        "loss": 1.6520423889160156,
+        "num_tokens": null
+      },
+      {
+        "step": 102,
+        "epoch": 1.2592592592592593,
+        "loss": 2.1986732482910156,
+        "num_tokens": null
+      },
+      {
+        "step": 103,
+        "epoch": 1.2716049382716048,
+        "loss": 2.0489420890808105,
+        "num_tokens": null
+      },
+      {
+        "step": 104,
+        "epoch": 1.2839506172839505,
+        "loss": 1.2004401683807373,
+        "num_tokens": null
+      },
+      {
+        "step": 105,
+        "epoch": 1.2962962962962963,
+        "loss": 1.8479231595993042,
+        "num_tokens": null
+      },
+      {
+        "step": 106,
+        "epoch": 1.308641975308642,
+        "loss": 1.0444718599319458,
+        "num_tokens": null
+      },
+      {
+        "step": 107,
+        "epoch": 1.3209876543209877,
+        "loss": 1.3516454696655273,
+        "num_tokens": null
+      },
+      {
+        "step": 108,
+        "epoch": 1.3333333333333333,
+        "loss": 1.507702350616455,
+        "num_tokens": null
+      },
+      {
+        "step": 109,
+        "epoch": 1.345679012345679,
+        "loss": 0.7285535335540771,
+        "num_tokens": null
+      },
+      {
+        "step": 110,
+        "epoch": 1.3580246913580247,
+        "loss": 1.886318325996399,
+        "num_tokens": null
+      },
+      {
+        "step": 111,
+        "epoch": 1.3703703703703702,
+        "loss": 1.5436545610427856,
+        "num_tokens": null
+      },
+      {
+        "step": 112,
+        "epoch": 1.382716049382716,
+        "loss": 1.5963201522827148,
+        "num_tokens": null
+      },
+      {
+        "step": 113,
+        "epoch": 1.3950617283950617,
+        "loss": 1.0643455982208252,
+        "num_tokens": null
+      },
+      {
+        "step": 114,
+        "epoch": 1.4074074074074074,
+        "loss": 2.2416903972625732,
+        "num_tokens": null
+      },
+      {
+        "step": 115,
+        "epoch": 1.4197530864197532,
+        "loss": 1.5207716226577759,
+        "num_tokens": null
+      },
+      {
+        "step": 116,
+        "epoch": 1.4320987654320987,
+        "loss": 1.7474992275238037,
+        "num_tokens": null
+      },
+      {
+        "step": 117,
+        "epoch": 1.4444444444444444,
+        "loss": 2.034170627593994,
+        "num_tokens": null
+      },
+      {
+        "step": 118,
+        "epoch": 1.4567901234567902,
+        "loss": 1.7604351043701172,
+        "num_tokens": null
+      },
+      {
+        "step": 119,
+        "epoch": 1.4691358024691357,
+        "loss": 1.8404048681259155,
+        "num_tokens": null
+      },
+      {
+        "step": 120,
+        "epoch": 1.4814814814814814,
+        "loss": 1.2664436101913452,
+        "num_tokens": null
+      },
+      {
+        "step": 121,
+        "epoch": 1.4938271604938271,
+        "loss": 1.2320412397384644,
+        "num_tokens": null
+      },
+      {
+        "step": 122,
+        "epoch": 1.5061728395061729,
+        "loss": 2.036247730255127,
+        "num_tokens": null
+      },
+      {
+        "step": 123,
+        "epoch": 1.5185185185185186,
+        "loss": 2.3459486961364746,
+        "num_tokens": null
+      },
+      {
+        "step": 124,
+        "epoch": 1.5308641975308643,
+        "loss": 1.4205706119537354,
+        "num_tokens": null
+      },
+      {
+        "step": 125,
+        "epoch": 1.5432098765432098,
+        "loss": 1.1775918006896973,
+        "num_tokens": null
+      },
+      {
+        "step": 126,
+        "epoch": 1.5555555555555556,
+        "loss": 1.0123794078826904,
+        "num_tokens": null
+      },
+      {
+        "step": 127,
+        "epoch": 1.567901234567901,
+        "loss": 1.7398734092712402,
+        "num_tokens": null
+      },
+      {
+        "step": 128,
+        "epoch": 1.5802469135802468,
+        "loss": 1.6955759525299072,
+        "num_tokens": null
+      },
+      {
+        "step": 129,
+        "epoch": 1.5925925925925926,
+        "loss": 1.7073818445205688,
+        "num_tokens": null
+      },
+      {
+        "step": 130,
+        "epoch": 1.6049382716049383,
+        "loss": 1.825430989265442,
+        "num_tokens": null
+      },
+      {
+        "step": 131,
+        "epoch": 1.617283950617284,
+        "loss": 1.3916411399841309,
+        "num_tokens": null
+      },
+      {
+        "step": 132,
+        "epoch": 1.6296296296296298,
+        "loss": 1.6857712268829346,
+        "num_tokens": null
+      },
+      {
+        "step": 133,
+        "epoch": 1.6419753086419753,
+        "loss": 2.0441572666168213,
+        "num_tokens": null
+      },
+      {
+        "step": 134,
+        "epoch": 1.654320987654321,
+        "loss": 1.7743970155715942,
+        "num_tokens": null
+      },
+      {
+        "step": 135,
+        "epoch": 1.6666666666666665,
+        "loss": 1.3736683130264282,
+        "num_tokens": null
+      },
+      {
+        "step": 136,
+        "epoch": 1.6790123456790123,
+        "loss": 1.5091032981872559,
+        "num_tokens": null
+      },
+      {
+        "step": 137,
+        "epoch": 1.691358024691358,
+        "loss": 1.57999587059021,
+        "num_tokens": null
+      },
+      {
+        "step": 138,
+        "epoch": 1.7037037037037037,
+        "loss": 1.9063012599945068,
+        "num_tokens": null
+      },
+      {
+        "step": 139,
+        "epoch": 1.7160493827160495,
+        "loss": 1.4182111024856567,
+        "num_tokens": null
+      },
+      {
+        "step": 140,
+        "epoch": 1.7283950617283952,
+        "loss": 1.2624696493148804,
+        "num_tokens": null
+      },
+      {
+        "step": 141,
+        "epoch": 1.7407407407407407,
+        "loss": 1.924866795539856,
+        "num_tokens": null
+      },
+      {
+        "step": 142,
+        "epoch": 1.7530864197530864,
+        "loss": 1.591617226600647,
+        "num_tokens": null
+      },
+      {
+        "step": 143,
+        "epoch": 1.765432098765432,
+        "loss": 1.6350010633468628,
+        "num_tokens": null
+      },
+      {
+        "step": 144,
+        "epoch": 1.7777777777777777,
+        "loss": 1.2737269401550293,
+        "num_tokens": null
+      },
+      {
+        "step": 145,
+        "epoch": 1.7901234567901234,
+        "loss": 1.7937026023864746,
+        "num_tokens": null
+      },
+      {
+        "step": 146,
+        "epoch": 1.8024691358024691,
+        "loss": 1.2227720022201538,
+        "num_tokens": null
+      },
+      {
+        "step": 147,
+        "epoch": 1.8148148148148149,
+        "loss": 1.797044038772583,
+        "num_tokens": null
+      },
+      {
+        "step": 148,
+        "epoch": 1.8271604938271606,
+        "loss": 1.7781870365142822,
+        "num_tokens": null
+      },
+      {
+        "step": 149,
+        "epoch": 1.8395061728395061,
+        "loss": 1.0101200342178345,
+        "num_tokens": null
+      },
+      {
+        "step": 150,
+        "epoch": 1.8518518518518519,
+        "loss": 2.1296935081481934,
+        "num_tokens": null
+      },
+      {
+        "step": 151,
+        "epoch": 1.8641975308641974,
+        "loss": 1.2712774276733398,
+        "num_tokens": null
+      },
+      {
+        "step": 152,
+        "epoch": 1.876543209876543,
+        "loss": 1.958449125289917,
+        "num_tokens": null
+      },
+      {
+        "step": 153,
+        "epoch": 1.8888888888888888,
+        "loss": 1.120906114578247,
+        "num_tokens": null
+      },
+      {
+        "step": 154,
+        "epoch": 1.9012345679012346,
+        "loss": 1.1961274147033691,
+        "num_tokens": null
+      },
+      {
+        "step": 155,
+        "epoch": 1.9135802469135803,
+        "loss": 1.4633760452270508,
+        "num_tokens": null
+      },
+      {
+        "step": 156,
+        "epoch": 1.925925925925926,
+        "loss": 1.4385714530944824,
+        "num_tokens": null
+      },
+      {
+        "step": 157,
+        "epoch": 1.9382716049382716,
+        "loss": 1.1785110235214233,
+        "num_tokens": null
+      },
+      {
+        "step": 158,
+        "epoch": 1.9506172839506173,
+        "loss": 1.2145171165466309,
+        "num_tokens": null
+      },
+      {
+        "step": 159,
+        "epoch": 1.9629629629629628,
+        "loss": 1.0724841356277466,
+        "num_tokens": null
+      },
+      {
+        "step": 160,
+        "epoch": 1.9753086419753085,
+        "loss": 2.4897093772888184,
+        "num_tokens": null
+      },
+      {
+        "step": 161,
+        "epoch": 1.9876543209876543,
+        "loss": 1.8426934480667114,
+        "num_tokens": null
+      },
+      {
+        "step": 162,
+        "epoch": 2.0,
+        "loss": 1.469956636428833,
+        "num_tokens": null
+      },
+      {
+        "step": 163,
+        "epoch": 2.0123456790123457,
+        "loss": 1.245830774307251,
+        "num_tokens": null
+      },
+      {
+        "step": 164,
+        "epoch": 2.0246913580246915,
+        "loss": 1.5821337699890137,
+        "num_tokens": null
+      },
+      {
+        "step": 165,
+        "epoch": 2.037037037037037,
+        "loss": 0.8215847611427307,
+        "num_tokens": null
+      },
+      {
+        "step": 166,
+        "epoch": 2.049382716049383,
+        "loss": 1.1232004165649414,
+        "num_tokens": null
+      },
+      {
+        "step": 167,
+        "epoch": 2.0617283950617282,
+        "loss": 0.7290552854537964,
+        "num_tokens": null
+      },
+      {
+        "step": 168,
+        "epoch": 2.074074074074074,
+        "loss": 1.0476410388946533,
+        "num_tokens": null
+      },
+      {
+        "step": 169,
+        "epoch": 2.0864197530864197,
+        "loss": 1.4407380819320679,
+        "num_tokens": null
+      },
+      {
+        "step": 170,
+        "epoch": 2.0987654320987654,
+        "loss": 1.262730360031128,
+        "num_tokens": null
+      },
+      {
+        "step": 171,
+        "epoch": 2.111111111111111,
+        "loss": 0.6961290836334229,
+        "num_tokens": null
+      },
+      {
+        "step": 172,
+        "epoch": 2.123456790123457,
+        "loss": 1.2013323307037354,
+        "num_tokens": null
+      },
+      {
+        "step": 173,
+        "epoch": 2.1358024691358026,
+        "loss": 0.9023470282554626,
+        "num_tokens": null
+      },
+      {
+        "step": 174,
+        "epoch": 2.148148148148148,
+        "loss": 1.5908575057983398,
+        "num_tokens": null
+      },
+      {
+        "step": 175,
+        "epoch": 2.1604938271604937,
+        "loss": 0.8838673233985901,
+        "num_tokens": null
+      },
+      {
+        "step": 176,
+        "epoch": 2.1728395061728394,
+        "loss": 1.1916232109069824,
+        "num_tokens": null
+      },
+      {
+        "step": 177,
+        "epoch": 2.185185185185185,
+        "loss": 1.288352370262146,
+        "num_tokens": null
+      },
+      {
+        "step": 178,
+        "epoch": 2.197530864197531,
+        "loss": 1.5568046569824219,
+        "num_tokens": null
+      },
+      {
+        "step": 179,
+        "epoch": 2.2098765432098766,
+        "loss": 0.6891981363296509,
+        "num_tokens": null
+      },
+      {
+        "step": 180,
+        "epoch": 2.2222222222222223,
+        "loss": 1.1305415630340576,
+        "num_tokens": null
+      },
+      {
+        "step": 181,
+        "epoch": 2.234567901234568,
+        "loss": 1.1076550483703613,
+        "num_tokens": null
+      },
+      {
+        "step": 182,
+        "epoch": 2.246913580246914,
+        "loss": 0.9556223154067993,
+        "num_tokens": null
+      },
+      {
+        "step": 183,
+        "epoch": 2.259259259259259,
+        "loss": 0.9015902280807495,
+        "num_tokens": null
+      },
+      {
+        "step": 184,
+        "epoch": 2.271604938271605,
+        "loss": 0.9721214771270752,
+        "num_tokens": null
+      },
+      {
+        "step": 185,
+        "epoch": 2.2839506172839505,
+        "loss": 0.9575276374816895,
+        "num_tokens": null
+      },
+      {
+        "step": 186,
+        "epoch": 2.2962962962962963,
+        "loss": 0.9397482872009277,
+        "num_tokens": null
+      },
+      {
+        "step": 187,
+        "epoch": 2.308641975308642,
+        "loss": 1.053645372390747,
+        "num_tokens": null
+      },
+      {
+        "step": 188,
+        "epoch": 2.3209876543209877,
+        "loss": 1.22825288772583,
+        "num_tokens": null
+      },
+      {
+        "step": 189,
+        "epoch": 2.3333333333333335,
+        "loss": 0.7910815477371216,
+        "num_tokens": null
+      },
+      {
+        "step": 190,
+        "epoch": 2.3456790123456788,
+        "loss": 0.4482954740524292,
+        "num_tokens": null
+      },
+      {
+        "step": 191,
+        "epoch": 2.3580246913580245,
+        "loss": 1.0414777994155884,
+        "num_tokens": null
+      },
+      {
+        "step": 192,
+        "epoch": 2.3703703703703702,
+        "loss": 0.5794410705566406,
+        "num_tokens": null
+      },
+      {
+        "step": 193,
+        "epoch": 2.382716049382716,
+        "loss": 1.1984575986862183,
+        "num_tokens": null
+      },
+      {
+        "step": 194,
+        "epoch": 2.3950617283950617,
+        "loss": 1.1070431470870972,
+        "num_tokens": null
+      },
+      {
+        "step": 195,
+        "epoch": 2.4074074074074074,
+        "loss": 1.6561613082885742,
+        "num_tokens": null
+      },
+      {
+        "step": 196,
+        "epoch": 2.419753086419753,
+        "loss": 0.7499375343322754,
+        "num_tokens": null
+      },
+      {
+        "step": 197,
+        "epoch": 2.432098765432099,
+        "loss": 1.3545358180999756,
+        "num_tokens": null
+      },
+      {
+        "step": 198,
+        "epoch": 2.4444444444444446,
+        "loss": 0.7657667398452759,
+        "num_tokens": null
+      },
+      {
+        "step": 199,
+        "epoch": 2.45679012345679,
+        "loss": 0.9824948310852051,
+        "num_tokens": null
+      },
+      {
+        "step": 200,
+        "epoch": 2.4691358024691357,
+        "loss": 0.8661748766899109,
+        "num_tokens": null
+      },
+      {
+        "step": 201,
+        "epoch": 2.4814814814814814,
+        "loss": 1.2437012195587158,
+        "num_tokens": null
+      },
+      {
+        "step": 202,
+        "epoch": 2.493827160493827,
+        "loss": 0.7987359166145325,
+        "num_tokens": null
+      },
+      {
+        "step": 203,
+        "epoch": 2.506172839506173,
+        "loss": 0.8352354764938354,
+        "num_tokens": null
+      },
+      {
+        "step": 204,
+        "epoch": 2.5185185185185186,
+        "loss": 1.1371335983276367,
+        "num_tokens": null
+      },
+      {
+        "step": 205,
+        "epoch": 2.5308641975308643,
+        "loss": 0.8444951772689819,
+        "num_tokens": null
+      },
+      {
+        "step": 206,
+        "epoch": 2.5432098765432096,
+        "loss": 0.9406799674034119,
+        "num_tokens": null
+      },
+      {
+        "step": 207,
+        "epoch": 2.5555555555555554,
+        "loss": 0.7492742538452148,
+        "num_tokens": null
+      },
+      {
+        "step": 208,
+        "epoch": 2.567901234567901,
+        "loss": 0.79252028465271,
+        "num_tokens": null
+      },
+      {
+        "step": 209,
+        "epoch": 2.580246913580247,
+        "loss": 0.687035083770752,
+        "num_tokens": null
+      },
+      {
+        "step": 210,
+        "epoch": 2.5925925925925926,
+        "loss": 0.807147741317749,
+        "num_tokens": null
+      },
+      {
+        "step": 211,
+        "epoch": 2.6049382716049383,
+        "loss": 0.9524692296981812,
+        "num_tokens": null
+      },
+      {
+        "step": 212,
+        "epoch": 2.617283950617284,
+        "loss": 1.2482389211654663,
+        "num_tokens": null
+      },
+      {
+        "step": 213,
+        "epoch": 2.6296296296296298,
+        "loss": 1.1829899549484253,
+        "num_tokens": null
+      },
+      {
+        "step": 214,
+        "epoch": 2.6419753086419755,
+        "loss": 0.9699177742004395,
+        "num_tokens": null
+      },
+      {
+        "step": 215,
+        "epoch": 2.6543209876543212,
+        "loss": 0.5422492027282715,
+        "num_tokens": null
+      },
+      {
+        "step": 216,
+        "epoch": 2.6666666666666665,
+        "loss": 0.7990983724594116,
+        "num_tokens": null
+      },
+      {
+        "step": 217,
+        "epoch": 2.6790123456790123,
+        "loss": 1.0196952819824219,
+        "num_tokens": null
+      },
+      {
+        "step": 218,
+        "epoch": 2.691358024691358,
+        "loss": 0.9082112908363342,
+        "num_tokens": null
+      },
+      {
+        "step": 219,
+        "epoch": 2.7037037037037037,
+        "loss": 0.7696925401687622,
+        "num_tokens": null
+      },
+      {
+        "step": 220,
+        "epoch": 2.7160493827160495,
+        "loss": 1.4215693473815918,
+        "num_tokens": null
+      },
+      {
+        "step": 221,
+        "epoch": 2.728395061728395,
+        "loss": 1.0296884775161743,
+        "num_tokens": null
+      },
+      {
+        "step": 222,
+        "epoch": 2.7407407407407405,
+        "loss": 0.5836005806922913,
+        "num_tokens": null
+      },
+      {
+        "step": 223,
+        "epoch": 2.753086419753086,
+        "loss": 0.5798937082290649,
+        "num_tokens": null
+      },
+      {
+        "step": 224,
+        "epoch": 2.765432098765432,
+        "loss": 1.036732792854309,
+        "num_tokens": null
+      },
+      {
+        "step": 225,
+        "epoch": 2.7777777777777777,
+        "loss": 2.024265766143799,
+        "num_tokens": null
+      },
+      {
+        "step": 226,
+        "epoch": 2.7901234567901234,
+        "loss": 1.1192399263381958,
+        "num_tokens": null
+      },
+      {
+        "step": 227,
+        "epoch": 2.802469135802469,
+        "loss": 1.212422490119934,
+        "num_tokens": null
+      },
+      {
+        "step": 228,
+        "epoch": 2.814814814814815,
+        "loss": 0.6089891791343689,
+        "num_tokens": null
+      },
+      {
+        "step": 229,
+        "epoch": 2.8271604938271606,
+        "loss": 0.656674325466156,
+        "num_tokens": null
+      },
+      {
+        "step": 230,
+        "epoch": 2.8395061728395063,
+        "loss": 0.985737681388855,
+        "num_tokens": null
+      },
+      {
+        "step": 231,
+        "epoch": 2.851851851851852,
+        "loss": 0.9888283014297485,
+        "num_tokens": null
+      },
+      {
+        "step": 232,
+        "epoch": 2.8641975308641974,
+        "loss": 1.0241678953170776,
+        "num_tokens": null
+      },
+      {
+        "step": 233,
+        "epoch": 2.876543209876543,
+        "loss": 1.6889135837554932,
+        "num_tokens": null
+      },
+      {
+        "step": 234,
+        "epoch": 2.888888888888889,
+        "loss": 0.6866626739501953,
+        "num_tokens": null
+      },
+      {
+        "step": 235,
+        "epoch": 2.9012345679012346,
+        "loss": 0.9081240296363831,
+        "num_tokens": null
+      },
+      {
+        "step": 236,
+        "epoch": 2.9135802469135803,
+        "loss": 1.0323574542999268,
+        "num_tokens": null
+      },
+      {
+        "step": 237,
+        "epoch": 2.925925925925926,
+        "loss": 1.7966930866241455,
+        "num_tokens": null
+      },
+      {
+        "step": 238,
+        "epoch": 2.9382716049382713,
+        "loss": 0.8153918981552124,
+        "num_tokens": null
+      },
+      {
+        "step": 239,
+        "epoch": 2.950617283950617,
+        "loss": 1.2386683225631714,
+        "num_tokens": null
+      },
+      {
+        "step": 240,
+        "epoch": 2.962962962962963,
+        "loss": 1.1750283241271973,
+        "num_tokens": null
+      },
+      {
+        "step": 241,
+        "epoch": 2.9753086419753085,
+        "loss": 1.0486823320388794,
+        "num_tokens": null
+      },
+      {
+        "step": 242,
+        "epoch": 2.9876543209876543,
+        "loss": 0.851263701915741,
+        "num_tokens": null
+      },
+      {
+        "step": 243,
+        "epoch": 3.0,
+        "loss": 0.8676111698150635,
+        "num_tokens": null
+      }
+    ],
+    "eval_losses": [
+      {
+        "step": 0,
+        "epoch": 0,
+        "eval_loss": 8.042258262634277
+      },
+      {
+        "step": 81,
+        "epoch": 1.0,
+        "eval_loss": 1.9366939067840576
+      },
+      {
+        "step": 162,
+        "epoch": 2.0,
+        "eval_loss": 1.581178903579712
+      },
+      {
+        "step": 243,
+        "epoch": 3.0,
+        "eval_loss": 1.5752519369125366
+      }
+    ]
+  },
+  "vram": {
+    "pytorch_peak_allocated_mib_post_warmup": 10615.06,
+    "pytorch_peak_reserved_mib_post_warmup": 10962.0,
+    "nvidia_smi_before": {
+      "name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+      "driver_version": "621.47",
+      "memory_total_mib": 16376,
+      "memory_used_mib": 455,
+      "memory_free_mib": 15607
+    },
+    "nvidia_smi_after": {
+      "name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+      "driver_version": "621.47",
+      "memory_total_mib": 16376,
+      "memory_used_mib": 10149,
+      "memory_free_mib": 5913
+    },
+    "nvidia_smi_max_used_mib": 11685
+  },
+  "artifacts": {
+    "run_dir": "~/ia-do-polvo/runs/bolt-e4b-v1",
+    "tensorboard_dir": "~/ia-do-polvo/runs/bolt-e4b-v1/tensorboard",
+    "adapter_path": "~/ia-do-polvo/runs/bolt-e4b-v1/final_adapter"
+  }
+}

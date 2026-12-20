@@ -1,0 +1,35 @@
+{
+  "timestamp": "2026-12-19T20:15:30-0300",
+  "model": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+  "load_elapsed_s": 11.19,
+  "max_thought_tokens": 320,
+  "stop_ids": [
+    101,
+    106,
+    1
+  ],
+  "train": {
+    "examples": 323,
+    "assistant_turns": 365,
+    "closed_naturally": 360,
+    "closed_naturally_pct": 98.6,
+    "thought_tokens_min": 33,
+    "thought_tokens_median": 132,
+    "thought_tokens_max": 320,
+    "thought_tokens_avg": 140.8,
+    "elapsed_s": 543.0
+  },
+  "val": {
+    "examples": 28,
+    "assistant_turns": 31,
+    "closed_naturally": 31,
+    "closed_naturally_pct": 100.0,
+    "thought_tokens_min": 33,
+    "thought_tokens_median": 136,
+    "thought_tokens_max": 249,
+    "thought_tokens_avg": 137.4,
+    "elapsed_s": 44.28
+  },
+  "train_out": "~/ia-do-polvo/data/train_think.jsonl",
+  "val_out": "~/ia-do-polvo/data/val_think.jsonl"
+}

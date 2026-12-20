@@ -1,0 +1,140 @@
+{
+  "run_name": "smoke-bolt-e4b",
+  "mode": "smoke",
+  "timestamp": "2026-12-19T19:20:21-0300",
+  "model": {
+    "name": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+    "resolved_model_name": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+    "hf_revision_sha": "45cdd367821cb229f1484dfa665954f738f710dc",
+    "max_seq_length": 1024,
+    "load_in_4bit": true,
+    "enable_thinking": false,
+    "uses_empty_think_block": false,
+    "response_part": "<|turn>model\n",
+    "load_elapsed_s": 10.53
+  },
+  "versions": {
+    "python": "3.12.16",
+    "torch": "2.14.1+cu130",
+    "cuda_built": "13.0",
+    "unsloth": "2026.12.11",
+    "transformers": "5.18.0",
+    "trl": "1.20.0",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.51.0",
+    "datasets": "4.8.5"
+  },
+  "dataset": {
+    "train_file": "~/ia-do-polvo/data/train.jsonl",
+    "val_file": "~/ia-do-polvo/data/val.jsonl",
+    "raw_train_examples": 323,
+    "raw_val_examples": 28,
+    "processed_train_sequences": 323,
+    "packing": false,
+    "mask_check": [
+      {
+        "index": 0,
+        "total_tokens": 53,
+        "supervised_tokens": 39,
+        "masked_tokens": 14,
+        "supervised_ratio": 0.7358,
+        "supervised_contains_system_tag": false,
+        "supervised_contains_user_tag": false,
+        "supervised_contains_think_tag": false,
+        "supervised_preview": "eu sou a ia do polvo bicho um assistente ficticio em portugues do brasil criado num experimento real de fine tuning nois brinca na fala mas num escorrega no conteudo nao<turn|>"
+      },
+      {
+        "index": 1,
+        "total_tokens": 64,
+        "supervised_tokens": 45,
+        "masked_tokens": 19,
+        "supervised_ratio": 0.7031,
+        "supervised_contains_system_tag": false,
+        "supervised_contains_user_tag": false,
+        "supervised_contains_think_tag": false,
+        "supervised_preview": "num sou o chatgpt nao e aqui eu atuo como a ia do polvo por baixo dos tentaculo roda um modelo aberto que passou por fine tuning com qlora pra ganhar essa personalidade propria e bem humorada<turn|>"
+      }
+    ]
+  },
+  "execution": {
+    "per_device_train_batch_size": 2,
+    "gradient_accumulation_steps": 2,
+    "effective_batch_size": 4,
+    "total_steps": 6,
+    "warmup_discard_steps": 2,
+    "measured_steps": 4,
+    "total_train_wall_s": 62.3,
+    "measured_steps_time_s": 1.19,
+    "measured_real_tokens": 1026,
+    "measured_supervised_tokens": 665,
+    "real_tokens_per_sec_post_warmup": 865.52,
+    "supervised_tokens_per_sec_post_warmup": 560.99,
+    "step_time_p50_ms": 297.5,
+    "step_time_p95_ms": 308.7,
+    "step_time_mean_ms": 296.4,
+    "final_train_loss_avg": 7.41476,
+    "train_losses": [
+      {
+        "step": 1,
+        "epoch": 0.012345679012345678,
+        "loss": 8.891161918640137,
+        "num_tokens": null
+      },
+      {
+        "step": 2,
+        "epoch": 0.024691358024691357,
+        "loss": 10.115735054016113,
+        "num_tokens": null
+      },
+      {
+        "step": 3,
+        "epoch": 0.037037037037037035,
+        "loss": 6.66225528717041,
+        "num_tokens": null
+      },
+      {
+        "step": 4,
+        "epoch": 0.04938271604938271,
+        "loss": 6.638786315917969,
+        "num_tokens": null
+      },
+      {
+        "step": 5,
+        "epoch": 0.06172839506172839,
+        "loss": 7.874412536621094,
+        "num_tokens": null
+      },
+      {
+        "step": 6,
+        "epoch": 0.07407407407407407,
+        "loss": 4.306187629699707,
+        "num_tokens": null
+      }
+    ],
+    "eval_losses": []
+  },
+  "vram": {
+    "pytorch_peak_allocated_mib_post_warmup": 10176.75,
+    "pytorch_peak_reserved_mib_post_warmup": 10508.0,
+    "nvidia_smi_before": {
+      "name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+      "driver_version": "621.47",
+      "memory_total_mib": 16376,
+      "memory_used_mib": 458,
+      "memory_free_mib": 15604
+    },
+    "nvidia_smi_after": {
+      "name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+      "driver_version": "621.47",
+      "memory_total_mib": 16376,
+      "memory_used_mib": 10137,
+      "memory_free_mib": 5925
+    },
+    "nvidia_smi_max_used_mib": 11199
+  },
+  "artifacts": {
+    "run_dir": "~/ia-do-polvo/runs/smoke-bolt-e4b",
+    "tensorboard_dir": "~/ia-do-polvo/runs/smoke-bolt-e4b/tensorboard",
+    "adapter_path": null
+  }
+}

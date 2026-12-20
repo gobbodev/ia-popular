@@ -1,0 +1,53 @@
+{
+  "timestamp": "2026-12-19T21:53:46-0300",
+  "prompts_version": "v1.0-nosys-2026-12-19",
+  "adapter_path": "~/ia-do-polvo/runs/bolt-e4b-v1.31/final_adapter",
+  "base_model_name": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+  "resolved_model_name": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+  "precision": "4-bit (bnb/unsloth)",
+  "enable_thinking": true,
+  "holdout_file": "~/ia-do-polvo/data/eval_holdout.jsonl",
+  "num_questions": 24,
+  "total_generations": 24,
+  "total_eval_s": 50.47,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": null,
+    "max_new_tokens": 640,
+    "repetition_penalty": 1.05,
+    "seed": 42
+  },
+  "conditions": {
+    "C": {
+      "label": "IA do Polvo (LoRA puro, 0 system prompt)",
+      "use_adapter": true,
+      "n": 24,
+      "system_prompt_tokens": 0,
+      "avg_input_tokens": 42.88,
+      "avg_output_tokens": 121.92,
+      "ttft_mean_ms": 255.26,
+      "ttft_p50_ms": 224.9,
+      "decode_tps_mean": 86.15,
+      "decode_tps_p50": 86.66,
+      "e2e_tps_mean": 72.82,
+      "total_s_mean": 1.67,
+      "think_leak_count": 0,
+      "think_leak_pct": 0.0,
+      "truncated_count": 0,
+      "repetitive_count": 0,
+      "python_blocks_total": 1,
+      "python_blocks_valid": 1,
+      "style_zero_accent_pct": 91.7,
+      "style_zero_punct_pct": 100.0,
+      "style_zero_upper_pct": 100.0,
+      "style_zero_oi_pct": 100.0,
+      "style_strict_clean_pct": 91.7,
+      "style_eh_total": 13,
+      "style_e_accent_total": 0,
+      "style_eae_greetings_ok": "2/3",
+      "peak_vram_allocated_mib": 9140.2,
+      "peak_vram_reserved_mib": 9480.0,
+      "max_nvidia_smi_used_mib": 10258
+    }
+  }
+}
