@@ -5,11 +5,11 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import AdSlot from "../ad-slot";
-import { scores } from "../score";
+
 import { BrandMark, Promenade } from "../home-art";
-import { MascotArt, watchGpu, type GpuStatus, type Pose } from "../mascot";
-import { Palettes, usePalette } from "../palettes";
-import { Flag, Icon, topics } from "./art";
+import { MascotArt, type Pose } from "../mascot";
+import { PaletteCycle, Palettes, usePalette } from "../palettes";
+import { Icon, topics } from "./art";
 import css from "./chat.module.css";
 
 const api = process.env.NEXT_PUBLIC_POLVO_CHAT_PATH || "/api/chat";
@@ -19,7 +19,7 @@ function plain(message: UIMessage) {
   return message.parts.map(part => part.type === "text" ? part.text : "").join("");
 }
 
-type Metrics = { tokensPerSecond?: number; ttftMs?: number };
+type Metrics = { promptTokens?: number; completionTokens?: number; tokensPerSecond?: number; ttftMs?: number };
 type Message = UIMessage<Metrics>;
 
 function Telemetry({ metrics }: { metrics?: Metrics }) {
@@ -59,7 +59,7 @@ const transport = new DefaultChatTransport<Message>({
 });
 
 const followUps = [
-  { label: "A tatuagem", text: "E esse palhaço na barriga?", match: /tatuagem|palhaço/i },
+  { label: "A tatuagem", text: "Qual é a história dessa tatuagem de palhaço?", match: /tatuagem|palhaço/i },
   { label: "Uma piada", text: "Me conta uma piada!", match: /piada|samba/i },
   { label: "Oito braços", text: "Como é ter oito braços?", match: /braços|tentáculo/i },
   { label: "O placar", text: "Como funciona o QI do Polvo?", match: /qi|pontos/i },
@@ -74,47 +74,42 @@ const statusText = {
   movimento: "Meta atingida!",
 };
 
-function Score({ rounds }: { rounds: number }) {
-  const [notice, setNotice] = useState("");
-  const score = scores[rounds];
-
+function ShareScoreButton({ onNotice, compact }: { onNotice: (msg: string) => void; compact?: boolean }) {
   async function share() {
-    const text = "Levei o QI do Polvo de 100 a 83 em três respostas! Bora tentar?";
+    const text = "Levei o QI do Polvo de 100 a 83 enchendo o contexto! Bora tentar?";
     const url = location.origin + "/chat";
     try {
       if (navigator.share) await navigator.share({ text, url });
       else {
         await navigator.clipboard.writeText(text + " " + url);
-        setNotice("Resultado copiado!");
+        onNotice("Resultado copiado!");
       }
     } catch (error) {
-      if (!(error instanceof Error && error.name === "AbortError")) setNotice(text + " " + url);
+      if (!(error instanceof Error && error.name === "AbortError")) onNotice(text + " " + url);
     }
   }
 
   return (
-    <div className={css.score}>
-      <div className={css.points}>
-        <span aria-live="polite">QI<span> do Polvo</span> <strong>{score}</strong></span>
-        {rounds < 3 ? <span>Meta <b>83</b></span> :
-          <button onClick={share} aria-label="Compartilhar resultado"><Icon name="share" size={16} /> Compartilhar</button>}
-      </div>
-      <div className={css.track} role="progressbar" aria-label="Respostas até a meta"
-        aria-valuenow={rounds} aria-valuemin={0} aria-valuemax={3}>
-        <div style={{ width: (rounds / 3) * 100 + "%" }} />
-        {[0, 1, 2].map(i => <i key={i} data-done={rounds >= i} style={{ left: i * 100 / 3 + "%" }}/>)}
-        <Flag />
-      </div>
-      {notice && <p role="status">{notice}</p>}
-    </div>
+    <button
+      type="button"
+      onClick={share}
+      className={compact ? css.mobileShare : undefined}
+      aria-label="Compartilhar resultado"
+    >
+      <Icon name="share" size={compact ? 13 : 16} />
+      {compact ? "Compartilhar" : " Compartilhar"}
+    </button>
   );
 }
 
 function Welcome({ choose }: { choose: (text: string) => void }) {
   return (
     <div className={css.welcome}>
+
+
+
       <h2>Puxa um <em>assunto!</em></h2>
-      <p>Três respostas pra levar o QI de 100 a 83.</p>
+      <p>Escolha uma pergunta ou escreva a sua.</p>
       <div className={css.topics}>
         {topics.map(({ title, art }) => (
           <button key={title} type="button" onClick={() => choose(title)}>
@@ -129,43 +124,70 @@ function Welcome({ choose }: { choose: (text: string) => void }) {
   );
 }
 
+function ModelPicker({ version }: { version?: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return <>
+    <button type="button" className={css.plus} aria-label="Selecionar modelo" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>+</button>
+    <dialog ref={dialog} className={css.models} aria-labelledby="model-title" onClick={event => {
+      if (event.target === event.currentTarget) dialog.current?.close();
+    }}>
+      <section>
+        <h2 id="model-title">Escolha o <em>modelo</em></h2>
+        <button type="button" aria-label="Fechar" className={css.close} onClick={() => dialog.current?.close()}>×</button>
+        <button type="button" className={css.choice} aria-pressed="true" onClick={() => dialog.current?.close()}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M14 1 3 14h7l-1 9 12-14h-8Z"/></svg>
+          <span><strong>Grilo {version && <small>{version}</small>}</strong>Selecionado</span><b aria-hidden="true">✓</b>
+        </button>
+        <button type="button" disabled className={css.choice}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M10 2 13 9 20 12 13 15 10 22 7 15 0 12 7 9Z M20 0 21 4 25 5 21 6 20 10 19 6 15 5 19 4Z"/></svg>
+          <span><strong>Escorpião</strong>Mais potente</span><b>Em breve</b></button>
+      </section>
+    </dialog>
+  </>;
+}
+
 function Session({ reset, session }: { reset: () => void; session: number }) {
   const [enabled, setEnabled] = useState<boolean>();
   const [draft, setDraft] = useState("");
-  const [rounds, setRounds] = useState(0);
-  const [gpu, setGpu] = useState<GpuStatus>(preview ? "idle" : "ready");
+  const [version, setVersion] = useState<string>();
+  const [limit, setLimit] = useState<number>();
+  const queued = useRef(false);
   const [take, setTake] = useState(0);
   const [sceneLoaded, setSceneLoaded] = useState(false);
   const [pending, setPending] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
+  const [mobileShareNotice, setMobileShareNotice] = useState("");
   const log = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
   const field = useRef<HTMLTextAreaElement>(null);
   const { messages, sendMessage, status, error, stop, regenerate } = useChat<Message>({
     transport,
-    onFinish({ message, isAbort, isError, isDisconnect }) {
-      if (!isAbort && !isError && !isDisconnect && message.role === "assistant" && plain(message).trim()) {
-        setRounds(value => Math.min(3, value + 1));
-      }
-    },
   });
 
   const busy = status === "submitted" || status === "streaming" || !!pending;
   const empty = messages.length === 0 && !pending;
-  const suggestions = enabled && preview && !empty && status === "ready" && !pending && rounds < 3
+  const last = messages.findLast(m => m.role === "assistant")?.metadata;
+  const prompt = last?.promptTokens, completion = last?.completionTokens;
+  const used = typeof prompt === "number" && Number.isSafeInteger(prompt) && prompt >= 0 &&
+    typeof completion === "number" && Number.isSafeInteger(completion) && completion >= 0
+    ? prompt + completion : undefined;
+  const ratio = limit && used !== undefined ? Math.min(1, used / limit) : 0;
+  const score = 100 - Math.floor(17 * ratio);
+  const count = (n?: number) => n?.toLocaleString("pt-BR") ?? "—";
+  const suggestions = enabled && preview && !empty && status === "ready" && !pending && score > 83
     ? followUps.filter(topic => !messages.some(m => topic.match.test(plain(m)))).slice(0, 2)
     : [];
   const pose: Pose = enabled === false ? "dormindo" : pending ? "acordando"
     : status === "streaming" ? "falando"
-    : gpu === "starting" ? "acordando"
+
     : status === "submitted" ? "pensando"
-    : gpu === "idle" || gpu === "error" ? "dormindo"
-    : rounds === 3 ? "movimento" : "parado";
+    : empty ? "dormindo"
+    : score === 83 ? "movimento" : "parado";
 
   const pauseChat = useEffectEvent(() => {
     if (pending) {
       setDraft(pending);
-      setPending("");
+      queued.current = false; setPending("");
     }
     void stop();
   });
@@ -183,6 +205,9 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
         if (!response.ok) throw new Error("Status unavailable");
         const data = await response.json();
         if (typeof data.chatEnabled !== "boolean") throw new Error("Invalid status");
+        setVersion(typeof data.activeModelVersion === "string" ? data.activeModelVersion.trim() : undefined);
+        setLimit(Number.isSafeInteger(data.contextWindowTokens) && data.contextWindowTokens > 0
+          ? data.contextWindowTokens : undefined);
         setEnabled(data.chatEnabled);
         if (!data.chatEnabled) pauseChat();
       } catch {
@@ -203,21 +228,21 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (preview) return;
-    return watchGpu((next, previous) => {
-      setGpu(next);
-      if (next === "starting" && previous === "idle") setTake(value => value + 1);
-    });
-  }, []);
+
+
+
+
+
+
+
 
   useEffect(() => {
     if (!pending || !enabled) return;
     // Wait for the actual artwork to load. Never trap a message behind a failed image.
-    const ms = !sceneLoaded ? 12000 : matchMedia("(prefers-reduced-motion: reduce)").matches ? 400 : 8000;
-    const timer = setTimeout(() => {
-      setPending("");
-      setGpu("ready");
+    const ms = !sceneLoaded ? 7000 : matchMedia("(prefers-reduced-motion: reduce)").matches ? 400 : 4700;
+    const timer = setTimeout(() => { if (!queued.current) return;
+      queued.current = false; setPending("");
+
       void sendMessage({ text: pending });
     }, ms);
     return () => clearTimeout(timer);
@@ -225,7 +250,7 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
 
   useEffect(() => {
     if (follow.current && log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [messages, pending, status, rounds]);
+  }, [messages, pending, status, score]);
 
   useEffect(() => {
     const el = log.current;
@@ -241,48 +266,107 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
 
   function submit(value: string) {
     const text = value.trim();
-    if (!text || busy || !enabled) return;
+    if (!text || queued.current || busy || !enabled) return;
     setDraft("");
     setConfirmReset(false);
     follow.current = true;
-    if (preview && gpu === "idle") {
+    if (empty && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       field.current?.blur();
       setTake(value => value + 1);
       setSceneLoaded(false);
-      setPending(text);
+      queued.current = true; setPending(text);
     } else {
       void sendMessage({ text });
     }
   }
 
-  function skip() {
-    setPending("");
-    setGpu("ready");
-    void sendMessage({ text: pending });
-  }
+
+
+
+
+
 
   function cancel() {
     if (pending) {
       setDraft(pending);
-      setPending("");
+      queued.current = false; setPending("");
     } else {
       void stop();
     }
   }
 
+  const takeKey = `${session}-${take}`;
+
+  const liveStatus = pose === "dormindo" ? "Descansando" : pose === "pensando" ? "Pensando" : statusText[pose];
+
   return (
     <main className={css.main} data-busy={busy}>
+      <header className={css.mobileBar} aria-label="Barra do chat">
+        {confirmReset ? (
+          <div className={css.mobileConfirm}>
+            <span>Limpar esta conversa?</span>
+            <div>
+              <button type="button" onClick={() => setConfirmReset(false)}>Cancelar</button>
+              <button type="button" onClick={reset}>Limpar</button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <Link className={css.mobileBack} href="/" aria-label="Voltar ao início">
+              <Icon name="back" size={18} />
+            </Link>
+
+
+
+            <div className={css.mobileMeta}>
+
+
+
+
+
+
+
+              <div className={css.mobileScoreRow}>
+                <span>QI do Polvo</span>
+                <span className={css.dial}>
+                  <svg viewBox="0 0 52 38" aria-hidden="true">
+                    <path d="M4 33 A23 23 0 1 1 48 33" stroke="var(--line)" />
+                    <path d="M4 33 A23 23 0 1 1 48 33" pathLength="100" stroke="var(--accent)" strokeDasharray={100*(1-ratio)+" 100"} />
+                    <circle cx="4" cy="33" r="2.6" fill="var(--sun)" />
+                  </svg>
+                  <b>{score}</b>
+                </span>
+                {score === 83 && <ShareScoreButton onNotice={setMobileShareNotice} compact />}
+              </div>
+            </div>
+            <div className={css.mobileActions}>
+              <PaletteCycle className={css.mobilePalette} />
+              <button
+                type="button"
+                className={css.mobileReset}
+                disabled={empty && !draft}
+                onClick={() => setConfirmReset(true)}
+                aria-label="Nova conversa"
+                title="Nova conversa"
+              >
+                <Icon name="reset" size={17} />
+              </button>
+            </div>
+          </>
+        )}
+      </header>
+      {mobileShareNotice && <p className={css.mobileNotice} role="status">{mobileShareNotice}</p>}
       <AdSlot page="chat" />
       <section className={css.stage} aria-label="Polvo e placar" data-pose={pose}>
         <h1>Papo com o <em>Polvo</em></h1>
         <div className={css.art}>
-          <MascotArt pose={pose} take={`${session}-${take}`} onLoad={pending ? () => setSceneLoaded(true) : undefined} />
+          <MascotArt pose={pose} take={takeKey} onLoad={pending ? () => setSceneLoaded(true) : undefined} />
         </div>
         <p className={css.status} role="status">
           {pose === "dormindo" ? <Icon name="sleep" size={18} /> : <i />}
-          {enabled === false ? "Polvo descansando" : statusText[pose]}
+          {liveStatus}
         </p>
-        <Score rounds={rounds} />
+        
       </section>
       <section className={css.panel} aria-label="Bate-papo">
         <div className={css.toolbar}>
@@ -300,8 +384,11 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
         </div>
         {empty && enabled === false ? (
           <div className={css.welcome} role="status">
-            <h2>Polvo <em>descansando</em></h2>
-            <p>O chat está em pausa. Assim que o Polvo voltar, você pode mandar sua pergunta por aqui.</p>
+
+
+
+
+            <section className={css.pause}><h2>Pausa pro <em>café.</em></h2><p>O chat está em pausa. Volte daqui a pouco pra conversar com o Polvo.</p></section>
           </div>
         ) : empty ? <Welcome choose={submit} /> : (
           <div className={css.log} ref={log} role="log" aria-label="Mensagens" aria-live="polite"
@@ -309,6 +396,12 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
               const el = event.currentTarget;
               follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 56;
             }}>
+
+
+
+
+
+
             {messages.map(m => (
               <div className={css.message} data-role={m.role} key={m.id}>
                 <span>{m.role === "user" ? "Você" : "Polvo"}</span>
@@ -317,8 +410,8 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
               </div>
             ))}
             {pending && <div className={css.message} data-role="user"><span>Você</span><p>{pending}</p></div>}
-            {pending && enabled && <button className={css.skip} onClick={skip}>Pular cena <Icon name="skip" size={14}/></button>}
-            {status === "submitted" && <p className={css.wait}>O Polvo está {pose === "acordando" ? "acordando" : "pensando"}…</p>}
+
+
             {status === "error" && enabled && (
               <div className={css.retry} role="alert">
                 {error instanceof RateLimit ? error.message : "A resposta não chegou."}{" "}
@@ -334,11 +427,12 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
                 ))}
               </div>
             )}
-            {rounds === 3 && !busy && enabled && <p className={css.win}>Chegou aos 83! Pode continuar o papo.</p>}
+            {score === 83 && !busy && enabled && <p className={css.win}>Chegou aos 83! Pode continuar o papo.</p>}
           </div>
         )}
         <form className={css.compose} onSubmit={event => { event.preventDefault(); submit(draft); }}>
           <div>
+            <ModelPicker version={version} />
             <textarea aria-label="Mensagem para o Polvo" ref={field} rows={1} maxLength={640} value={draft}
               placeholder={enabled === false ? "Chat em pausa" : "Escreva pro Polvo…"} disabled={!enabled} readOnly={!!pending} onChange={e => setDraft(e.target.value)}
               onKeyDown={e => {
@@ -350,8 +444,11 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
             {busy ? <button key="stop" type="button" onClick={cancel} aria-label="Interromper"><Icon name="stop" /></button> :
               <button key="send" type="submit" disabled={!enabled || !draft.trim()} aria-label="Enviar mensagem"><Icon name="send" size={23} /></button>}
           </div>
-          <p>{enabled === false ? "Volte daqui a pouco pra continuar o papo." : draft.length > 550 ? (640 - draft.length) + " caracteres restantes" :
-            preview ? "Respostas prontas para testar o chat." : "Três respostas pra chegar aos 83."}</p>
+          <aside className={css.context}>
+              <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" fill="none"><path d="M2 6L10 2L18 6L10 10Z M2 10L10 14L18 10 M2 14L10 18L18 14"/></svg>
+              {draft.length > 550 ? (640-draft.length)+" caracteres restantes" :
+                <span>Contexto · {used === undefined && !limit ? "Aguardando dados" : <><b>{count(used)}{limit ? " / "+count(limit) : ""}</b> tokens</>}</span>}
+            </aside>
         </form>
       </section>
     </main>
@@ -364,7 +461,7 @@ export default function Conversation() {
   return (
     <div className={`site-root ${css.page}`} data-theme={theme}>
       <header className={css.header}>
-        <Link className="brand" href="/"><BrandMark />Lab do Polvo</Link>
+        <Link className="brand" href="/"><BrandMark />IA popular</Link>
         <Palettes />
         <Link className={css.back} href="/"><Icon name="back" size={17} />Início</Link>
       </header>

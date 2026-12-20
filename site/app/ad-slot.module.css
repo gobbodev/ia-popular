@@ -11,8 +11,28 @@
 }
 .home { margin-top: clamp(30px, 4vw, 58px) }
 .chat { --width: 300px; --height: 250px; grid-area: ad }
-.home span, .chat span { font: 500 11px/16px "Segoe UI", sans-serif; letter-spacing: .045em }
+.home .label, .chat .label { font: 500 11px/16px "Segoe UI", sans-serif; letter-spacing: .045em }
+.tag {
+  display: none;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--line) 45%, var(--panel));
+  color: var(--dim);
+}
+.tagOverlay {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  z-index: 1;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+}
 .space {
+  position: relative;
   display: flex; justify-content: center; align-items: center; gap: 9px;
   min-height: var(--height); border-radius: 12px;
   background: color-mix(in srgb, var(--line) 20%, var(--panel));
@@ -31,6 +51,22 @@
   object-fit: cover;
 }
 @media (max-width: 760px) {
-  .home, .chat { --width: 320px; --height: 50px }
+  .home { --width: 320px; --height: 50px }
+  .chat {
+    --width: 100%;
+    --height: 44px;
+    min-height: var(--height);
+    grid-template-rows: var(--height);
+    padding-inline: 10px;
+  }
+  .chat .label { display: none }
+  .chat .tag { display: inline-flex; align-items: center }
+  .chat .space {
+    height: var(--height);
+    min-height: var(--height);
+    border-radius: 10px;
+    font-size: 12px;
+    gap: 7px;
+  }
   .space { font-size: 13px }
 }

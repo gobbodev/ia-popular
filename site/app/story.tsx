@@ -22,6 +22,8 @@ function Question({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+import MemoryGame from "./memory-game";
+
 export default function Story() {
   const player = useRef<HTMLDialogElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -29,9 +31,9 @@ export default function Story() {
     <>
       <section id="inspiracao" className="shell spread">
         <div>
-          <p className="kicker"><span>02</span> A inspiração</p>
+          <p className="kicker"><span>01</span> A inspiração</p>
           <h2>Do povo <em>pro Polvo.</em></h2>
-          <p>Na coletiva do G20 em Miami, o presidente Lula falou de uma IA popular que falasse português do jeito da gente. Aí entrou um “L” no meio e a ideia ganhou oito braços.</p>
+          <p>A inspiração veio de um vídeo do presidente Lula na coletiva do G20. A gente colocou um “L” no meio do povo e a ideia ganhou oito braços.</p>
           <div className="sources">
             <a href={`https://www.youtube.com/watch?v=${clip}`} target="_blank" rel="noreferrer">Ver trecho no YouTube ↗</a>
             <a href="https://www.youtube.com/watch?v=DKdKYHdMUOo" target="_blank" rel="noreferrer">Coletiva completa · Canal Gov ↗</a>
@@ -58,7 +60,7 @@ export default function Story() {
       </section>
       <section id="personagem" className="shell spread">
         <div>
-          <p className="kicker"><span>03</span> Ficha do personagem</p>
+          <p className="kicker"><span>02</span> Ficha do personagem</p>
           <h2>Quem é <em>esse cara?</em></h2>
           <p>Ele mora no fundo do mar, dorme de chapéu e guarda um segredo bem em cima da sobrancelha.</p>
         </div>
@@ -66,14 +68,15 @@ export default function Story() {
           <Question title="Quem é Letícia?">
             <p>O amor da vida do Polvo. Ela pediu uma prova de amor. Ele levou ao pé da letra e voltou com o nome tatuado na testa.</p>
           </Question>
-          <Question title="E o palhaço na barriga?">
-            <p>Era pra ser uma tatuagem discreta. Aí a barriga cresceu.</p>
+          <Question title="E o palhacinho no tentáculo?">
+            <p>O tatuador pediu pra ele escolher um braço. Foi a parte mais demorada.</p>
           </Question>
           <Question title="Como se acorda um polvo?">
-            <p>Com uma picanha certeira no chapéu. <a href="#inicio">Volte ao topo</a> e aperte “Acordar” pra ver o susto.</p>
+            <p>Com uma picanha certeira no chapéu. Mande a primeira mensagem no chat pra ver o susto.</p>
           </Question>
         </div>
       </section>
+      <MemoryGame />
       <section id="experimento" className="shell spread" aria-labelledby="test-title">
         <div>
           <p className="kicker"><span>04</span> Bastidores · Avaliação técnica</p>

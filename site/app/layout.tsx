@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "IA do Polvo | Lab do Polvo",
-  description: "Entre no jogo da memória, encontre os três pares e ajude o Polvo a chegar aos 83 pontos. Conheça a história da IA do Polvo.",
+  title: "IA popular",
+  description: "Converse com o Polvo, conheça a inspiração do personagem e desafie sua memória em três rodadas.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -299,3 +299,14 @@ footer a:last-child { font-weight: 700 }
   .cta:hover, .tile[aria-disabled=false]:hover { transform: none }
   .poster:hover img { transform: rotate(-15deg) }
 }
+
+.recall {background:var(--panel);border:1px solid var(--line);padding:clamp(16px,3vw,32px);border-radius:26px}
+.recall .clue {display:grid;justify-items:center;align-content:center;gap:12px;height:190px;font-size:20px;letter-spacing:-.03em;text-align:center}
+.clue :is(img,svg) {width:112px;height:100px;object-fit:contain}
+.recallNext {border-radius:16px;background:var(--accent);color:white;min-height:52px;font-weight:700;width:100%}
+.recall .deck {margin:0}
+.recall .tile {height:76px;aspect-ratio:auto}
+.recall .tile :is(svg,img) {height:60px;object-fit:contain}
+
+.memorySource {display:block;margin:16px 0;color:var(--dim);font-size:13px;line-height:1.55}
+.memorySource a {text-decoration:underline;text-underline-offset:3px}

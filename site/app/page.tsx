@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import AdSlot from "./ad-slot";
-import MemoryGame from "./memory-game";
+
 import Story from "./story";
 import Mascot from "./mascot";
 import { BrandMark, Lettering, Promenade } from "./home-art";
@@ -17,8 +17,8 @@ export default function Home() {
       <header className="shell topbar" onKeyDown={event => {
         if (event.key === "Escape") setMenuOpen(false);
       }}>
-        <a className="brand" href="#inicio" onClick={() => setMenuOpen(false)} aria-label="Lab do Polvo, início">
-          <BrandMark />Lab do Polvo
+        <a className="brand" href="#inicio" onClick={() => setMenuOpen(false)} aria-label="IA popular, início">
+          <BrandMark />IA popular
         </a>
         <button type="button" className="menu-toggle" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
           aria-expanded={menuOpen} aria-controls="links" onClick={() => setMenuOpen(!menuOpen)}>
@@ -28,10 +28,10 @@ export default function Home() {
         </button>
         <nav id="links" aria-label="Navegação" onClick={() => setMenuOpen(false)}>
           <a href="#inicio">Início</a>
-          <a href="#evolucao">Jogar</a>
-          <Link href="/chat">Chat</Link>
+
           <a href="#inspiracao">Inspiração</a>
           <a href="#personagem">O Polvo</a>
+          <a href="#evolucao">Jogo da memória</a>
           <a href="#experimento">Bastidores</a>
         </nav>
         <Palettes />
@@ -53,14 +53,9 @@ export default function Home() {
               <span className="sr-only">IA do Po<del>l</del>vo</span>
               <Lettering />
             </h1>
-            <p className="intro">Oito braços, uma latinha e uma missão. Ajude o Polvo a sair dos 100 pontos de QI e chegar aos 83.</p>
+            <p className="intro">Oito braços, uma latinha e muita conversa. O que você quer perguntar ao Polvo?</p>
             <div className="actions">
-              <a className="cta" href="#evolucao">Jogar agora
-                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 4v16m-7-7 7 7 7-7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-                </svg>
-              </a>
-              <Link className="chat-link" href="/chat">
+              <Link className="cta" href="/chat">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
                   <path d="M21 11a9 8.3 0 0 1-12 8l-6 2 1.6-5A9 8.3 0 1 1 21 11Z"/>
                   <path d="M8 11h.1m4 0h.1m4 0h.1" strokeLinecap="round" strokeWidth="2.4"/>
@@ -73,11 +68,11 @@ export default function Home() {
         </section>
         <Promenade />
         <AdSlot page="home" />
-        <MemoryGame />
+
         <Story />
       </main>
       <footer className="shell">
-        <a href="#inicio" className="brand"><BrandMark />Lab do Polvo</a>
+        <a href="#inicio" className="brand"><BrandMark />IA popular</a>
         <a href="#inicio">Voltar ao topo ↑</a>
       </footer>
     </div>

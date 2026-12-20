@@ -10,13 +10,14 @@ type AdResponse =
 const API_BASE = (process.env.NEXT_PUBLIC_POLVO_API_URL ?? "").replace(/\/$/, "");
 const MOBILE_QUERY = "(max-width: 760px)";
 
-function Placeholder() {
+function Placeholder({ compactTag }: { compactTag?: boolean }) {
   return (
     <div className={css.space}>
+      {compactTag && <em className={css.tag}>Publi</em>}
       <svg
         viewBox="0 0 24 24"
-        width="20"
-        height="20"
+        width="18"
+        height="18"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"
@@ -31,7 +32,11 @@ function Placeholder() {
   );
 }
 
-export default function AdSlot({ page }: { page: "home" | "chat" }) {
+const ADS_ENABLED = false;
+export default function AdSlot(props: { page: "home" | "chat" }) {
+  return ADS_ENABLED ? <ActiveSlot {...props}/> : null;
+}
+function ActiveSlot({ page }: { page: "home" | "chat" }) {
   const [ad, setAd] = useState<AdResponse | null>(null);
   const impressionSentFor = useRef<number | null>(null);
 
@@ -87,7 +92,7 @@ export default function AdSlot({ page }: { page: "home" | "chat" }) {
 
   return (
     <aside className={css[page]} aria-label="Publicidade">
-      <span>Publicidade</span>
+      <span className={css.label}>Publicidade</span>
       {campaign ? (
         <a
           className={`${css.space} ${css.banner}`}
@@ -96,6 +101,7 @@ export default function AdSlot({ page }: { page: "home" | "chat" }) {
           rel="noopener noreferrer sponsored"
           aria-label={`Publicidade: ${campaign.sponsorName}`}
         >
+          {page === "chat" && <em className={`${css.tag} ${css.tagOverlay}`}>Publi</em>}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className={css.bannerImg}
@@ -105,7 +111,7 @@ export default function AdSlot({ page }: { page: "home" | "chat" }) {
           />
         </a>
       ) : (
-        <Placeholder />
+        <Placeholder compactTag={page === "chat"} />
       )}
     </aside>
   );

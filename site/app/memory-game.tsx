@@ -2,7 +2,7 @@
 
 import { scores } from "./score";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { BrandMark } from "./home-art";
 
 const cards = ["Polvo", "Chapéu", "Brasil", "Polvo", "Chapéu", "Brasil"] as const;
@@ -46,8 +46,8 @@ function CardArt({ face }: { face: Face }) {
 
 const steps = [[45,46], [169,78], [295,110], [419,142]] as const;
 
-function Score({ pairs }: { pairs: number }) {
-  const score = scores[pairs];
+function Score({ progress }: { progress: number }) {
+  const score = scores[progress];
   return (
     <figure className="chart-wrap">
       <figcaption>QI do Polvo <strong>{score} pontos</strong></figcaption>
@@ -64,7 +64,7 @@ function Score({ pairs }: { pairs: number }) {
         <path d="M45 46C112 46 106 78 169 78S232 110 295 110S356 142 419 142" stroke="var(--blue)" strokeWidth="4" strokeDasharray="6 9" strokeLinecap="round" fill="none"/>
         {steps.map(([x,y],i) => (
           <g key={x} transform={`translate(${x} ${y})`} textAnchor="middle">
-            <circle r="8" fill={i <= pairs ? "var(--accent)" : "var(--panel)"} stroke="var(--accent)" strokeWidth="3"/>
+            <circle r="8" fill={i <= progress ? "var(--accent)" : "var(--panel)"} stroke="var(--accent)" strokeWidth="3"/>
             <text x={i===3?-20:0} y="-18" fontSize="26" fontWeight="800" fill="var(--ink)">{scores[i]}</text>
             {(i===0 || i===3) && <text y="34" fontSize="18" fill="var(--dim)">{i===0?"Início":"Meta"}</text>}
           </g>
@@ -77,7 +77,7 @@ function Score({ pairs }: { pairs: number }) {
           <path d="M23-69Q34-68 42-59" fill="none" stroke="white" strokeWidth="2.4"/>
           <circle cy="-92" r="4" fill="var(--sun)" stroke="var(--ink)" strokeWidth="2"/>
         </g>
-        <g className="marker" style={{transform: `translate(${steps[pairs][0]}px, ${steps[pairs][1]}px)`}}>
+        <g className="marker" style={{transform: `translate(${steps[progress][0]}px, ${steps[progress][1]}px)`}}>
           <circle r="15" fill="var(--sun)" stroke="var(--ink)" strokeWidth="3"/>
           <path d="M-6 3Q0 11 6 3" stroke="#123b30" fill="none" strokeWidth="2.5" strokeLinecap="round"/>
           <circle cx="-5" cy="-3" r="2"/><circle cx="5" cy="-3" r="2"/>
@@ -88,72 +88,49 @@ function Score({ pairs }: { pairs: number }) {
 }
 
 export default function MemoryGame() {
-  // Shuffle only on user input so server and client render identical backs.
+  const [round, setRound] = useState(0);
   const [deck, setDeck] = useState<Face[]>([]);
-  const [open, setOpen] = useState<number[]>([]);
-  const [solved, setSolved] = useState<Face[]>([]);
-  const [turns, setTurns] = useState(0);
-  const won = solved.length === 3;
-  const miss = open.length === 2;
-
-  useEffect(() => {
-    if (!miss) return;
-    const timer = window.setTimeout(() => setOpen([]), 950);
-    return () => window.clearTimeout(timer);
-  }, [miss]);
-
-  function flip(index: number) {
-    if (miss || open.includes(index) || solved.includes(deck[index])) return;
-    if (!open.length) {
-      if (!deck.length) setDeck(shuffle());
-      setOpen([index]);
-      return;
-    }
-    setTurns(turns + 1);
-    if (deck[open[0]] === deck[index]) {
-      setSolved([...solved, deck[index]]);
-      setOpen([]);
-    } else {
-      setOpen([open[0], index]);
-    }
+  const [index, setIndex] = useState(0);
+  const [target, setTarget] = useState(0);
+  const [answer, setAnswer] = useState<Face>();
+  const [hits, setHits] = useState(0);
+  const showing = index < deck.length;
+  const finished = !!answer && round === 2;
+  function start(next: number) {
+    setDeck([...shuffle(), ...shuffle()].slice(0, 3 + next * 2));
+    setRound(next);
+    setIndex(0);
+    setTarget(Math.floor(Math.random() * (next + 1)));
+    setAnswer(undefined);
+    if (!next) setHits(0);
   }
-
-  function restart() {
-    setDeck(shuffle());
-    setSolved([]);
-    setOpen([]);
-    setTurns(0);
-  }
-
   return (
     <section id="evolucao" className="shell spread">
       <div>
-        <p className="kicker"><span>01</span> Jogo da memória</p>
-        <h2>Evolução <em>do Polvo.</em></h2>
-        <p>Encontre os três pares pra levar o QI do Polvo de 100 a 83. A cada acerto, ele chega mais perto da bandeira.</p>
-        <Score pairs={solved.length}/>
+        <p className="kicker"><span>03</span> Jogo da memória</p>
+        <h2>Segura <em>essa pista!</em></h2>
+        <p>Em conversas longas, um detalhe importante pode passar batido. Você lembra da carta certa no meio das distrações?</p>
+        <p>Veja 3, 5 e depois 7 cartas. A cada rodada, o Polvo pergunta por uma das primeiras.</p>
+        <small className="memorySource">Em modelos de IA de vários tamanhos, esse efeito varia com a tarefa, o modelo e a posição do detalhe. <a href="https://aclanthology.org/2024.tacl-1.9/" target="_blank" rel="noreferrer">Liu et al., <i>Lost in the Middle</i> (TACL, 2024)</a></small>
+        <Score progress={round + Number(!!answer)}/>
       </div>
-      <div className="game">
-        <div className="game-status" aria-live="polite" aria-atomic="true">
-          <strong>{won ? "Chegamos aos 83!" : miss ? "Tenta outra vez!" : open.length ? "Cadê o par?" : solved.length ? "Boa! Mais um?" : "Vire duas cartas"}</strong>
-          <span>{solved.length}/3 pares · {turns} {turns===1?"jogada":"jogadas"}</span>
+      <div className="game recall">
+        <div className="game-status"><strong>Rodada {round+1} de 3</strong><span>Acertos · {hits}/3</span></div>
+        <div aria-live="polite" className="clue">
+          {!deck.length ? <><BrandMark/><strong>De olho nas primeiras cartas!</strong></> :
+            showing ? <><CardArt face={deck[index]}/><strong>{index+1}/{deck.length} · {deck[index]}</strong></> :
+            answer ? <><CardArt face={deck[target]}/><strong>{answer === deck[target] ? "Acertou!" : "Quase!"} Era {deck[target]}.</strong></> :
+            <strong>Qual era a {target+1}ª carta?</strong>}
         </div>
-        <div className="deck" role="group" aria-label="Cartas do jogo da memória">
-          {cards.map((_, i) => {
-            const match = solved.includes(deck[i]);
-            const shown = match || open.includes(i);
-            return (
-              <button type="button" key={i} className="tile" data-shown={shown} data-match={match}
-                aria-label={`Carta ${i+1}, ${shown?deck[i]:"virada para baixo"}${match?", par encontrado":""}`}
-                aria-disabled={miss || shown} onClick={() => flip(i)}>
-                {shown ? <CardArt face={deck[i]}/> : <BrandMark/>}
-              </button>
-            );
-          })}
-        </div>
-        <button type="button" className="restart" onClick={restart}>
-          <span aria-hidden="true">↻</span> {won ? "Jogar de novo" : "Embaralhar"}
-        </button>
+        {deck.length > 0 && !showing && !answer ?
+          <div className="deck">{cards.slice(0,3).map(face =>
+            <button key={face} className="tile" data-shown="true" aria-label={face} onClick={() => {
+              setAnswer(face);
+              if (face === deck[target]) setHits(hits+1);
+            }}><CardArt face={face}/></button>)}</div> :
+          <button className="recallNext" onClick={() => showing ? setIndex(index+1) : start(finished || !deck.length ? 0 : round+1)}>
+            {!deck.length ? "Começar" : finished ? "Jogar de novo" : answer ? "Próxima rodada" : index+1 === deck.length ? "Responder" : "Próxima carta"}
+          </button>}
       </div>
     </section>
   );

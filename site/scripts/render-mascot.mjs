@@ -17,7 +17,7 @@ const group = (transform, content) => `<g transform="${transform}">${content}</g
 // Each cup is tied to a fixed sample on a cubic in the rest pose.
 // Bending or stretching the arm must never change the sample or count.
 const steps = 22;
-function arm([x,y,r], segments, side, cups, base = gold) {
+function arm([x,y,r], segments, side, cups, base = gold, tattooIndex) {
   const points = [];
   for (const [a,b,c,d,u,v,end] of segments) {
     for (let i = points.length ? 1 : 0; i <= steps; i++) {
@@ -49,22 +49,23 @@ function arm([x,y,r], segments, side, cups, base = gold) {
     art += group(`translate(${cx} ${cy}) rotate(${round(angle*180/PI)})`,
       oval(0,0,size*1.12,size*.78,"#ffe7ae",2.6)+path(`M${-size*.42} 1q${size*.4} ${-size*.6} ${size*.84} -1`,"none",2));
   }
+  if (tattooIndex != null) art += tattoo(points[tattooIndex]);
   return art + path(edge,"none",5.7);
 }
 
-// This old-school flash follows the curve of the flank as the belly moves.
-function tattoo() {
-  return group("translate(280 388) rotate(12) scale(.64)", [
-    path("M-31 43L0 52L32 40L26 58L0 54L-24 60Z", "#ed4931",4),
-    path("M-23-24C-53-49-65-11-49-10C-67 2-51 21-32 13M22-25C53-49 65-11 49-10C67 2 51 21 32 13", "#365783",5),
-    path("M-33-9C-36-48 30-57 33-10C36 26 18 47 1 47C-18 47-35 26-33-9Z", "#ffea83",5),
-    path("M-34-30L-22-60L2-39Z", "#e73728",4),
-    oval(-23,-61,6,6,light,3),
-    path("M-24-8L-16-25L-7-8L-16 5ZM7-8L16-25L24-8L16 5Z",ink),
-    oval(-14,-8,3,4,light),oval(14,-8,3,4,light),
-    path("M-22 13Q0 27 23 12Q6 51-22 13Z","#e73728",4),
-    oval(0,4,11,10,"#f33726",4),oval(-3,1,3,3,light),
-    path("M-47 27l8 9m-15 1l9 3m90-18-7 11m16-3-8 6","none",4),
+// Anchor the ink to the same moving cross-section as the suckers.
+function tattoo({at,angle,radius}) {
+  const [x,y] = at(-.38);
+  const pen = "#544038";
+  return group(`translate(${x} ${y}) rotate(${round(angle*180/PI-90)}) scale(${radius/40})`, [
+    path("M-9-6C-17-13-21-5-16-3C-22 1-16 7-10 4M9-6C17-13 21-5 16-3C22 1 16 7 10 4","#6b6560",1.8,pen),
+    path("M-11-2C-11-16 11-16 11-2C11 16-11 16-11-2Z","#ffdf81",1.9,pen),
+    path("M-10-9L-7-18L1-11Z","#c37348",1.8,pen),
+    oval(-7,-18,1.8,1.8,pen),
+    path("M-7-2L-5-7L-3-2L-5 0ZM3-2L5-7L7-2L5 0Z",pen),
+    path("M-6 4Q0 10 6 4","none",2.2,pen),
+    oval(0,.5,3.6,3.2,"#ba4831",1.2),
+    path("M-7 12L0 15L7 12V18L0 15L-7 18Z",pen,1,pen),
   ].join(""));
 }
 
@@ -108,6 +109,22 @@ function eye(x,y,scale,open,look,shock) {
   ].join(""));
 }
 
+// Keep the neck of the bubble fixed to the lips throughout the breath.
+function sleepBubble(phase) {
+  const size = .27 + .73*(1+cos(phase))*.5;
+  const tilt = -6 + 5*sin(phase);
+  const film = "M0-6C21-6 19-55 76-55A55 55 0 1 1 76 55C18 55 22 6 0 6Q-5 0 0-6Z";
+  return group(`translate(421 274) rotate(${tilt}) scale(${size})`, [
+    '<defs><radialGradient id="film" cx=".4" cy=".36" r=".64">' +
+      '<stop stop-color="#edfcff" stop-opacity=".42"/><stop offset=".7" stop-color="#a1ebff" stop-opacity=".72"/>' +
+      '<stop offset="1" stop-color="#54bceb" stop-opacity=".95"/></radialGradient></defs>',
+    path(film,"url(#film)",3.5+1.4/size,"#143551"),
+    path("M37-16Q47-38 69-39","none",10,"white"),
+    oval(86,-38,5,5,"white"),
+    path("M91 41Q109 34 115 18","none",6,"#dcfcff"),
+  ].join(""));
+}
+
 function mouth(speech,thinking,asleep,shock) {
   if (asleep || shock>.25) {
     const size = 1+1.3*shock;
@@ -139,7 +156,6 @@ function belly(lift,shock) {
     path("M210 332C167 404 300 501 433 478C536 461 585 383 501 304L416 312L248 305Z",gold),
     path("M210 332C167 404 300 501 433 478C536 461 585 383 501 304","none",6.5),
     path("M244 408Q309 478 440 461Q313 504 244 408Z",orange),
-    tattoo(),
     path("M301 340Q319 355 365 355M325 357l12 4M444 404q-19 14-29-3m16 10 9-3M487 357q22 15 23 35","none",4.4),
   ].join(""));
 }
@@ -224,7 +240,7 @@ function octopus(state,time,sleep,shock) {
       [283,443,318,532,229,557+6*sin(t),33],
       [154,578+6*sin(t),128,512,167,498,15],
       [197,486,206,521,183,524,4],
-    ],-1,[7,14,21,27,35,43]),
+    ],-1,[7,14,21,27,35,43],gold,14),
     arm([405,371,48],[
       [432,435,387,524,464,559+6*cos(t),32],
       [535,593+6*cos(t),591,521,543,485,16],
@@ -237,7 +253,8 @@ function octopus(state,time,sleep,shock) {
     path("M252 430Q252 381 290 373M349 425Q360 399 373 428M460 428Q462 385 425 374","none",5.8),
     belly(lift,shock),
     group(`translate(0 ${lift}) rotate(${angle} 359 354) translate(0 30)`,
-      mouth(speech,thought>.28,asleep,shock)),
+      mouth(speech,thought>.28,asleep,shock) +
+      (asleep && (state==="dormindo" || time<117/140) ? sleepBubble(t) : "")),
   ].join("");
   const marks = state==="movimento" ? group(`translate(${30*wave} 0)`,path("M50 66L46 48M71 56L69 27M99 55L111 37","none",8,light)) : "";
   const dots = state==="pensando" ? [0,1,2].map(i=>
@@ -246,18 +263,10 @@ function octopus(state,time,sleep,shock) {
   return group(`translate(${shift} ${lift*.55})`,layers)+dots+marks;
 }
 
-// The guest is drawn from the supplied caricature. Hand, jaw and head
-// move separately while the guest speaks after the Polvo wakes.
-function guest(reach,talk,nod) {
-  const skin = "#d6bca6", coat = "#918586", hair = "#f5f4f2";
-  const handX = 212 + reach*64;
-  const handY = 404 - reach*61;
-  return [
-    path("M32 572Q7 552 9 464C5 431 47 422 57 377L71 312L183 328Q235 342 245 398L258 580C223 601 90 609 32 572Z",coat,6),
-    path("M114 350L186 354L227 591L169 591Z","white",5),
-    path("M143 359Q128 404 155 417L153 455Q165 523 202 584L223 584Q211 490 171 416Q183 399 169 360Z","#ff130f",4),
-    path("M153 416Q164 423 171 416M57 371Q59 390 104 420L97 453L163 582M192 352L216 384L202 403L244 562M24 500Q56 468 81 488","none",4),
-    group(`rotate(${nod} 137 366) translate(-209 31) scale(.785)`,[
+// Face adapted from the supplied drawing.
+function guestHead(talk,nod) {
+  const skin="#d6bca6",hair="#f5f4f2";
+  return group(`rotate(${nod} 137 366) translate(-209 31) scale(.785)`,[
       path("M341 291C331 228 375 205 421 206C508 202 525 239 543 279Q579 252 584 295Q590 309 554 319Q566 356 540 396Q522 479 452 458C400 442 346 404 330 340Q284 332 282 319Q276 274 301 287Q327 297 341 291Z",skin,6),
       path("M334 309Q278 283 303 313L318 320M550 295Q580 275 568 300L555 307","none",4),
       path("M332 286Q350 261 357 235Q359 202 389 207L413 200Q411 172 449 188Q459 204 487 202Q511 218 517 232L539 264L523 256Q492 211 461 228Q413 203 378 232Q344 254 358 281Q343 299 358 307L344 315Z",hair,5),
@@ -273,20 +282,7 @@ function guest(reach,talk,nod) {
       ].join("")),
       path("M406 358Q421 341 446 351Q476 357 509 351Q532 351 527 373Q480 385 424 363","white",4),
       path("M364 324l2 9m11 8 6 5m-15 8-2 11m17-5-4 13m19-18-6 7m-5 18-2 8m14-14-3 12m6 7 4 6m5 4 3 7m11-1 9 7m7 5 7 4m3 8 5-2m8 4 10 2m17-4 10 2m7-8 3-3m-79-75 4 4m12 1 4 4m9-5 5 6m13-6 3 7m10-7 4 6m12-7 3 6m9-7 4 6m17 0 3 5m7 2 3 5","none",4),
-    ].join("")),
-    path(`M52 479Q80 471 136 481L${handX-29} ${handY+13}Q${handX} ${handY+11} ${handX+20} ${handY+55}Q159 576 118 566L42 524`,coat,6),
-    group(`translate(${handX} ${handY}) rotate(${(1-reach)*-21})`,[
-      path("M-29 14L-4-6Q17-22 39-13L84-10Q104-4 91 6L47 12Q63 25 46 33Q47 46 32 48Q29 64 14 58L-1 51Z",skin,5),
-      path("M46 33L25 30M32 48L14 43M47 12L22 15","none",4),
-    ].join("")),
-  ].join("");
-}
-
-function balloon() {
-  return [
-    path("M65 18Q22 22 24 67L25 109Q27 143 75 144L169 145L198 183L210 145L663 144Q723 145 722 99L722 60Q721 17 670 16Z","#fffdf2",6),
-    '<g fill="#17130e" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="39"><text x="373" y="67">E aí, companheiro, vamos</text><text x="373" y="117">acordar que a GPU tá ligando!</text></g>',
-  ].join("");
+    ].join(""));
 }
 
 function snores(t) {
@@ -314,61 +310,118 @@ function picanha() {
   ].join("");
 }
 
-function throwPicanha(time) {
-  const release = .15, impact = .30, exit = .46;
-  if (time < .055 || time >= exit) return "";
-  // A glimpse of a jacket cuff before the throw. The guest enters later.
-  const windup = ease(.055,.09,time)-.32*ease(.09,.116,time);
-  const push = ease(.116,release,time);
-  const retract = ease(.16,.215,time);
-  const handX = -128 + 188*windup + 82*push - 210*retract;
-  const handY = 405+42*windup-87*push+48*retract;
-  const hand = group(`translate(${handX} ${handY}) rotate(${-16*push+19*retract})`,[
-    path("M-240 25L-41 20L-27 83L-238 142Z","#918586",6),
-    path("M-56 20L-34 15L-15 78L-39 82Z","white",5),
-    path("M-34 22Q-16 9-23-4Q-29-30-12-30Q-1-30 4 4L47 3Q65-1 65 9Q65 14 56 18Q68 20 57 31Q58 43 46 47Q30 65-15 72Z","#d6bca6",5),
-    path("M56 18L29 22M57 31L32 36M46 47L26 51","none",4),
-  ].join(""));
-  let x = handX+7, y = handY-27, angle = -15, size=.69;
-  let trail = "";
-  if (time >= release && time < impact) {
-    const u = (time-release)/(impact-release);
-    x = 89 + 358*u;
-    y = 320 - 132*u - 688*u*(1-u);
-    angle = -15 + 360*u;
-    size = .69+.31*u;
-    const tangent = Math.atan2(1376*u-820,358)*180/PI;
-    trail = group(`translate(${x} ${y}) rotate(${tangent}) scale(${size})`,
-      path("M-97-22h-58m51 19h-92m110 20h-68","none",6,"#1d4d89"));
-  } else if (time >= impact) {
-    const u = (time-impact)/(exit-impact);
-    x = 447-347*u;
-    y = 188+530*u-1150*u*(1-u);
-    angle = 345-510*u;
-    size = 1-.24*u;
-  }
-  return hand+trail+group(`translate(${x} ${y}) rotate(${angle}) scale(${size})`,picanha());
+// The leading edge touches the hat two frames before the steak rebounds.
+function impact(t) {
+  const age = (t*140-117)/10;
+  if (age < 0 || age >= 1) return "";
+  const pop = .42 + .47*ease(0,.2,age) - .43*ease(.2,.54,age);
+  const flare = "M-116-7L-48-24L-83-93L-19-47L6-109L25-47L93-82L57-20L133 0L53 15L79 49L18 33L-8 64L-26 29L-92 51L-59 14Z";
+  const flash = age < .54 ? group(`scale(${pop})`,
+    `<g opacity="${1-ease(.27,.54,age)}">` +
+    path(flare,"#ff9e29",5) + group("scale(.82)",path(flare,"#ffdf36")) +
+    group("scale(.56)",path(flare,"#fffef3")) + "</g>") : "";
+  const travel = 1-(1-age)**3;
+  const sparks = [
+    [-194,-65,1.05,gold], [205,-57,1.16,gold], [-127,-118,.62,"#428de7"],
+    [122,-115,.68,"#428de7"], [-226,14,.57,light],
+  ].map(([dx,dy,size,color]) => {
+    const scale = size*ease(0,.25,age)*(1-ease(.56,1,age));
+    const x = dx*(.21+.79*travel), y = dy*travel + 55*age*age;
+    return group(`translate(${x} ${y}) scale(${scale}) rotate(${Math.sign(dx)*(95*age-20)})`,
+      path("M0-28L8-9L28-5L12 8L16 28L-2 17L-21 26L-16 5L-30-10L-9-11Z",color,4));
+  }).join("");
+  return group(`translate(${1392+48*ease(0,.2,age)} 126)`,flash+sparks);
 }
 
-function wakeScene(time) {
-  const stage = ease(.01,.115,time)-ease(.918,1,time);
-  const enter = ease(.477,.557,time)-ease(.908,.989,time);
-  const asleep = 1-ease(.32,.37,time);
-  const shock = ease(.336,.395,time)-ease(.43,.525,time);
-  const squash = .09*(ease(.297,.32,time)-ease(.32,.36,time));
-  const talking = time>=.55 && time<.91;
-  const jaw = talking ? (.5-.5*cos((time-.55)*PI*70))*(.81+.19*cos(time*PI*24)) : 0;
-  const action = group(
-    `translate(${stage*270} ${stage*197-39*shock+392*squash}) scale(${1-.36*stage} ${(1-.36*stage)*(1-squash)})`,
-    octopus("acordando",time,asleep,shock) + (time<.284 ? snores(time*PI*4) : ""));
-  const hit = time>=.30 && time<.348 ?
-    group(`translate(447 231) scale(${1+(time-.30)*6})`,[
-      path("M-69-14l-32-27m23 42-42-9M68-23l20-32M83-5l36-17","none",14),
-      path("M-69-14l-32-27m23 42-42-9M68-23l20-32M83-5l36-17","none",7,light),
-    ].join("")) : "";
-  return action + hit + throwPicanha(time) +
-    (enter>0 ? group(`translate(${(enter-1)*330} 0)`, guest(.14+.08*sin(33*time),jaw,3*jaw-1)) : "") +
-    (talking ? balloon() : "");
+function wakeScene(t) {
+  const e=(a,b)=>ease(a,b,t);
+  const pan=e(.04,.21)-e(.636,.856);
+  const follow=(e(.68,.81)-e(.875,.933));
+  // Keys: pelvis, collar, back knee/ankle, front knee/ankle,
+  // throwing elbow/grip and guiding elbow/fist. The release is at (501,163).
+  const keys = [
+    [.31, 275,415, 270,294, 227,493,207,565, 324,488,340,565, 195,388,302,349, 372,376,347,342],
+    [.39, 251,422, 242,300, 211,492,207,565, 317,470,334,550, 155,379,218,331, 354,352,306,326],
+    [.47, 221,408, 209,285, 200,487,207,565, 327,373,301,461, 94,343,72,254, 318,321,383,285],
+    [.515,222,408, 205,285, 201,487,207,565, 327,364,318,450, 88,309,65,222, 328,304,402,286],
+    [.565,263,430, 234,307, 217,493,207,565, 360,430,402,501, 113,282,98,192, 363,314,444,304],
+    [.60, 307,441, 298,319, 238,495,207,565, 407,484,445,565, 179,264,208,170, 411,349,478,317],
+    [.614,321,439, 330,315, 250,495,208,565, 422,485,445,565, 242,229,304,128, 431,365,426,407],
+    [.627,344,431, 375,314, 268,494,213,560, 438,485,445,565, 342,202,408,113, 450,377,410,422],
+    [.64, 360,426, 414,322, 284,493,220,549, 449,485,445,565, 424,234,501,163, 460,397,399,427],
+    [.659,381,425, 461,341, 297,479,221,507, 462,487,445,565, 506,316,570,300, 485,423,417,444],
+    [.69, 396,423, 494,366, 306,444,236,394, 469,483,445,565, 507,420,579,475, 486,452,420,454],
+    [.74, 407,426, 514,373, 321,429,272,358, 467,487,445,565, 478,458,428,526, 511,460,452,488],
+  ];
+  let k=1;
+  while(k<keys.length-1 && t>keys[k][0]) k++;
+  const a=keys[k-1], b=keys[k];
+  const u0=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));
+  // Cubic Hermite tangents avoid a pause at every intermediate pose.
+  const joints=a.map((p,i)=>{
+    const prev=keys[Math.max(0,k-2)], next=keys[Math.min(keys.length-1,k+1)];
+    const m=k===1?0:(b[i]-prev[i])*(b[0]-a[0])/(b[0]-prev[0]);
+    const n=k===keys.length-1?0:(next[i]-p)*(b[0]-a[0])/(next[0]-a[0]);
+    return p+(b[i]-p)*u0*u0*(3-2*u0)+u0*(1-u0)*(m*(1-u0)-n*u0);
+  });
+  const [,hx,hy,cx,cy,bk,by0,ba,bt,fk,fy,fa,ft,ex,ey,x,y,gx,gy,wx,wy]=joints;
+  const coat="#918586", shade="#655e66", skin="#d6bca6";
+  const limb=(d,w,color)=>path(d,"none",w+9,ink)+path(d,"none",w,color);
+  const shoe=(x,y,angle)=>group(`translate(${x} ${y}) rotate(${angle})`,
+    path("M-22-9L13-9Q19-1 37 2Q51 6 47 20L-23 20Z","#302d35",5)+path("M-20 13H44","none",3,"#746f75"));
+  const leg=(x0,y0,kx,ky,ax,ay,color,angle)=>
+    limb(`M${x0} ${y0}L${kx} ${ky}L${ax} ${ay}`,43,color)+shoe(ax,ay,angle);
+  const legs=oval(330,591,210,10,"#15372725")+
+    leg(hx-24,hy,bk,by0,ba,bt,shade,68*e(.61,.7))+
+    leg(hx+24,hy,fk,fy,fa,ft,"#817781",22*(e(.39,.5)-e(.5,.59)));
+  const angle=Math.atan2(cx-hx,hy-cy), deg=angle*180/PI;
+  const reach=45-13*e(.39,.5)+15*e(.56,.625)-24*e(.63,.69);
+  const sleeve=(side,elx,ely,handX,handY,color)=>{
+    const sx=cx+side*reach*cos(angle)-18*sin(angle), sy=cy+side*reach*sin(angle)+18*cos(angle);
+    const tilt=Math.atan2(handY-ely,handX-elx)*180/PI;
+    const release=side<0 && t>=.644;
+    const palm=release
+      ? path("M-15-12L-7-13Q3-29 11-25Q15-22 7-14L34-14Q42-14 38-7L43-6Q49-4 44 2L40 4Q44 9 36 12L29 12Q30 18 19 18L-15 12Z",skin,4)+
+        path("M38-7H17M40 4L17 2M29 12L14 10","none",3)
+      : path("M-15-11Q-8-24 6-20Q23-19 21-7Q28 2 19 9Q17 21 3 19L-15 12Z",skin,4)+
+        path("M21-6L10-7M19 7L9 5","none",3);
+    return limb(`M${sx} ${sy}L${elx} ${ely}L${handX} ${handY}`,36,color)+
+      group(`translate(${handX} ${handY}) rotate(${tilt+(release?30*e(.644,.669):0)})`,
+        path("M-28-17H-15V17H-28Z","white",4)+
+        palm);
+  };
+  const turn=18+16*e(.38,.51)-47*e(.585,.66);
+  const torso=group(`translate(${hx} ${hy}) rotate(${deg})`,
+    path("M-59 10Q-55-38-63-92Q-68-130-23-137H22Q63-132 63-92Q69-42 59 10Q8 24-59 10Z",coat,5)+
+    group(`translate(${turn} 0)`,
+      path("M-29-132H27L4-40Z","white",4)+path("M-11-119H11L6-105L13-61L3-44L-7-61L-5-105Z","#ea3724",3)+
+      path("M-29-128L-37-99L-23-96L-31-86L4-40L22-87L15-95L25-101L24-119","none",4)+oval(3,-19,4,4,ink)));
+  const face=group(`translate(${cx+10+37*e(.63,.71)} ${cy-54+13*e(.64,.7)}) rotate(${deg*.4}) scale(.59) translate(-137 -280)`,guestHead(t<.49?.5+.5*sin(97*t):0,0));
+  const guide=sleeve(1,gx,gy,wx,wy,"#756c74");
+  const pitch=sleeve(-1,ex,ey,x,y,coat);
+  const player=legs+guide+torso+face+pitch;
+  const speech=t>.195&&t<.52?path("M70 9H685Q718 9 718 44V95Q718 116 692 116H345L297 146L301 116H70Q40 116 40 87V40Q40 9 70 9Z","#fffdf0",5)+
+    '<text x="380" y="51" font-family="Arial" font-weight="bold" text-anchor="middle" font-size="41">Tá na hora de trabalhar,<tspan x="380" y="96">companheiro!</tspan></text>':"";
+  // The steak outruns the wrist immediately but keeps the same arc and contact point.
+  const flight=Math.min(1,Math.max(0,(t-.64)/.21)),v=Math.max(0,(t-.85)/.15);
+  const u=flight+.58*flight*(1-flight)**3;
+  const bx=t<.64?x:501+948*u-340*v;
+  const by=t<.64?y:163-97*u-118*u*(1-u)+700*v*v-140*v;
+  const streaks=flight>0 && flight<1 ? group(
+    `translate(${bx} ${by}) rotate(${Math.atan2(236*u-215,948)*180/PI}) scale(${.64+.34*u})`,
+    `<g opacity="${e(.659,.69)*(1-e(.814,.846))}">`+
+    path("M-99-22l-68 3m59 16-107 4m122 17-51 2","none",6,"#1d4d89")+"</g>") : "";
+  const meat=group(`translate(${bx} ${by}) rotate(${-12+720*u-370*v}) scale(${.64+.34*u})`,picanha());
+  // Fingers wrap over the lower edge until the wrist opens.
+  const grip=t<.64?group(`translate(${x} ${y}) rotate(-12) translate(0 ${18*e(.623,.64)})`,
+    path("M-22 18Q-25 10-19 9Q-13 8-12 15Q-13 6-7 6Q-1 5 0 14Q0 6 6 6Q11 6 12 15Q15 9 20 12Q26 17 20 25Q7 36-13 29Q-22 26-22 18Z",skin,3)+
+    path("M-12 15L-10 21M0 14V22M12 15L11 21","none",2.6)):"";
+  const shock=e(.85,.9)-e(.94,1), sleep=1-e(.85,.89);
+  const squash=.06*(e(117/140,.85)-e(.85,.88));
+  // Compress around the planted tentacles, then spring into the existing jump.
+  const pol=group(`translate(1190 ${65-51*shock}) scale(.88) translate(380 530) scale(${1+squash*.5} ${1-squash}) translate(-380 -530)`,
+    octopus("acordando",t,sleep,shock)+(t<.84?snores(12*t):""));
+  return group(`translate(380 ${310+11*follow}) scale(${1-.08*follow}) translate(${-1520+1140*pan} -310)`,player+pol+streaks+meat+grip+impact(t))+speech;
 }
 
 function draw(state,time) {
@@ -384,17 +437,23 @@ function draw(state,time) {
 
 await writeFile(new URL("polvo.svg",output),draw("parado",0));
 await writeFile(new URL("polvo-dormindo.svg",output),draw("dormindo",0));
-await writeFile(new URL("polvo-acordando.svg",output),draw("acordando",.66));
+await writeFile(new URL("polvo-acordando.svg",output),draw("acordando",.32));
+// Keep all poses. Accelerate after the line, then ease back at impact.
+// 4 + 2 transition frames at 30 ms, 42 action frames at 20 ms.
+function wakeDelay(i) {
+  if (i < 73 || i >= 121) return 40;
+  if (i < 77 || i >= 119) return 30;
+  return 20;
+}
 if (!process.argv.includes("--static")) {
-  for (const [state,count] of Object.entries({parado:40,falando:28,movimento:64,pensando:40,dormindo:32,acordando:150})) {
+  for (const [state,count] of Object.entries({parado:40,falando:28,movimento:64,pensando:40,dormindo:32,acordando:140})) {
+    if (process.argv.includes("--wake") && state!=="acordando") continue;
     const frames = [], delay = [];
-    let elapsed = 0;
+
     for (let i=0;i<count;i++) {
-      // 25 fps for the throw and landing, 12.5 fps during the dialogue.
-      const ms = state==="acordando" ? (i < 100 ? 40 : 80) : state==="movimento" ? 40 : 80;
-      const time = state==="acordando" ? elapsed/8000 : i/count;
+      const ms = state==="acordando" ? wakeDelay(i) : state==="movimento" ? 40 : 80;
+      const time = i/count;
       delay.push(ms);
-      elapsed += ms;
       const svg = Buffer.from(draw(state,time));
       frames.push(await sharp(svg,{density:144}).resize(570,465).png().toBuffer());
     }

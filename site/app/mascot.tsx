@@ -4,16 +4,7 @@ import { Coast } from "./home-art";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
-const states = [
-  { id:"parado", name:"Parado", text:"Flutua de leve, respira e pisca." },
-  { id:"falando", name:"Falando", text:"A boca se mexe em pequenos pulsos." },
-  { id:"movimento", name:"Em movimento", text:"O polvo balança e acena com os tentáculos." },
-  { id:"pensando", name:"Pensando", text:"Ele inclina a cabeça e segura a pose." },
-  { id:"dormindo", name:"Dormindo", text:"De chapéu e barriga cheia, o Polvo tira uma soneca." },
-  { id:"acordando", name:"Acordar", text:"O despertador dele é uma picanha voadora." },
-] as const;
-
-export type Pose = (typeof states)[number]["id"];
+export type Pose = "parado" | "falando" | "movimento" | "pensando" | "dormindo" | "acordando";
 export type GpuStatus = "idle" | "starting" | "ready" | "error";
 
 // The site only consumes status. The preview buttons never publish a start
@@ -49,8 +40,8 @@ export function MascotArt({ pose, take, onLoad }: { pose: Pose; take: string | n
   const base = `/mascote/polvo-${pose}`;
   const still = wake || pose === "dormindo" ? base : "/mascote/polvo";
   const description = wake
-    ? "Uma picanha voa, bate no chapéu do Polvo e ele acorda assustado. Lula aparece e diz “E aí, companheiro, vamos acordar que a GPU tá ligando!”"
-    : "Polvo amarelo de chapéu de palha, Letícia tatuado acima da sobrancelha, um palhaço na barriga e uma lata de Brahma.";
+    ? "Lula diz “Tá na hora de trabalhar, companheiro!” e arremessa uma picanha que acorda o Polvo."
+    : "Polvo amarelo de chapéu de palha, Letícia tatuado acima da sobrancelha, um palhacinho tatuado num tentáculo e uma lata de Brahma.";
 
   return (
     <div className="mascot" data-state={pose}>
@@ -71,43 +62,24 @@ export function MascotArt({ pose, take, onLoad }: { pose: Pose; take: string | n
   );
 }
 
-type Playback = { pose: Pose; take: number; preview: boolean };
-function select(current: Playback, pose: Pose, preview: boolean): Playback {
-  return { pose, preview, take: current.take + Number(pose === "acordando") };
+type Playback = { pose: Pose; take: number };
+function select(current: Playback, pose: Pose): Playback {
+  return { pose, take: current.take + Number(pose === "acordando") };
 }
 
 export default function Mascot() {
-  const [{ pose, take, preview }, setPlayback] = useState<Playback>({
-    pose: "parado", take: 0, preview: true,
+  const [{ pose, take }, setPlayback] = useState<Playback>({
+    pose: "parado", take: 0,
   });
   useEffect(() => watchGpu((status, previous) => {
     setPlayback(current => {
-      if (status === "idle" || status === "error") return select(current, "dormindo", false);
-      if (status === "starting" && previous === "idle") return select(current, "acordando", false);
+      if (status === "idle" || status === "error") return select(current, "dormindo");
+      if (status === "starting" && previous === "idle") return select(current, "acordando");
       // A quick ready message must not cut the one-shot animation short.
-      if (status === "ready" && current.pose === "dormindo") return select(current, "parado", false);
+      if (status === "ready" && current.pose === "dormindo") return select(current, "parado");
       return current;
     });
   }), []);
 
-  const active = states.find(s => s.id === pose) ?? states[0];
-  const wake = pose === "acordando";
-  const base = `/mascote/polvo-${pose}`;
-  return (
-    <div className="mascot-frame">
-      <MascotArt pose={pose} take={take} />
-      <div className="modes" role="group" aria-label="Prévia das animações do mascote">
-        {states.map(s => (
-          <button key={s.id} type="button" aria-pressed={pose === s.id}
-            onClick={() => setPlayback(current => select(current, s.id, true))}>
-            {s.name}
-          </button>
-        ))}
-      </div>
-      <p className="fine mascot-caption" aria-live="polite">
-        <span>{wake && !preview ? "Uma picanha acordou o Polvo." : active.text}</span>
-        <a href={`${base}.gif`} download><svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>Baixar GIF</a>
-      </p>
-    </div>
-  );
+  return <div className="mascot-frame"><MascotArt pose={pose} take={take} /></div>;
 }
