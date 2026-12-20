@@ -17,7 +17,7 @@ Não usar `serve_local_llm.py` (Transformers/Unsloth) nem Strata em produção p
 
 ---
 
-## 3. Observabilidade mínima em produção (LGPD-safe)
+## 2. Observabilidade mínima em produção (LGPD-safe)
 
 - [ ] Métricas Prometheus do `vLLM` (`/metrics`): `num_requests_running`, `num_requests_waiting`, `gpu_cache_usage_perc`, TTFT p95, TPOT/ITL p95 — **sem salvar texto das mensagens dos usuários**.
 - [ ] Alerta/regra futura de *auto-scaling* (Fase 2, pós-MVP): subir 2ª réplica atrás de Load Balancer quando `num_requests_waiting` passar do limiar por X minutos.
