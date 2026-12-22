@@ -533,7 +533,7 @@
   .inputRow > button { height: 44px; width: 44px }
   .inputRow > button:disabled { opacity: 1; background: var(--sky); color: var(--accent) }
   .compose .turnstile { order: -1; margin: 0; flex: none }
-  .compose .turnstile:has(iframe) { margin-bottom: 8px }
+  .compose .turnstile[data-interactive] { margin-top: 0; margin-bottom: 8px }
   .compose .turnstile iframe { vertical-align: top }
   .context .quotaNotice {
     background: #fff4d4;
@@ -639,8 +639,8 @@
 .context svg {width:15px;flex:none;color:var(--accent)}
 .context b {color:var(--ink);font-weight:600}
 .quotaNotice {font-style:normal;font-weight:600;color:#b42318}
-.turnstile {display:flex;justify-content:center;margin-top:8px}
-.turnstile:empty {display:none}
+.turnstile {display:flex;justify-content:center;align-items:center;margin:0;padding:0;border:0;background:transparent}
+.turnstile[data-interactive] {margin-top:10px}
 .compose .plus {background:var(--wash);border-radius:50%;flex:none}
 .models section {padding:28px 22px 24px}
 .models h2 {letter-spacing:-.045em;padding-right:32px;font-size:26px}
@@ -666,6 +666,7 @@
   .mobileScoreRow:has(.mobileShare) .scoreSuffix { display: none }
   .compose .context { margin-top: 9px; column-gap: 6px }
   .compose .plus { margin: 0; width: 44px; height: 44px; line-height: 1 }
+  .compose .turnstile[data-interactive] { margin-top: 0; margin-bottom: 8px }
 }
 @media (max-width: 359px) {
   .scoreSuffix { display: none }

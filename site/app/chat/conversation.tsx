@@ -11,7 +11,10 @@ import { MascotArt, type Pose } from "../mascot";
 import { PaletteCycle, Palettes, usePalette } from "../palettes";
 import {
   getTurnstileToken,
-  resetTurnstile,
+  markTurnstileVerified,
+  refreshTurnstileIfExpired,
+  requireTurnstileReverify,
+  syncTurnstileRequired,
   TURNSTILE_ENABLED,
   TurnstileWidget,
   useTurnstileReady,
@@ -142,8 +145,8 @@ const transport = new DefaultChatTransport<Message>({
     }
 
     const response = await fetch(url, { ...options, headers });
-    if (TURNSTILE_ENABLED) {
-      resetTurnstile();
+    if (response.ok && TURNSTILE_ENABLED) {
+      markTurnstileVerified();
     }
     if (response.status === 400 || response.status === 403) {
       let errBody: { code?: string; message?: string } | null = null;
@@ -153,6 +156,7 @@ const transport = new DefaultChatTransport<Message>({
         errBody = null;
       }
       if (errBody?.code === "CAPTCHA_MISSING" || errBody?.code === "CAPTCHA_FAILED") {
+        requireTurnstileReverify();
         throw new RateLimit("Verificação anti-bot expirou. Aguarde um instante e tente de novo.");
       }
     }
@@ -458,6 +462,7 @@ function Session({
         if (typeof data.chatEnabled !== "boolean") throw new Error("Invalid status");
         setPreview(data.preview === true);
         if (data.vpnDetected === true) markTaxado();
+        syncTurnstileRequired(typeof data.turnstileRequired === "boolean" ? data.turnstileRequired : true);
         setQuotaMessage(
           data.quotaExceeded === true
             ? (typeof data.quotaMessage === "string" && data.quotaMessage.trim()
@@ -745,7 +750,7 @@ function Session({
           <div className={css.inputRow}>
             <ModelPicker version={version} />
             <textarea aria-label="Mensagem para o Polvo" ref={field} rows={1} maxLength={640} value={draft}
-              placeholder={enabled === false ? "Chat em pausa" : quotaMessage ? "Cota de tokens atingida" : "Escreva pro Polvo…"} disabled={!enabled || Boolean(quotaMessage)} readOnly={!!pending} onChange={e => setDraft(e.target.value)}
+              placeholder={enabled === false ? "Chat em pausa" : quotaMessage ? "Cota de tokens atingida" : "Escreva pro Polvo…"} disabled={!enabled || Boolean(quotaMessage)} readOnly={!!pending} onFocus={refreshTurnstileIfExpired} onChange={e => { refreshTurnstileIfExpired(); setDraft(e.target.value); }}
               onKeyDown={e => {
                 if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();

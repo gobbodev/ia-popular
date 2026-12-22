@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 export const TURNSTILE_SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "").trim();
 export const TURNSTILE_ENABLED = TURNSTILE_SITE_KEY.length > 0;
@@ -13,9 +13,13 @@ interface TurnstileApi {
       appearance?: "always" | "execute" | "interaction-only";
       theme?: "light" | "dark" | "auto";
       size?: "normal" | "compact" | "flexible";
+      "refresh-expired"?: "auto" | "manual" | "never";
+      "refresh-timeout"?: "auto" | "manual" | "never";
       callback?: (token: string) => void;
       "expired-callback"?: () => void;
       "error-callback"?: () => void;
+      "before-interactive-callback"?: () => void;
+      "after-interactive-callback"?: () => void;
     },
   ) => string;
   reset: (widgetId?: string) => void;
@@ -31,7 +35,18 @@ declare global {
 const SCRIPT_ID = "cf-turnstile-script";
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
-let currentToken: string | null = null;
+interface TurnstileSnapshot {
+  token: string | null;
+  expired: boolean;
+  /** null = aguardando /api/status inicial; false = sessao ja validada no backend (passe 1h); true = precisa validar */
+  required: boolean | null;
+}
+
+let snapshot: TurnstileSnapshot = {
+  token: null,
+  expired: false,
+  required: TURNSTILE_ENABLED ? null : false,
+};
 let activeWidgetId: string | null = null;
 const listeners = new Set<() => void>();
 
@@ -39,9 +54,16 @@ function notify() {
   for (const listener of listeners) listener();
 }
 
-function setToken(next: string | null) {
-  if (currentToken === next) return;
-  currentToken = next;
+function updateSnapshot(patch: Partial<TurnstileSnapshot>) {
+  const next = { ...snapshot, ...patch };
+  if (
+    next.token === snapshot.token &&
+    next.expired === snapshot.expired &&
+    next.required === snapshot.required
+  ) {
+    return;
+  }
+  snapshot = next;
   notify();
 }
 
@@ -52,28 +74,63 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function getTurnstileToken(): string | null {
-  return currentToken;
+function getSnapshot(): TurnstileSnapshot {
+  return snapshot;
 }
 
-export function resetTurnstile(): void {
-  setToken(null);
+const SERVER_SNAPSHOT: TurnstileSnapshot = {
+  token: null,
+  expired: false,
+  required: TURNSTILE_ENABLED ? null : false,
+};
+
+export function getTurnstileToken(): string | null {
+  return snapshot.token;
+}
+
+export function syncTurnstileRequired(required: boolean): void {
+  if (!TURNSTILE_ENABLED) return;
+  if (!required) {
+    updateSnapshot({ required: false, token: null, expired: false });
+  } else if (snapshot.required === null) {
+    updateSnapshot({ required: true });
+  }
+}
+
+export function markTurnstileVerified(): void {
+  if (!TURNSTILE_ENABLED) return;
+  updateSnapshot({ required: false, token: null, expired: false });
+}
+
+export function requireTurnstileReverify(): void {
+  if (!TURNSTILE_ENABLED) return;
+  updateSnapshot({ required: true, token: null, expired: false });
   if (typeof window !== "undefined" && window.turnstile && activeWidgetId) {
     try {
       window.turnstile.reset(activeWidgetId);
     } catch {
-      // Widget pode ter sido desmontado entre navegacoes.
+      // Widget sera remontado automaticamente pelo React se estava desmontado.
+    }
+  }
+}
+
+export function refreshTurnstileIfExpired(): void {
+  if (!TURNSTILE_ENABLED || snapshot.required !== true || !snapshot.expired) return;
+  updateSnapshot({ expired: false, token: null });
+  if (typeof window !== "undefined" && window.turnstile && activeWidgetId) {
+    try {
+      window.turnstile.reset(activeWidgetId);
+    } catch {
+      // silencioso
     }
   }
 }
 
 export function useTurnstileReady(): boolean {
-  const token = useSyncExternalStore(
-    subscribe,
-    () => currentToken,
-    () => null,
-  );
-  return !TURNSTILE_ENABLED || Boolean(token);
+  const state = useSyncExternalStore(subscribe, getSnapshot, () => SERVER_SNAPSHOT);
+  if (!TURNSTILE_ENABLED) return true;
+  if (state.required === false) return true;
+  return Boolean(state.token);
 }
 
 function loadTurnstileScript(): Promise<void> {
@@ -104,15 +161,20 @@ function loadTurnstileScript(): Promise<void> {
 }
 
 /**
- * Widget Cloudflare Turnstile em modo `interaction-only` (invisivel para humanos comuns;
- * so aparece se a Cloudflare exigir interacao). Quando `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
- * nao esta definido (dev local), nao carrega nada nem renderiza DOM extra.
+ * Widget Cloudflare Turnstile em modo `interaction-only`:
+ * - Nao renderiza nada se a sessao ja estiver validada no backend (passe 1h).
+ * - Usa formato horizontal (`normal`) a partir de 320 px e `compact` abaixo disso.
+ * - Fica sem margem/borda enquanto resolve silenciosamente e nunca recarrega sozinho.
  */
 export function TurnstileWidget({ className }: { className?: string }) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const state = useSyncExternalStore(subscribe, getSnapshot, () => SERVER_SNAPSHOT);
+  const containerRef = useRef<HTMLElement>(null);
+  const [interactive, setInteractive] = useState(false);
+
+  const shouldMount = TURNSTILE_ENABLED && state.required === true;
 
   useEffect(() => {
-    if (!TURNSTILE_ENABLED) return;
+    if (!shouldMount) return;
     let cancelled = false;
     let widgetId: string | null = null;
 
@@ -124,18 +186,39 @@ export function TurnstileWidget({ className }: { className?: string }) {
           appearance: "interaction-only",
           theme: "light",
           size: window.matchMedia("(min-width: 320px)").matches ? "normal" : "compact",
-          callback: (token) => setToken(token),
-          "expired-callback": () => setToken(null),
-          "error-callback": () => setToken(null),
+          "refresh-expired": "manual",
+          "refresh-timeout": "manual",
+          callback: (token) => {
+            if (cancelled) return;
+            setInteractive(false);
+            updateSnapshot({ token, expired: false });
+          },
+          "expired-callback": () => {
+            if (cancelled) return;
+            setInteractive(false);
+            updateSnapshot({ token: null, expired: true });
+          },
+          "error-callback": () => {
+            if (cancelled) return;
+            setInteractive(false);
+            updateSnapshot({ token: null, expired: true });
+          },
+          "before-interactive-callback": () => {
+            if (!cancelled) setInteractive(true);
+          },
+          "after-interactive-callback": () => {
+            if (!cancelled) setInteractive(false);
+          },
         });
         activeWidgetId = widgetId;
       })
       .catch(() => {
-        if (!cancelled) setToken(null);
+        if (!cancelled) updateSnapshot({ token: null, expired: true });
       });
 
     return () => {
       cancelled = true;
+      setInteractive(false);
       if (widgetId && window.turnstile) {
         try {
           window.turnstile.remove(widgetId);
@@ -145,11 +228,17 @@ export function TurnstileWidget({ className }: { className?: string }) {
       }
       if (activeWidgetId === widgetId) {
         activeWidgetId = null;
-        setToken(null);
       }
     };
-  }, []);
+  }, [shouldMount]);
 
-  if (!TURNSTILE_ENABLED) return null;
-  return <div ref={containerRef} className={className} />;
+  if (!shouldMount) return null;
+  return (
+    <section
+      ref={containerRef}
+      className={className}
+      data-interactive={interactive || undefined}
+      aria-label="Verificação anti-bot"
+    />
+  );
 }
