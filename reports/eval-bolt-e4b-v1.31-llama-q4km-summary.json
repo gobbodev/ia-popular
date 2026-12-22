@@ -1,0 +1,70 @@
+{
+  "timestamp": "2026-12-20T16:42:26-0300",
+  "stage": "T06b-post-merge-validation",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "model": "ia-do-polvo-bolt-e4b-v1.31",
+  "runtime": "llama-server",
+  "precision": "Q4_K_M",
+  "enable_thinking": true,
+  "holdout_file": "~/ia-do-polvo/data/eval_holdout.jsonl",
+  "num_questions": 24,
+  "total_eval_s": 196.99,
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 640,
+    "repetition_penalty": 1.05,
+    "seed": 42
+  },
+  "metrics": {
+    "n": 24,
+    "avg_input_tokens": 40.42,
+    "avg_output_tokens": 145.25,
+    "ttft_mean_ms": 323.48,
+    "ttft_p50_ms": 307.4,
+    "ttft_content_p50_ms": 4234.46,
+    "decode_tps_mean": 23.01,
+    "decode_tps_p50": 23.07,
+    "e2e_tps_mean": 21.7,
+    "total_s_mean": 6.66,
+    "think_leak_count": 0,
+    "think_leak_pct": 0.0,
+    "thought_trace_count": 24,
+    "truncated_count": 0,
+    "repetitive_count": 0,
+    "python_blocks_total": 1,
+    "python_blocks_valid": 1,
+    "style_zero_accent_pct": 91.7,
+    "style_zero_punct_pct": 95.8,
+    "style_zero_upper_pct": 100.0,
+    "style_zero_oi_pct": 100.0,
+    "style_strict_clean_pct": 87.5,
+    "style_eh_total": 9,
+    "style_e_accent_total": 0,
+    "style_eae_greetings_ok": "3/3",
+    "max_nvidia_smi_used_mib": 13742
+  },
+  "comparison_vs_pre_merge": {
+    "reference_file": "./reports/eval-bolt-e4b-v1.31-summary.json",
+    "reference_precision": "4-bit (bnb/unsloth)",
+    "style_strict_clean_pct": {
+      "pre_merge_bnb4": 91.7,
+      "post_merge_serving": 87.5
+    },
+    "think_leak_pct": {
+      "pre_merge_bnb4": 0.0,
+      "post_merge_serving": 0.0
+    },
+    "ttft_p50_ms": {
+      "pre_merge_bnb4": 224.9,
+      "post_merge_serving": 307.4
+    },
+    "decode_tps_p50": {
+      "pre_merge_bnb4": 86.66,
+      "post_merge_serving": 23.07
+    },
+    "max_nvidia_smi_used_mib": {
+      "pre_merge_bnb4": 10258,
+      "post_merge_serving": 13742
+    }
+  }
+}
