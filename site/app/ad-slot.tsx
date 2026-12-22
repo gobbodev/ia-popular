@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { apiClient, type paths } from "../src/lib/api/client";
+import type { paths } from "../src/lib/api/client";
 import css from "./ad-slot.module.css";
 
 type AdResponse =
   paths["/v1/ads"]["get"]["responses"]["200"]["content"]["application/json"];
 
-const API_BASE = (process.env.NEXT_PUBLIC_POLVO_API_URL ?? "").replace(/\/$/, "");
 const MOBILE_QUERY = "(max-width: 760px)";
 
 function Placeholder({ compactTag }: { compactTag?: boolean }) {
@@ -41,8 +40,6 @@ function ActiveSlot({ page }: { page: "home" | "chat" }) {
   const impressionSentFor = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!API_BASE) return;
-
     const mql = window.matchMedia(MOBILE_QUERY);
     let activeController: AbortController | null = null;
 
@@ -53,10 +50,12 @@ function ActiveSlot({ page }: { page: "home" | "chat" }) {
       const device = mql.matches ? "mobile" : "desktop";
 
       try {
-        const { data } = await apiClient.GET("/v1/ads", {
-          params: { query: { page, device } },
+        const res = await fetch(`/api/ads?page=${encodeURIComponent(page)}&device=${encodeURIComponent(device)}`, {
+          cache: "no-store",
           signal: controller.signal,
         });
+        if (!res.ok) throw new Error("Ad unavailable");
+        const data = (await res.json()) as AdResponse;
         if (!controller.signal.aborted && data) {
           setAd(data);
         }
@@ -77,15 +76,11 @@ function ActiveSlot({ page }: { page: "home" | "chat" }) {
   const campaignId = ad?.enabled && ad.provider === "direct" ? ad.campaign?.id ?? null : null;
 
   useEffect(() => {
-    if (!API_BASE || campaignId === null || impressionSentFor.current === campaignId) return;
+    if (campaignId === null || impressionSentFor.current === campaignId) return;
     impressionSentFor.current = campaignId;
-    void apiClient
-      .POST("/v1/ads/{id}/impression", {
-        params: { path: { id: campaignId } },
-      })
-      .catch(() => {
-        // Impressao e best-effort; nao afeta a renderizacao do banner.
-      });
+    void fetch(`/api/ads/${campaignId}/impression`, { method: "POST" }).catch(() => {
+      // Impressao e best-effort; nao afeta a renderizacao do banner.
+    });
   }, [campaignId]);
 
   const campaign = ad?.enabled && ad.provider === "direct" ? ad.campaign : null;
@@ -96,7 +91,7 @@ function ActiveSlot({ page }: { page: "home" | "chat" }) {
       {campaign ? (
         <a
           className={`${css.space} ${css.banner}`}
-          href={`${API_BASE}${campaign.clickPath}`}
+          href={campaign.clickPath}
           target="_blank"
           rel="noopener noreferrer sponsored"
           aria-label={`Publicidade: ${campaign.sponsorName}`}

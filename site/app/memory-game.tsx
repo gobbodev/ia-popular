@@ -1,5 +1,6 @@
 "use client";
 
+import { useTaxado } from "./taxado";
 import { scores } from "./score";
 import Image from "next/image";
 import { useState } from "react";
@@ -88,6 +89,7 @@ function Score({ progress }: { progress: number }) {
 }
 
 export default function MemoryGame() {
+  const taxado = useTaxado();
   const [round, setRound] = useState(0);
   const [deck, setDeck] = useState<Face[]>([]);
   const [index, setIndex] = useState(0);
@@ -112,7 +114,7 @@ export default function MemoryGame() {
         <p>Em conversas longas, um detalhe importante pode passar batido. Você lembra da carta certa no meio das distrações?</p>
         <p>Veja 3, 5 e depois 7 cartas. A cada rodada, o Polvo pergunta por uma das primeiras.</p>
         <small className="memorySource">Em modelos de IA de vários tamanhos, esse efeito varia com a tarefa, o modelo e a posição do detalhe. <a href="https://aclanthology.org/2024.tacl-1.9/" target="_blank" rel="noreferrer">Liu et al., <i>Lost in the Middle</i> (TACL, 2024)</a></small>
-        <Score progress={round + Number(!!answer)}/>
+        <Score progress={taxado ? 3 : round + Number(!!answer)}/>
       </div>
       <div className="game recall">
         <div className="game-status"><strong>Rodada {round+1} de 3</strong><span>Acertos · {hits}/3</span></div>
@@ -122,15 +124,17 @@ export default function MemoryGame() {
             answer ? <><CardArt face={deck[target]}/><strong>{answer === deck[target] ? "Acertou!" : "Quase!"} Era {deck[target]}.</strong></> :
             <strong>Qual era a {target+1}ª carta?</strong>}
         </div>
-        {deck.length > 0 && !showing && !answer ?
-          <div className="deck">{cards.slice(0,3).map(face =>
-            <button key={face} className="tile" data-shown="true" aria-label={face} onClick={() => {
-              setAnswer(face);
-              if (face === deck[target]) setHits(hits+1);
-            }}><CardArt face={face}/></button>)}</div> :
-          <button className="recallNext" onClick={() => showing ? setIndex(index+1) : start(finished || !deck.length ? 0 : round+1)}>
-            {!deck.length ? "Começar" : finished ? "Jogar de novo" : answer ? "Próxima rodada" : index+1 === deck.length ? "Responder" : "Próxima carta"}
-          </button>}
+        <div className="recall-actions">
+          {deck.length > 0 && !showing && !answer ?
+            <div className="deck">{cards.slice(0,3).map(face =>
+              <button key={face} className="tile" data-shown="true" aria-label={face} onClick={() => {
+                setAnswer(face);
+                if (face === deck[target]) setHits(hits+1);
+              }}><CardArt face={face}/></button>)}</div> :
+            <button className="recallNext" onClick={() => showing ? setIndex(index+1) : start(finished || !deck.length ? 0 : round+1)}>
+              {!deck.length ? "Começar" : finished ? "Jogar de novo" : answer ? "Próxima rodada" : index+1 === deck.length ? "Responder" : "Próxima carta"}
+            </button>}
+        </div>
       </div>
     </section>
   );

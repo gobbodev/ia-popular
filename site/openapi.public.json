@@ -322,23 +322,44 @@
                   },
                   "messages": {
                     "items": {
-                      "properties": {
-                        "content": {
-                          "type": "string"
-                        },
-                        "role": {
-                          "enum": [
-                            "user",
-                            "assistant"
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "content": {
+                              "type": "string"
+                            },
+                            "role": {
+                              "enum": [
+                                "user"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "role",
+                            "content"
                           ],
-                          "type": "string"
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "content": {
+                              "type": "string"
+                            },
+                            "role": {
+                              "enum": [
+                                "assistant"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "role",
+                            "content"
+                          ],
+                          "type": "object"
                         }
-                      },
-                      "required": [
-                        "role",
-                        "content"
-                      ],
-                      "type": "object"
+                      ]
                     },
                     "type": "array"
                   }
@@ -373,6 +394,64 @@
                         },
                         "required": [
                           "type"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "enum": [
+                              "reasoning-start"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "id"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "properties": {
+                          "delta": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "enum": [
+                              "reasoning-delta"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "id",
+                          "delta"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "enum": [
+                              "reasoning-end"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "id"
                         ],
                         "type": "object"
                       },
@@ -568,8 +647,14 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "activeModelVersion": {
+                      "type": "string"
+                    },
                     "chatEnabled": {
                       "type": "boolean"
+                    },
+                    "contextWindowTokens": {
+                      "type": "number"
                     },
                     "gpuStatus": {
                       "enum": [
@@ -593,21 +678,43 @@
                         },
                         "maxTurns": {
                           "type": "number"
+                        },
+                        "tokensPer8Hours": {
+                          "type": "number"
+                        },
+                        "tokensPerHour": {
+                          "type": "number"
+                        },
+                        "vpnTokensPer8Hours": {
+                          "type": "number"
                         }
                       },
                       "required": [
                         "maxTurns",
                         "maxMessageChars",
                         "maxRequestsPerMinute",
-                        "dailyMessageCap"
+                        "dailyMessageCap",
+                        "tokensPerHour",
+                        "tokensPer8Hours",
+                        "vpnTokensPer8Hours"
                       ],
                       "type": "object"
                     },
                     "modelVersion": {
                       "type": "string"
                     },
+                    "quotaExceeded": {
+                      "type": "boolean"
+                    },
+                    "quotaMessage": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "restingMessage": {
                       "type": "string"
+                    },
+                    "vpnDetected": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -615,6 +722,11 @@
                     "gpuStatus",
                     "restingMessage",
                     "modelVersion",
+                    "activeModelVersion",
+                    "contextWindowTokens",
+                    "vpnDetected",
+                    "quotaExceeded",
+                    "quotaMessage",
                     "limits"
                   ],
                   "type": "object"

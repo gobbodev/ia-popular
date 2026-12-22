@@ -75,11 +75,11 @@ const letters = [
   "M0 0H10Q19 0 19 9Q19 16 15 18L20 31H12L8 20H7V31H0ZM7 6V14H9Q12 14 12 10Q12 6 9 6Z",
   "M0 31L6 0H15L21 31H14L13 25H8L7 31ZM9 19H12L10.5 8Z",
   "M0 0H7V12H12V0H19V31H12V19H7V31H0Z",
-  "M0 31V0H8L12 16L16 0H24V31H17V15L14 26H10L7 15V31Z",
+  "M21 10H13V8Q13 5 10.5 5Q8 5 8 8C8 13 21 12 21 22Q21 31 10 31Q0 31 0 22V20H8V23Q8 26 11 26Q14 26 14 23C14 18 0 19 0 9Q0 0 11 0Q21 0 21 9Z",
 ];
 function can() {
   const label = [...letters,letters[2]].map((letter,i) =>
-    group(`translate(${[0,21,42,65,86,112][i]} 0)`,path(letter,"white"))).join("");
+    group(`translate(${[0,21,42,65,86,109][i]} 0)`,path(letter,"white"))).join("");
   return [
     path("M-63-101L-72-83V87L-62 101Q0 113 62 101L72 87V-83L63-101Z","#e61e29",8),
     path("M35-94Q56-97 61-98L68-81V85L59 97L34 101Z","#a60f2b"),
@@ -89,7 +89,7 @@ function can() {
     oval(0,-106,65,13,light,6),oval(0,-106,49,7,"#9aaea7"),
     oval(-22,-106,15,5,ink),oval(3,-108,14,5,light,3),
     path("M-65-28Q0-20 65-48M-65 31Q0 39 65 12","none",4,"#ffce65"),
-    group("translate(-64 -21) skewY(-8) scale(.96 1.12)",`<g fill-rule="evenodd" aria-label="BRAHMA">${label}</g>`),
+    group("translate(-64 -21) skewY(-8) scale(.96 1.12)",`<g fill-rule="evenodd" aria-label="BRAHSA">${label}</g>`),
     path("M-18-60L-9-54L-3-67L5-55L16-64L12-47L-14-44Z","#ffd666"),
     path("M-56-80V-54M-56-46V-42","none",5,"#ffd2a3"),
     oval(46,-67,4,6,light),oval(35,-57,2,3,light),
@@ -264,7 +264,7 @@ function octopus(state,time,sleep,shock) {
 }
 
 // Face adapted from the supplied drawing.
-function guestHead(talk,nod) {
+function guestHead(talk,nod,blink=0,sip=0) {
   const skin="#d6bca6",hair="#f5f4f2";
   return group(`rotate(${nod} 137 366) translate(-209 31) scale(.785)`,[
       path("M341 291C331 228 375 205 421 206C508 202 525 239 543 279Q579 252 584 295Q590 309 554 319Q566 356 540 396Q522 479 452 458C400 442 346 404 330 340Q284 332 282 319Q276 274 301 287Q327 297 341 291Z",skin,6),
@@ -273,9 +273,9 @@ function guestHead(talk,nod) {
       path("M357 267l-5-10m18-16-2-13m27-12 4 10m41-31 5 9m13 6-2 13m43 2 7 13m5 2 9 10","none",4),
       path("M352 312Q366 327 397 369Q433 335 487 354L518 351Q528 365 538 402Q524 456 478 441Q422 445 389 398Q353 385 352 312Z",hair),
       path("M412 264Q436 251 463 263M501 263Q517 249 533 265M423 312Q445 318 455 310","none",3.8),
-      oval(436,293,12,12,ink),oval(518,294,11,12,ink),
+      oval(436,293,12,12-10*blink,ink),oval(518,294,11,12-10*blink,ink),
       path("M462 316Q442 334 451 343M498 309Q514 333 502 347Q493 357 477 346L466 348M515 343L522 354","none",4),
-      group(`translate(486 381) scale(1 ${1+talk*.58}) translate(-486 -381)`,[
+      group(`translate(486 381) scale(${1-sip*.68} ${1+talk*.58-sip*.28}) translate(-486 -381)`,[
         path("M405 360Q422 351 454 359Q500 366 525 374L557 387Q580 424 492 421Q412 410 405 375Z","#f8b6ce",5),
         path(`M417 365Q472 378 514 375L541 395Q461 ${408+13*talk} 417 365Z`,ink,3),
         path("M431 372L449 376L458 382L446 381ZM456 377L475 378L471 386L465 385ZM483 378L503 378L502 384L489 386ZM507 378L516 380L526 388L513 386Z","#dad399"),
@@ -424,9 +424,157 @@ function wakeScene(t) {
   return group(`translate(380 ${310+11*follow}) scale(${1-.08*follow}) translate(${-1520+1140*pan} -310)`,player+pol+streaks+meat+grip+impact(t))+speech;
 }
 
+// The bottle's local origin is the lip. Rotate the grip and the glass together.
+function bottle() {
+  return [
+    path("M-14 0H14L18 64C20 83 46 82 47 109L49 216Q50 235 34 237H-34Q-50 235-49 216L-47 109C-46 82-20 83-18 64Z","#e2f2e8",5),
+    path("M-12 40L-15 70Q-17 80-32 90L-42 106H42L30 91Q10 78 13 65L10 40Z","#bcdbd5"),
+    path("M-43 193H43L42 220Q0 232-42 220Z","#adc8bf"),
+    path("M-17 4H17V19H-17Z","#f5c245",4),
+    path("M-16 29H16L17 52H-17Z","#fffbdf",3),
+    path("M-45 111Q0 123 45 111L47 204Q0 218-47 204Z","#fff7de",3),
+    path("M-45 120Q0 134 45 120V134Q0 148-45 134ZM-46 187Q0 196 46 187V202Q0 214-46 202Z","#f1ba31"),
+    path("M-46 151L46 134V164L-46 181Z","#a62228",2),
+    oval(0,158,28,30,"#e7ad30",2),oval(0,158,23,25,"#8d1722",2),
+    path("M-15 162Q-3 143 14 148Q2 168-15 162Z","#ffcf44"),
+    path("M-9 61L-10 72M-31 98L-35 106M-36 204V216","none",6,"white"),
+    path("M-8 8H9","none",3,light),
+  ].join("");
+}
+
+// Frame numbers below refer to the 20 fps entrance. The idle loop has no entrance.
+const entranceFrames = 112;
+const idleFrames = 120;
+function taxedScene(frame) {
+  const f=Math.min(entranceFrames,Math.round(frame));
+  const t=Math.max(0,frame-entranceFrames)/idleFrames;
+  const e=(a,b)=>ease(a,b,f);
+  const skin="#dfbfa6", coat="#948889", shade="#695f67";
+  const walk=Math.min(1,Math.max(0,(f-5)/36));
+  // Four shorter steps take him behind the planted post.
+  const cross=Math.min(1,Math.max(0,(f-81)/28));
+  const stride=(walk+cross)*4*PI;
+  const closeUp=e(81,112);
+  const walking=1-e(36,41);
+  const wind=e(39,45)-e(45,49);
+  const shove=e(45,50)-e(52,61);
+  const lift=e(57,67)-e(67,72);
+  const plant=e(67,72)-e(72,79);
+  const release=e(75,86);
+  const sip=ease(.12,.28,t)-ease(.43,.585,t);
+  const gulp=sip*(.5-.5*cos(t*PI*36));
+  const blink=ease(.69,.71,t)-ease(.71,.73,t);
+  const breath=3*sin(4*PI*t);
+  const x=-286+493*walk;
+  const bodyX=x+334*cross;
+  const bob=-11*sin(stride)**2+12*wind+17*plant-7*lift+breath;
+  const lean=26*shove-17*wind+9*plant;
+  const hip=364+bob;
+  const top=194+bob;
+  const suit=(d,width,color=coat)=>path(d,"none",width+10)+path(d,"none",width,color);
+  const ground=oval(bodyX,570,144,16,"#17392c26");
+  function leg(side) {
+    const swing=-side*sin(stride);
+    // The supporting shoe stays planted while the other advances.
+    const step=(walk+cross)*4;
+    const phase=step%1;
+    const strideX=1-2*phase+(swing>0 ? 4*(ease(0,1,phase)-phase) : 0);
+    const toe=side*((493-159*e(76,81))/8)*(Math.floor(step)%2 ? -strideX : strideX);
+    const up=36*Math.max(0,swing);
+    const knee=side*36+toe*.32+up*1.15+12*plant;
+    return suit(`M${side*35} ${hip-12}L${knee} ${466-up*.62+bob*.4}L${toe} ${541-up}`,56,side<0?shade:"#81767a")+
+      group(`translate(${toe} ${542-up}) rotate(${-10*swing*walking})`,[
+        path("M-30-15L29-15L35 0Q67 0 67 22H-31Z","#302f37",6),
+        path("M-30 15H65M32 7L45 6","none",3,"#797780"),
+        path("M-30-22L-32-6H31L29-22",side<0?shade:"#81767a",4),
+      ].join(""));
+  }
+  const trunk=group(`translate(${lean} ${top}) skewX(${-lean*.30})`,[
+    path("M-80 22Q-70-8-30-14L53-12Q103 4 100 70L109 179Q55 198 20 177Q-4 201-103 183L-95 91Z",coat,6),
+    path("M-33 0L24 133L55-4Z","white",5),
+    path("M-5 8L30 7L22 33L39 93L24 124L9 92L13 33Z","#db2b20",4),
+    path("M-52 1L-73 41L-38 48L-53 64L24 142L-28 4ZM56 0L83 35L64 47L77 62L24 142L46 1Z","#b6aaaa",5),
+    path("M-87 127L-41 134L-44 146L-90 139Z",shade,4),
+    oval(23,155,5,5,ink),
+  ].join(""));
+  const tilt=-13*sip-3*gulp+4*shove-4*wind+2*sin(4*PI*t);
+  const head=group(`translate(${lean} ${top}) rotate(${tilt}) scale(.86) translate(-137 -366)`,
+    guestHead(shove,0,Math.max(blink,ease(.78,1,sip)),sip));
+
+  // The near edge stays in the palm as the board turns toward the viewer.
+  const face=e(56,66);
+  const drop=e(67,72);
+  const handX=119+10*sin(stride)*walking-25*wind+116*shove+35*face;
+  const handY=271+9*sin(stride)*walking+8*wind-93*lift+44*drop;
+  const width=37+143*face;
+  const rotation=-9*(1-face)+5*wind+7*shove-4*lift;
+  const board=group(`translate(${handX} ${handY}) rotate(${rotation}) translate(${width} 0)`,[
+    path("M-13 40H13V239L0 254L-13 239Z","#b17b48",6),
+    path("M-5 72V240","none",4,"#edb973"),
+    path(`M${-width} -59H${width}V67H${-width}Z`,"#84191d",7),
+    path(`M${-width} -65H${width}V57H${-width}Z`,"#d5202b",6),
+    path(`M${-width+9} -55H${width-9}V47H${-width+9}Z`,"none",3,"#fff1d9"),
+    group(`scale(${-width/180} 1)`,
+      `<text opacity="${ease(.25,.8,face)}" x="4" y="21" font-family="Arial Black,Arial,sans-serif" font-size="66" font-weight="900" text-anchor="middle" fill="white" stroke="white" stroke-width="2">TAXADO</text>`),
+  ].join(""));
+  const hx=handX*(1-release)+release*84;
+  const hy=handY*(1-release)+release*(top+126);
+  const right=suit(`M${lean+73} ${top+45}L${111+60*shove+3*release} ${handY+44-44*shove-26*release}L${hx-9} ${hy}`,49);
+  const grip=group(`translate(${hx} ${hy}) rotate(${rotation+70*release})`,[
+    path("M-28-17H-8V19H-28Z","white",4),
+    path("M-17-16Q-5-35 11-22Q22-17 14-9Q26-1 15 6Q22 23 1 24Q-27 24-17-16Z",skin,5),
+    path("M14-9H1M15 6H2","none",3.5),
+  ].join(""));
+
+  // The near arm brings the bottle across the chest and tips it at the mouth.
+  const a=tilt*PI/180;
+  const lipX=lean+.86*(39*cos(a)+29*sin(a));
+  const lipY=top+.86*(39*sin(a)-29*cos(a));
+  const arc=sin(PI*sip);
+  const tipX=lipX*sip+(-110-11*sin(stride)*walking-22*closeUp)*(1-sip)+40*arc;
+  const tipY=lipY*sip+(top+89-184*e(78,101))*(1-sip)+10*arc;
+  const angle=6+9*closeUp*(1-sip)-111*sip-6*gulp+7*sin(stride)*walking;
+  const rad=angle*PI/180;
+  const wristX=tipX-.71*(44*cos(rad)+117*sin(rad));
+  const wristY=tipY+.71*(117*cos(rad)-44*sin(rad));
+  const near=suit(`M${lean-69} ${top+46}Q${-153+110*sip} ${top+96+97*sip+38*closeUp*(1-sip)} ${wristX} ${wristY}`,52);
+  const drink=group(`translate(${tipX} ${tipY}) rotate(${angle}) scale(.71)`,[
+    oval(-44,119,35,33,skin,5),bottle(),
+    group("scale(-1 1)",path("M59 142C48 156 20 153 23 139L33 135C12 142 7 129 18 122C0 120 5 106 17 105C7 102 12 89 23 89L50 87Q80 91 66 132Z",skin,5)+
+      path("M17 105L45 103M18 122L48 119M32 135L52 132","none",3.8)),
+  ].join(""));
+  const figure=group(`translate(${bodyX} 0)`,leg(-1)+leg(1)+right+trunk+head+near+drink);
+  const post=group(`translate(${x} 0)`,board);
+  const fingers=group(`translate(${bodyX} 0)`,grip);
+  const man=figure+(f<81 ? post+fingers : fingers+post);
+  const dust=f>=72?group("translate(541 571)",[
+    oval(0,3,102,12,"#17392c22"),
+    path("M-69 4L-43-7L-21-5L-13-16L5-10L18-16L40-5L60 3Z","#bb8244",4),
+    path("M-36-6L-53-26M27-6L40-31M35-6L55-19","none",6,"#448446"),
+    ...[-1,1].map(side=>{
+      const u=(f-72)/13;
+      return u<1?group(`translate(${side*(32+99*u)} ${-9-70*sin(PI*u)}) scale(${1-u})`,
+        oval(0,0,12,8,"#9e673a",3)+oval(25,17,6,5,"#b88752",3)):"";
+    }),
+  ].join("")):"";
+  const fly=Math.max(0,(f-48)/13);
+  const size=.88-.41*e(7,37);
+  const targetX=375+190*e(8,39)+490*fly;
+  const pol=f<62?group(`translate(${760-targetX} ${563-166*sin(PI*fly)}) rotate(${-fly*62}) scale(${size}) translate(-380 -576)`,
+    octopus("acordando",frame/58,0,e(39,48))):"";
+  const pop=f>=48&&f<55?group(`translate(443 284) scale(${1-e(50,55)})`,
+    path("M-45-22L-12-20L3-69L14-20L66-44L31 0L62 29L13 21L1 54L-12 20L-50 30L-25 0Z","#ffcf32",4)+oval(0,0,24,19,"white")):"";
+  // Reverse the guest's blocking only. Keep both labels readable.
+  const zoom=1+.61*closeUp;
+  const camera=`translate(380 0) scale(${-zoom} ${zoom}) translate(${-380-161*closeUp} 0)`;
+  return pol+group(camera,ground+man+dust+pop);
+}
+
 function draw(state,time) {
   let art;
-  if (state==="acordando") {
+  if (state==="taxado") {
+    art = taxedScene(time*(entranceFrames+idleFrames));
+  } else if (state==="acordando") {
     art = wakeScene(time);
   } else {
     const sleeping = state==="dormindo";
@@ -438,6 +586,7 @@ function draw(state,time) {
 await writeFile(new URL("polvo.svg",output),draw("parado",0));
 await writeFile(new URL("polvo-dormindo.svg",output),draw("dormindo",0));
 await writeFile(new URL("polvo-acordando.svg",output),draw("acordando",.32));
+await writeFile(new URL("polvo-taxado.svg",output),draw("taxado",entranceFrames/(entranceFrames+idleFrames)));
 // Keep all poses. Accelerate after the line, then ease back at impact.
 // 4 + 2 transition frames at 30 ms, 42 action frames at 20 ms.
 function wakeDelay(i) {
@@ -446,22 +595,36 @@ function wakeDelay(i) {
   return 20;
 }
 if (!process.argv.includes("--static")) {
-  for (const [state,count] of Object.entries({parado:40,falando:28,movimento:64,pensando:40,dormindo:32,acordando:140})) {
+  for (const [state,count] of Object.entries({parado:40,falando:28,movimento:64,pensando:40,dormindo:32,acordando:140,taxado:entranceFrames+idleFrames})) {
+    if (process.argv.includes("--taxado") && state!=="taxado") continue;
     if (process.argv.includes("--wake") && state!=="acordando") continue;
     const frames = [], delay = [];
 
     for (let i=0;i<count;i++) {
-      const ms = state==="acordando" ? wakeDelay(i) : state==="movimento" ? 40 : 80;
+      const ms = state==="taxado" ? (i<entranceFrames ? 50 : 70) : state==="acordando" ? wakeDelay(i) : state==="movimento" ? 40 : 80;
       const time = i/count;
       delay.push(ms);
       const svg = Buffer.from(draw(state,time));
       frames.push(await sharp(svg,{density:144}).resize(570,465).png().toBuffer());
     }
+    // Full preview and separate looping drinks so only the drinks repeat.
+    if (state==="taxado") {
+      const drinks = await sharp(frames.slice(entranceFrames),{join:{animated:true}})
+        .gif({loop:0,delay:delay.slice(entranceFrames),keepDuplicateFrames:true,dither:.2,effort:4}).toBuffer();
+      await writeFile(new URL("polvo-taxado-goles.gif",output),drinks);
+      const clips = [["taxado",0,entranceFrames,1],["taxado-goles",entranceFrames,count,0]];
+      for (const [name,start,end,loop] of clips) {
+        const data = await sharp(frames.slice(start,end),{join:{animated:true}})
+          .webp({loop,delay:delay.slice(start,end),quality:82,alphaQuality:90,effort:5}).toBuffer();
+        await writeFile(new URL("polvo-"+name+".webp",output),data);
+      }
+    }
     const sequence = sharp(frames,{join:{animated:true}});
     const options = {loop:state==="acordando" ? 1 : 0,delay};
-    const webp = await sequence.clone().webp({...options,quality:78,alphaQuality:80,effort:5}).toBuffer();
+    const webp = state==='taxado' ? null : await sequence.clone().webp({...options,quality:78,alphaQuality:80,effort:5}).toBuffer();
     const gif = await sequence.gif({...options,keepDuplicateFrames:true,dither:.2,effort:4}).toBuffer();
     for (const [ext,data] of Object.entries({gif,webp})) {
+      if (!data) continue;
       const {pages,pageHeight,width,loop} = await sharp(data,{animated:true}).metadata();
       if (pages!==count || (loop??1)!==options.loop) throw Error(`Invalid animation: ${state} ${ext}, ${pages} frames, loop ${loop}`);
       await writeFile(new URL("polvo-"+state+"."+ext,output),data);

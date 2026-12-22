@@ -1,13 +1,30 @@
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
 import { z } from "zod";
 import { chatEnabled } from "../../availability";
+import {
+  buildBackendHeaders,
+  getBackendBaseUrl,
+  resolveSignedFingerprint,
+} from "../../../src/lib/server/backend";
 
-// Local dialogue for exercising the UI without a model or GPU.
-const input = z.object({
-  text: z.string().trim().min(1).max(640),
-  turn: z.number().int().min(0),
+export const maxDuration = 60;
+
+const previewMessageSchema = z.object({
+  id: z.string().optional(),
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().trim().min(1).max(640),
+      }),
+    )
+    .min(1)
+    .optional(),
+  text: z.string().trim().min(1).max(640).optional(),
+  turn: z.number().int().min(0).optional(),
 });
 
+// Local dialogue for exercising the UI without a backend or GPU (when POLVO_API_URL is unset).
 function reply(text: string, turn: number) {
   const words = text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
   if (/leticia|namor|amor|testa/.test(words)) {
@@ -46,24 +63,72 @@ function reply(text: string, turn: number) {
 }
 
 export async function POST(request: Request) {
-  if (!chatEnabled()) return Response.json({ chatEnabled: false }, { status: 503 });
-  const data = input.safeParse(await request.json().catch(() => null));
-  if (!data.success) return new Response("Mensagem inválida.", { status: 400 });
+  const baseUrl = getBackendBaseUrl();
+  const { fingerprint, setCookieHeader, isNew } = resolveSignedFingerprint(request);
 
-  const { text, turn } = data.data;
+  // Modo producao/real (BFF proxy server-side -> private-api; URL oculta do navegador).
+  if (baseUrl) {
+    const rawBody = await request.text();
+    let upstream: Response;
+    try {
+      upstream = await fetch(`${baseUrl}/v1/chat/stream`, {
+        method: "POST",
+        headers: buildBackendHeaders(request, { "content-type": "application/json" }, fingerprint, isNew),
+        body: rawBody,
+        cache: "no-store",
+        signal: request.signal,
+      });
+    } catch {
+      const errHeaders = new Headers({ "Cache-Control": "no-store" });
+      if (setCookieHeader) errHeaders.set("Set-Cookie", setCookieHeader);
+      return Response.json(
+        { code: "BACKEND_UNAVAILABLE", message: "O Polvo ta tirando uma soneca. Volta ja que ele acorda!" },
+        { status: 503, headers: errHeaders },
+      );
+    }
+
+    const headers = new Headers({
+      "Cache-Control": "no-store, no-transform",
+      "X-Accel-Buffering": "no",
+    });
+    if (setCookieHeader) headers.set("Set-Cookie", setCookieHeader);
+    const contentType = upstream.headers.get("content-type");
+    if (contentType) headers.set("Content-Type", contentType);
+    const uiStreamHeader = upstream.headers.get("x-vercel-ai-ui-message-stream");
+    if (uiStreamHeader) headers.set("X-Vercel-AI-UI-Message-Stream", uiStreamHeader);
+    const retryAfter = upstream.headers.get("retry-after");
+    if (retryAfter) headers.set("Retry-After", retryAfter);
+
+    return new Response(upstream.body, {
+      status: upstream.status,
+      headers,
+    });
+  }
+
+  // Modo previa local (sem POLVO_API_URL configurado).
+  if (!chatEnabled()) return Response.json({ chatEnabled: false }, { status: 503 });
+  const parsed = previewMessageSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return new Response("Mensagem inválida.", { status: 400 });
+
+  const { messages, text: legacyText, turn: legacyTurn } = parsed.data;
+  const lastUser = messages?.findLast((m) => m.role === "user");
+  const text = lastUser?.content ?? legacyText;
+  if (!text) return new Response("Mensagem inválida.", { status: 400 });
+  const turn = messages ? messages.filter((m) => m.role === "assistant").length : (legacyTurn ?? 0);
+
   const words = reply(text, turn).match(/\S+\s*/g) ?? [];
   const stream = createUIMessageStream({
     async execute({ writer }) {
       const id = "reply";
       // Local pacing is for the animation only. It is not model throughput.
-      await new Promise(resolve => setTimeout(resolve, 850));
+      await new Promise((resolve) => setTimeout(resolve, 850));
       if (request.signal.aborted) return;
       writer.write({ type: "start" });
       writer.write({ type: "text-start", id });
       for (const delta of words) {
         if (request.signal.aborted) return;
         writer.write({ type: "text-delta", id, delta });
-        await new Promise(resolve => setTimeout(resolve, 72));
+        await new Promise((resolve) => setTimeout(resolve, 72));
       }
       writer.write({ type: "text-end", id });
       writer.write({ type: "finish", finishReason: "stop" });

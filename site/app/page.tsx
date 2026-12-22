@@ -27,12 +27,14 @@ export default function Home() {
           </svg>
         </button>
         <nav id="links" aria-label="Navegação" onClick={() => setMenuOpen(false)}>
-          <a href="#inicio">Início</a>
+          <div className="nav-links">
+            <a href="#inicio">Início</a>
 
-          <a href="#inspiracao">Inspiração</a>
-          <a href="#personagem">O Polvo</a>
-          <a href="#evolucao">Jogo da memória</a>
-          <a href="#experimento">Bastidores</a>
+            <a href="#inspiracao">Inspiração</a>
+            <a href="#personagem">O Polvo</a>
+            <a href="#evolucao">Jogo da memória</a>
+            <a href="#experimento">Bastidores</a>
+          </div>
         </nav>
         <Palettes />
       </header>
@@ -49,8 +51,8 @@ export default function Home() {
               </svg>
               Feito no Brasil
             </p>
-            <h1 id="title" aria-label="IA do Polvo">
-              <span className="sr-only">IA do Po<del>l</del>vo</span>
+            <h1 id="title" aria-label="a IA do Polvo">
+              <span className="sr-only">a IA do Po<del>l</del>vo</span>
               <Lettering />
             </h1>
             <p className="intro">Oito braços, uma latinha e muita conversa. O que você quer perguntar ao Polvo?</p>

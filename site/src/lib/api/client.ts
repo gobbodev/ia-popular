@@ -6,7 +6,8 @@ import type { SseEventMap, SseEventsByPath, SsePath } from "./generated/sse";
 export type { paths } from "./generated/schema";
 export type { SseEventMap, SseEventsByPath, SsePath } from "./generated/sse";
 
-const DEFAULT_API_BASE_URL = (process.env.NEXT_PUBLIC_POLVO_API_URL ?? "").replace(/\/$/, "");
+// Base URL vazia por padrao (mesma origem / BFF na Vercel; URL do backend nunca e exposta no cliente).
+const DEFAULT_API_BASE_URL = "";
 
 /**
  * Cliente HTTP tipado gerado a partir de `openapi.public.json` via `openapi-fetch`.

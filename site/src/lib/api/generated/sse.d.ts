@@ -10,6 +10,16 @@ export interface SseEventsByPath {
         type: "start";
       }) | ({
         id: string;
+        type: "reasoning-start";
+      }) | ({
+        delta: string;
+        id: string;
+        type: "reasoning-delta";
+      }) | ({
+        id: string;
+        type: "reasoning-end";
+      }) | ({
+        id: string;
         type: "text-start";
       }) | ({
         delta: string;

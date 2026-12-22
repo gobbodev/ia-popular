@@ -3,24 +3,87 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import Link from "next/link";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore } from "react";
 import AdSlot from "../ad-slot";
 
 import { BrandMark, Promenade } from "../home-art";
 import { MascotArt, type Pose } from "../mascot";
 import { PaletteCycle, Palettes, usePalette } from "../palettes";
+import {
+  getTurnstileToken,
+  resetTurnstile,
+  TURNSTILE_ENABLED,
+  TurnstileWidget,
+  useTurnstileReady,
+} from "./turnstile";
+import { markTaxado, useTaxado } from "../taxado";
+import { computeOctopusIq } from "../score";
 import { Icon, topics } from "./art";
 import css from "./chat.module.css";
+import {
+  createChatId,
+  getSavedChatsServerSnapshot,
+  getSavedChatsSnapshot,
+  MAX_SAVED_CHATS,
+  removeSavedChat,
+  subscribeSavedChats,
+  upsertSavedChat,
+  type ChatMetrics,
+  type PolvoMessage,
+  type SavedChat,
+} from "./history";
 
-const api = process.env.NEXT_PUBLIC_POLVO_CHAT_PATH || "/api/chat";
-const preview = api === "/api/chat";
+const CHAT_API_PATH = "/api/chat";
+const STATUS_API_PATH = "/api/status";
 
 function plain(message: UIMessage) {
   return message.parts.map(part => part.type === "text" ? part.text : "").join("");
 }
 
-type Metrics = { promptTokens?: number; completionTokens?: number; tokensPerSecond?: number; ttftMs?: number };
-type Message = UIMessage<Metrics>;
+function reasoning(message: UIMessage) {
+  return message.parts.map(part => part.type === "reasoning" ? part.text : "").join("").trim();
+}
+
+function Thought({ text, thinking }: { text: string; thinking: boolean }) {
+  const [open, setOpen] = useState(thinking);
+  const wasThinking = useRef(thinking);
+  const bodyId = useId();
+
+  useEffect(() => {
+    if (wasThinking.current && !thinking) {
+      setOpen(false);
+    }
+    wasThinking.current = thinking;
+  }, [thinking]);
+
+  if (!text && !thinking) return null;
+
+  const expanded = open && Boolean(text);
+
+  return (
+    <div className={css.thought} data-thinking={thinking || undefined}>
+      <button
+        type="button"
+        className={css.thoughtToggle}
+        aria-expanded={expanded}
+        aria-controls={bodyId}
+        disabled={!text}
+        onClick={() => setOpen(value => !value)}
+      >
+        <i aria-hidden="true" />
+        <span>{thinking ? "Pensando…" : "Ver pensamento"}</span>
+      </button>
+      <div className={css.thoughtBody} id={bodyId} data-open={expanded || undefined} inert={!expanded}>
+        <div>
+          <div className={css.thoughtContent}>{text}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type Metrics = ChatMetrics;
+type Message = PolvoMessage;
 
 function Telemetry({ metrics }: { metrics?: Metrics }) {
   if (!metrics) return null;
@@ -37,11 +100,82 @@ function Telemetry({ metrics }: { metrics?: Metrics }) {
 
 class RateLimit extends Error {}
 
+const PAGE_LOADED_AT = Date.now();
+let incognitoHintCache: boolean | null = null;
+
+async function detectIncognitoHint(): Promise<boolean> {
+  if (incognitoHintCache !== null) return incognitoHintCache;
+  try {
+    if (typeof navigator !== "undefined" && navigator.storage?.estimate) {
+      const est = await navigator.storage.estimate();
+      // Em Chromium, abas anonimas costumam expor cota bem menor (< 1.5 GB) que abas normais.
+      incognitoHintCache = typeof est.quota === "number" && est.quota > 0 && est.quota < 1_500_000_000;
+      return incognitoHintCache;
+    }
+  } catch {
+    // silencioso
+  }
+  incognitoHintCache = false;
+  return false;
+}
+
 const transport = new DefaultChatTransport<Message>({
-  api,
+  api: CHAT_API_PATH,
   async fetch(url, options) {
-    const response = await fetch(url, options);
+    const headers = new Headers(options?.headers);
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz) headers.set("x-polvo-tz", tz);
+    } catch {
+      // silencioso
+    }
+    if (typeof navigator !== "undefined" && navigator.webdriver === true) {
+      headers.set("x-polvo-webdriver", "1");
+    }
+    if (await detectIncognitoHint()) {
+      headers.set("x-polvo-incognito", "1");
+    }
+    headers.set("x-polvo-page-age-ms", String(Math.max(0, Date.now() - PAGE_LOADED_AT)));
+    const turnstileToken = TURNSTILE_ENABLED ? getTurnstileToken() : null;
+    if (turnstileToken) {
+      headers.set("x-turnstile-token", turnstileToken);
+    }
+
+    const response = await fetch(url, { ...options, headers });
+    if (TURNSTILE_ENABLED) {
+      resetTurnstile();
+    }
+    if (response.status === 400 || response.status === 403) {
+      let errBody: { code?: string; message?: string } | null = null;
+      try {
+        errBody = await response.clone().json();
+      } catch {
+        errBody = null;
+      }
+      if (errBody?.code === "CAPTCHA_MISSING" || errBody?.code === "CAPTCHA_FAILED") {
+        throw new RateLimit("Verificação anti-bot expirou. Aguarde um instante e tente de novo.");
+      }
+    }
     if (response.status === 429) {
+      let errBody: { code?: string; message?: string; details?: { vpnDetected?: boolean } } | null = null;
+      try {
+        errBody = await response.clone().json();
+      } catch {
+        errBody = null;
+      }
+      if (errBody?.code === "VPN_TOKEN_QUOTA_EXCEEDED" || errBody?.details?.vpnDetected === true) {
+        markTaxado();
+      }
+      if (errBody?.code === "VPN_TOKEN_QUOTA_EXCEEDED" || errBody?.code === "TOKEN_QUOTA_EXCEEDED") {
+        window.dispatchEvent(
+          new CustomEvent("polvo:quota-exceeded", {
+            detail: errBody.message || "Você atingiu sua cota de tokens. Tente novamente mais tarde.",
+          }),
+        );
+      }
+      if (errBody?.message) {
+        throw new RateLimit(errBody.message);
+      }
       const delay = Number(response.headers.get("Retry-After"));
       const wait = delay > 0 && Number.isFinite(delay) ? "em " + Math.ceil(delay) + " s" : "daqui a pouco";
       throw new RateLimit("Opa, muita mensagem de uma vez! Tente de novo " + wait + ".");
@@ -50,11 +184,10 @@ const transport = new DefaultChatTransport<Message>({
     return response;
   },
   prepareSendMessagesRequest({ messages, id }) {
-    const last = messages[messages.length - 1];
-    if (preview) {
-      return { body: { text: plain(last), turn: messages.filter(m => m.role === "assistant").length } };
-    }
-    return { body: { id, messages: messages.map(m => ({ role: m.role, content: plain(m) })) } };
+    const cleaned = messages
+      .map(m => ({ role: m.role, content: plain(m).trim() }))
+      .filter(m => m.content.length > 0);
+    return { body: { id, messages: cleaned } };
   },
 });
 
@@ -66,6 +199,7 @@ const followUps = [
 ];
 
 const statusText = {
+  taxado: "Taxado",
   dormindo: "Tirando uma soneca",
   acordando: "Acordando o Polvo…",
   pensando: "Pensando…",
@@ -146,11 +280,123 @@ function ModelPicker({ version }: { version?: string }) {
   </>;
 }
 
-function Session({ reset, session }: { reset: () => void; session: number }) {
+function ChatsDrawer({
+  chats,
+  activeId,
+  onSelect,
+  onDelete,
+  onNewChat,
+  compact,
+}: {
+  chats: SavedChat[];
+  activeId: string;
+  onSelect: (chat: SavedChat) => void;
+  onDelete: (chatId: string) => void;
+  onNewChat: () => void;
+  compact?: boolean;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button
+        type="button"
+        className={compact ? css.mobileChats : css.chatsBtn}
+        aria-label="Chats salvos"
+        aria-haspopup="dialog"
+        title={`Chats salvos (${chats.length}/${MAX_SAVED_CHATS})`}
+        onClick={() => dialog.current?.showModal()}
+      >
+        <Icon name="chat" size={compact ? 16 : 16} />
+        {!compact && <span>Chats</span>}
+        {chats.length > 0 && <em>{chats.length}</em>}
+      </button>
+      <dialog
+        ref={dialog}
+        className={`${css.models} ${css.chatsModal}`}
+        aria-labelledby="chats-title"
+        onClick={event => {
+          if (event.target === event.currentTarget) dialog.current?.close();
+        }}
+      >
+        <section>
+          <h2 id="chats-title">Seus <em>chats</em></h2>
+          <button type="button" aria-label="Fechar" className={css.close} onClick={() => dialog.current?.close()}>×</button>
+          <p className={css.chatsHint}>Salvos apenas neste navegador · limite de {MAX_SAVED_CHATS} conversas.</p>
+          <button
+            type="button"
+            className={css.newChatRow}
+            onClick={() => {
+              onNewChat();
+              dialog.current?.close();
+            }}
+          >
+            + Nova conversa
+          </button>
+          {chats.length === 0 ? (
+            <p className={css.chatsEmpty}>Nenhuma conversa salva ainda.</p>
+          ) : (
+            <ul className={css.chatsList}>
+              {chats.map(chat => (
+                <li key={chat.id} data-active={chat.id === activeId || undefined}>
+                  <button
+                    type="button"
+                    className={css.chatOpen}
+                    onClick={() => {
+                      onSelect(chat);
+                      dialog.current?.close();
+                    }}
+                  >
+                    <strong>{chat.title}</strong>
+                    <small>{chat.messages.length} msgs</small>
+                  </button>
+                  <button
+                    type="button"
+                    className={css.chatDelete}
+                    aria-label={`Apagar chat ${chat.title}`}
+                    title="Apagar conversa"
+                    onClick={() => onDelete(chat.id)}
+                  >
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </dialog>
+    </>
+  );
+}
+
+function Session({
+  chatId,
+  initialMessages,
+  savedChats,
+  onMessagesSaved,
+  onSelectChat,
+  onDeleteChat,
+  reset,
+  session,
+}: {
+  chatId: string | null;
+  initialMessages: Message[];
+  savedChats: SavedChat[];
+  onMessagesSaved: (chatId: string, messages: Message[]) => void;
+  onSelectChat: (chat: SavedChat) => void;
+  onDeleteChat: (chatId: string) => void;
+  reset: () => void;
+  session: number;
+}) {
   const [enabled, setEnabled] = useState<boolean>();
+  const [preview, setPreview] = useState(false);
+  const vpnLocked = useTaxado();
+  const turnstileReady = useTurnstileReady();
+  const [quotaMessage, setQuotaMessage] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [version, setVersion] = useState<string>();
   const [limit, setLimit] = useState<number>();
+  const storageIdRef = useRef<string | null>(chatId);
+  const [activeSavedId, setActiveSavedId] = useState<string>(chatId ?? "");
   const queued = useRef(false);
   const [take, setTake] = useState(0);
   const [sceneLoaded, setSceneLoaded] = useState(false);
@@ -160,27 +406,32 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
   const log = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
   const field = useRef<HTMLTextAreaElement>(null);
+  // Mantem o `id` do useChat estavel durante toda a vida desta montagem para nunca resetar o chat ativo.
   const { messages, sendMessage, status, error, stop, regenerate } = useChat<Message>({
+    id: chatId ?? `session-${session}`,
+    messages: initialMessages,
     transport,
   });
 
   const busy = status === "submitted" || status === "streaming" || !!pending;
   const empty = messages.length === 0 && !pending;
+  const lastMsg = messages[messages.length - 1];
+  const streamingAssistant = status === "streaming" && lastMsg?.role === "assistant" ? lastMsg : undefined;
+  const hasVisibleReply = streamingAssistant ? plain(streamingAssistant).trim().length > 0 : false;
+  const isThinking = status === "submitted" || (status === "streaming" && !hasVisibleReply);
   const last = messages.findLast(m => m.role === "assistant")?.metadata;
   const prompt = last?.promptTokens, completion = last?.completionTokens;
   const used = typeof prompt === "number" && Number.isSafeInteger(prompt) && prompt >= 0 &&
     typeof completion === "number" && Number.isSafeInteger(completion) && completion >= 0
     ? prompt + completion : undefined;
-  const ratio = limit && used !== undefined ? Math.min(1, used / limit) : 0;
-  const score = 100 - Math.floor(17 * ratio);
+  const { score, ratio } = computeOctopusIq(used, vpnLocked);
   const count = (n?: number) => n?.toLocaleString("pt-BR") ?? "—";
   const suggestions = enabled && preview && !empty && status === "ready" && !pending && score > 83
     ? followUps.filter(topic => !messages.some(m => topic.match.test(plain(m)))).slice(0, 2)
     : [];
-  const pose: Pose = enabled === false ? "dormindo" : pending ? "acordando"
+  const pose: Pose = vpnLocked ? "taxado" : enabled === false ? "dormindo" : pending ? "acordando"
+    : isThinking ? "pensando"
     : status === "streaming" ? "falando"
-
-    : status === "submitted" ? "pensando"
     : empty ? "dormindo"
     : score === 83 ? "movimento" : "parado";
 
@@ -199,34 +450,64 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
       if (checking) return;
       checking = true;
       try {
-        const response = await fetch(process.env.NEXT_PUBLIC_POLVO_STATUS_PATH || "/v1/status", {
+        const response = await fetch(STATUS_API_PATH, {
           cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(6000)]),
         });
         if (!response.ok) throw new Error("Status unavailable");
         const data = await response.json();
         if (typeof data.chatEnabled !== "boolean") throw new Error("Invalid status");
+        setPreview(data.preview === true);
+        if (data.vpnDetected === true) markTaxado();
+        setQuotaMessage(
+          data.quotaExceeded === true
+            ? (typeof data.quotaMessage === "string" && data.quotaMessage.trim()
+                ? data.quotaMessage.trim()
+                : "Você atingiu sua cota de tokens. Tente novamente mais tarde.")
+            : null,
+        );
         setVersion(typeof data.activeModelVersion === "string" ? data.activeModelVersion.trim() : undefined);
         setLimit(Number.isSafeInteger(data.contextWindowTokens) && data.contextWindowTokens > 0
           ? data.contextWindowTokens : undefined);
         setEnabled(data.chatEnabled);
         if (!data.chatEnabled) pauseChat();
       } catch {
-        if (!controller.signal.aborted) setEnabled(previous => previous ?? preview);
+        if (!controller.signal.aborted) setEnabled(previous => previous ?? false);
       } finally {
         checking = false;
       }
     }
+    const onQuotaExceeded = (event: Event) => {
+      const msg = (event as CustomEvent<string>).detail;
+      setQuotaMessage(
+        typeof msg === "string" && msg.trim()
+          ? msg.trim()
+          : "Você atingiu sua cota de tokens. Tente novamente mais tarde.",
+      );
+    };
     void refresh();
     const interval = setInterval(() => { if (!document.hidden) void refresh(); }, 30000);
     window.addEventListener("focus", refresh);
     window.addEventListener("polvo:refresh-status", refresh);
+    window.addEventListener("polvo:quota-exceeded", onQuotaExceeded);
     return () => {
       controller.abort();
       clearInterval(interval);
       window.removeEventListener("focus", refresh);
       window.removeEventListener("polvo:refresh-status", refresh);
+      window.removeEventListener("polvo:quota-exceeded", onQuotaExceeded);
     };
   }, []);
+
+  useEffect(() => {
+    if (messages.length > 0 && status === "ready") {
+      if (!storageIdRef.current) {
+        storageIdRef.current = createChatId();
+        setActiveSavedId(storageIdRef.current);
+      }
+      onMessagesSaved(storageIdRef.current, messages);
+      window.dispatchEvent(new Event("polvo:refresh-status"));
+    }
+  }, [messages, status, onMessagesSaved]);
 
 
 
@@ -239,14 +520,14 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
   useEffect(() => {
     if (!pending || !enabled) return;
     // Wait for the actual artwork to load. Never trap a message behind a failed image.
-    const ms = !sceneLoaded ? 7000 : matchMedia("(prefers-reduced-motion: reduce)").matches ? 400 : 4700;
+    const ms = vpnLocked ? 0 : !sceneLoaded ? 7000 : matchMedia("(prefers-reduced-motion: reduce)").matches ? 400 : 4700;
     const timer = setTimeout(() => { if (!queued.current) return;
       queued.current = false; setPending("");
 
       void sendMessage({ text: pending });
     }, ms);
     return () => clearTimeout(timer);
-  }, [pending, sceneLoaded, sendMessage, enabled]);
+  }, [pending, sceneLoaded, sendMessage, enabled, vpnLocked]);
 
   useEffect(() => {
     if (follow.current && log.current) log.current.scrollTop = log.current.scrollHeight;
@@ -266,11 +547,11 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
 
   function submit(value: string) {
     const text = value.trim();
-    if (!text || queued.current || busy || !enabled) return;
+    if (!text || queued.current || busy || !enabled || quotaMessage || !turnstileReady) return;
     setDraft("");
     setConfirmReset(false);
     follow.current = true;
-    if (empty && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (empty && !vpnLocked && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       field.current?.blur();
       setTake(value => value + 1);
       setSceneLoaded(false);
@@ -297,10 +578,10 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
 
   const takeKey = `${session}-${take}`;
 
-  const liveStatus = pose === "dormindo" ? "Descansando" : pose === "pensando" ? "Pensando" : statusText[pose];
+  const liveStatus = vpnLocked && busy ? (isThinking ? "Pensando" : "Respondendo") : pose === "dormindo" ? "Descansando" : pose === "pensando" ? "Pensando" : statusText[pose];
 
   return (
-    <main className={css.main} data-busy={busy}>
+    <main className={css.main} data-busy={busy} data-vpn-taxado={vpnLocked || undefined}>
       <header className={css.mobileBar} aria-label="Barra do chat">
         {confirmReset ? (
           <div className={css.mobileConfirm}>
@@ -336,10 +617,18 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
                   </svg>
                   <b>{score}</b>
                 </span>
-                {score === 83 && <ShareScoreButton onNotice={setMobileShareNotice} compact />}
+                {!vpnLocked && score === 83 && <ShareScoreButton onNotice={setMobileShareNotice} compact />}
               </div>
             </div>
             <div className={css.mobileActions}>
+              <ChatsDrawer
+                chats={savedChats}
+                activeId={activeSavedId}
+                onSelect={onSelectChat}
+                onDelete={onDeleteChat}
+                onNewChat={reset}
+                compact
+              />
               <PaletteCycle className={css.mobilePalette} />
               <button
                 type="button"
@@ -371,16 +660,25 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
       <section className={css.panel} aria-label="Bate-papo">
         <div className={css.toolbar}>
           <span><Icon name="chat" size={21} />{preview ? "Prévia local" : "Conversa"}</span>
-          {confirmReset ? (
-            <div className={css.confirm}>
-              <button onClick={() => setConfirmReset(false)}>Cancelar</button>
-              <button onClick={reset}>Limpar conversa</button>
-            </div>
-          ) : (
-            <button disabled={empty && !draft} onClick={() => setConfirmReset(true)}>
-              <Icon name="reset" size={16} />Nova conversa
-            </button>
-          )}
+          <div className={css.toolbarActions}>
+            <ChatsDrawer
+              chats={savedChats}
+              activeId={activeSavedId}
+              onSelect={onSelectChat}
+              onDelete={onDeleteChat}
+              onNewChat={reset}
+            />
+            {confirmReset ? (
+              <div className={css.confirm}>
+                <button onClick={() => setConfirmReset(false)}>Cancelar</button>
+                <button onClick={reset}>Limpar conversa</button>
+              </div>
+            ) : (
+              <button disabled={empty && !draft} onClick={() => setConfirmReset(true)}>
+                <Icon name="reset" size={16} />Nova conversa
+              </button>
+            )}
+          </div>
         </div>
         {empty && enabled === false ? (
           <div className={css.welcome} role="status">
@@ -389,6 +687,10 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
 
 
             <section className={css.pause}><h2>Pausa pro <em>café.</em></h2><p>O chat está em pausa. Volte daqui a pouco pra conversar com o Polvo.</p></section>
+          </div>
+        ) : empty && quotaMessage ? (
+          <div className={css.welcome} role="status">
+            <section className={css.pause}><h2>Cota <em>atingida.</em></h2><p>{quotaMessage}</p></section>
           </div>
         ) : empty ? <Welcome choose={submit} /> : (
           <div className={css.log} ref={log} role="log" aria-label="Mensagens" aria-live="polite"
@@ -402,17 +704,26 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
 
 
 
-            {messages.map(m => (
-              <div className={css.message} data-role={m.role} key={m.id}>
-                <span>{m.role === "user" ? "Você" : "Polvo"}</span>
-                <p>{plain(m)}</p>
-                {m.role === "assistant" && <Telemetry metrics={m.metadata} />}
-              </div>
-            ))}
+            {messages.map((m, idx) => {
+              const text = plain(m);
+              const thought = m.role === "assistant" ? reasoning(m) : "";
+              const msgThinking = m.role === "assistant" && idx === messages.length - 1 && isThinking;
+              if (m.role === "assistant" && !text && !thought && !msgThinking) return null;
+              return (
+                <div className={css.message} data-role={m.role} key={m.id}>
+                  <span>{m.role === "user" ? "Você" : "Polvo"}</span>
+                  {m.role === "assistant" && <Thought text={thought} thinking={msgThinking} />}
+                  {text && <p>{text}</p>}
+                  {m.role === "assistant" && <Telemetry metrics={m.metadata} />}
+                </div>
+              );
+            })}
             {pending && <div className={css.message} data-role="user"><span>Você</span><p>{pending}</p></div>}
 
 
-            {status === "error" && enabled && (
+            {quotaMessage && enabled ? (
+              <div className={css.retry} role="alert">{quotaMessage}</div>
+            ) : status === "error" && enabled && (
               <div className={css.retry} role="alert">
                 {error instanceof RateLimit ? error.message : "A resposta não chegou."}{" "}
                 <button onClick={() => void regenerate()}>Tentar de novo</button>
@@ -427,14 +738,14 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
                 ))}
               </div>
             )}
-            {score === 83 && !busy && enabled && <p className={css.win}>Chegou aos 83! Pode continuar o papo.</p>}
+            {!vpnLocked && score === 83 && !busy && enabled && <p className={css.win}>Chegou aos 83! Pode continuar o papo.</p>}
           </div>
         )}
         <form className={css.compose} onSubmit={event => { event.preventDefault(); submit(draft); }}>
           <div>
             <ModelPicker version={version} />
             <textarea aria-label="Mensagem para o Polvo" ref={field} rows={1} maxLength={640} value={draft}
-              placeholder={enabled === false ? "Chat em pausa" : "Escreva pro Polvo…"} disabled={!enabled} readOnly={!!pending} onChange={e => setDraft(e.target.value)}
+              placeholder={enabled === false ? "Chat em pausa" : quotaMessage ? "Cota de tokens atingida" : "Escreva pro Polvo…"} disabled={!enabled || Boolean(quotaMessage)} readOnly={!!pending} onChange={e => setDraft(e.target.value)}
               onKeyDown={e => {
                 if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();
@@ -442,13 +753,18 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
                 }
               }}/>
             {busy ? <button key="stop" type="button" onClick={cancel} aria-label="Interromper"><Icon name="stop" /></button> :
-              <button key="send" type="submit" disabled={!enabled || !draft.trim()} aria-label="Enviar mensagem"><Icon name="send" size={23} /></button>}
+              <button key="send" type="submit" disabled={!enabled || Boolean(quotaMessage) || !turnstileReady || !draft.trim()} aria-label="Enviar mensagem"><Icon name="send" size={23} /></button>}
           </div>
+          <TurnstileWidget className={css.turnstile} />
           <aside className={css.context}>
-              <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" fill="none"><path d="M2 6L10 2L18 6L10 10Z M2 10L10 14L18 10 M2 14L10 18L18 14"/></svg>
-              {draft.length > 550 ? (640-draft.length)+" caracteres restantes" :
-                <span>Contexto · {used === undefined && !limit ? "Aguardando dados" : <><b>{count(used)}{limit ? " / "+count(limit) : ""}</b> tokens</>}</span>}
-            </aside>
+            <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" fill="none"><path d="M2 6L10 2L18 6L10 10Z M2 10L10 14L18 10 M2 14L10 18L18 14"/></svg>
+            {draft.length > 550 ? (640-draft.length)+" caracteres restantes" : (
+              <>
+                <span>{used === undefined && !limit ? "Aguardando dados" : <><b>{count(used)}{limit ? " / "+count(limit) : ""}</b> tokens</>}</span>
+                {vpnLocked && <em className={css.quotaNotice}>· Cota reduzida para 1.300 tokens</em>}
+              </>
+            )}
+          </aside>
         </form>
       </section>
     </main>
@@ -457,7 +773,38 @@ function Session({ reset, session }: { reset: () => void; session: number }) {
 
 export default function Conversation() {
   const [session, setSession] = useState(0);
+  const [activeChatId, setActiveChatId] = useState<string | null>(null);
+  const [initialMessages, setInitialMessages] = useState<Message[]>([]);
+  const savedChats = useSyncExternalStore(
+    subscribeSavedChats,
+    getSavedChatsSnapshot,
+    getSavedChatsServerSnapshot,
+  );
   const theme = usePalette();
+
+  const handleMessagesSaved = useCallback((chatId: string, messages: Message[]) => {
+    upsertSavedChat(getSavedChatsSnapshot(), chatId, messages);
+  }, []);
+
+  function startNewChat() {
+    setActiveChatId(null);
+    setInitialMessages([]);
+    setSession(value => value + 1);
+  }
+
+  function handleSelectChat(chat: SavedChat) {
+    setActiveChatId(chat.id);
+    setInitialMessages(chat.messages);
+    setSession(value => value + 1);
+  }
+
+  function handleDeleteChat(chatId: string) {
+    removeSavedChat(getSavedChatsSnapshot(), chatId);
+    if (chatId === activeChatId) {
+      startNewChat();
+    }
+  }
+
   return (
     <div className={`site-root ${css.page}`} data-theme={theme}>
       <header className={css.header}>
@@ -465,7 +812,17 @@ export default function Conversation() {
         <Palettes />
         <Link className={css.back} href="/"><Icon name="back" size={17} />Início</Link>
       </header>
-      <Session key={session} session={session} reset={() => setSession(value => value + 1)} />
+      <Session
+        key={session}
+        chatId={activeChatId}
+        initialMessages={initialMessages}
+        savedChats={savedChats}
+        onMessagesSaved={handleMessagesSaved}
+        onSelectChat={handleSelectChat}
+        onDeleteChat={handleDeleteChat}
+        session={session}
+        reset={startNewChat}
+      />
       <Promenade />
     </div>
   );

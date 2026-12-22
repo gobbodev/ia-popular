@@ -29,6 +29,7 @@ button { cursor: pointer; color: inherit }
   letter-spacing: -.07em;
 }
 nav { gap: clamp(18px, 2.2vw, 34px); font-size: 15px; font-weight: 600 }
+.nav-links { display: contents }
 nav a { position: relative; padding-block: 10px }
 nav a:hover, footer a:hover { color: var(--accent) }
 .menu-toggle { display: none }
@@ -97,8 +98,8 @@ h1 { max-width: 470px; margin: 20px 0 23px -4px; color: var(--accent) }
   aspect-ratio: 680/470;
   isolation: isolate;
 }
-.coast { position: absolute; inset: 0; width: 100%; z-index: -1 }
-.octopus { display: block; width: 71%; transform: translateY(2.4%) }
+.coast { position: absolute; inset: 0; width: 100%; z-index: -1; transition: opacity .3s ease }
+.octopus { display: block; width: 71%; transform: translateY(2.4%); transition: width .34s cubic-bezier(.22,.61,.36,1), transform .34s cubic-bezier(.22,.61,.36,1) }
 .octopus img { display: block; width: 100%; height: auto }
 .mascot[data-state="acordando"] .octopus { width: 80%; transform: none }
 .mascot[data-state="acordando"] .coast { opacity: .35 }
@@ -180,7 +181,11 @@ figcaption strong { font-size: 14px; border-radius: 30px; padding: 5px 13px; bac
 .sources a, .questions a { color: var(--blue); font-weight: 650; text-decoration: underline; text-underline-offset: 4px; font-size: 14px }
 .film { aspect-ratio: 16/9; overflow: hidden; border-radius: 22px; background: #113fa6 }
 .player { margin: auto; background: #0c1b1b; color: white; border-radius: 18px; width: min(90vw, 44dvh, 410px); border: 0; padding: 0; overflow: hidden }
+.player[open] { animation: modal-in .24s cubic-bezier(.22,.61,.36,1) }
 .player::backdrop { background: #071c19c9 }
+.player[open]::backdrop { animation: fade-in .2s ease }
+@keyframes modal-in { from { opacity: 0; transform: translateY(10px) scale(.98) } }
+@keyframes fade-in { from { opacity: 0 } }
 body:has(.player[open]) { overflow: hidden }
 .player form { text-align: right }
 .player button { font-size: 15px; font-weight: 650; padding: 11px 16px }
@@ -256,12 +261,37 @@ footer a:last-child { font-weight: 700 }
   footer span { order: 1; width: 100% }
 }
 @media (max-width: 800px) {
-  .topbar { grid-template-columns: 1fr auto auto }
+  .topbar { grid-template-columns: 1fr auto auto; grid-template-rows: 73px auto }
   .menu-toggle { display: grid; place-items: center; width: 40px; height: 44px; grid-column: 3; grid-row: 1; margin-right: -6px; margin-left: 9px }
   .palettes { grid-column: 2; grid-row: 1 }
-  .menu-toggle[aria-expanded=false] + nav { display: none }
-  .topbar:has([aria-expanded=true]) { grid-template-rows: 73px auto }
-  nav { grid-column: 1 / -1; grid-row: 2; justify-content: space-evenly; gap: 6px; flex-wrap: wrap; padding-bottom: 12px; font-size: 13px }
+  .topbar nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: grid-template-rows .34s cubic-bezier(.22,.61,.36,1), opacity .24s ease, visibility 0s linear .34s;
+  }
+  .menu-toggle[aria-expanded=true] + nav {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: grid-template-rows .34s cubic-bezier(.22,.61,.36,1), opacity .24s ease, visibility 0s;
+  }
+  .topbar .nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-height: 0;
+    overflow: hidden;
+    font-size: 13px;
+  }
+  .topbar nav a { padding: 8px 4px 14px }
   nav a:first-child { display: none }
 }
 @media (max-width: 620px) {
@@ -295,7 +325,8 @@ footer a:last-child { font-weight: 700 }
 }
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior: auto }
-  .cta, .tile, .poster img, .marker, .answer, .question > button::after { transition: none }
+  .cta, .tile, .poster img, .marker, .answer, .question > button::after, .topbar nav, .octopus, .coast { transition: none }
+  .player[open], .player[open]::backdrop { animation: none }
   .cta:hover, .tile[aria-disabled=false]:hover { transform: none }
   .poster:hover img { transform: rotate(-15deg) }
 }
@@ -303,6 +334,7 @@ footer a:last-child { font-weight: 700 }
 .recall {background:var(--panel);border:1px solid var(--line);padding:clamp(16px,3vw,32px);border-radius:26px}
 .recall .clue {display:grid;justify-items:center;align-content:center;gap:12px;height:190px;font-size:20px;letter-spacing:-.03em;text-align:center}
 .clue :is(img,svg) {width:112px;height:100px;object-fit:contain}
+.recall-actions {min-height:80px;display:grid;align-items:center}
 .recallNext {border-radius:16px;background:var(--accent);color:white;min-height:52px;font-weight:700;width:100%}
 .recall .deck {margin:0}
 .recall .tile {height:76px;aspect-ratio:auto}

@@ -154,11 +154,15 @@ export interface paths {
                 content: {
                     "application/json": {
                         id?: string;
-                        messages: {
+                        messages: ({
                             content: string;
                             /** @enum {string} */
-                            role: "user" | "assistant";
-                        }[];
+                            role: "user";
+                        } | {
+                            content: string;
+                            /** @enum {string} */
+                            role: "assistant";
+                        })[];
                     };
                 };
             };
@@ -240,7 +244,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            activeModelVersion: string;
                             chatEnabled: boolean;
+                            contextWindowTokens: number;
                             /** @enum {string} */
                             gpuStatus: "idle" | "starting" | "ready" | "error";
                             limits: {
@@ -248,9 +254,15 @@ export interface paths {
                                 maxMessageChars: number;
                                 maxRequestsPerMinute: number;
                                 maxTurns: number;
+                                tokensPer8Hours: number;
+                                tokensPerHour: number;
+                                vpnTokensPer8Hours: number;
                             };
                             modelVersion: string;
+                            quotaExceeded: boolean;
+                            quotaMessage: string | null;
                             restingMessage: string;
+                            vpnDetected: boolean;
                         };
                     };
                 };
