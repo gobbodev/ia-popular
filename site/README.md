@@ -15,13 +15,15 @@ A página usa `useChat` e `DefaultChatTransport` do Vercel AI SDK. A prévia env
 
 A primeira mensagem da prévia aciona a cena de oito segundos. É possível pular ou interromper a cena. Com movimento reduzido, a página exibe a arte estática.
 
-### Integração opcional
+### Integração com a API (BFF server-side)
 
-Para usar outro serviço de chat, defina `NEXT_PUBLIC_POLVO_CHAT_PATH` com o caminho do endpoint da aplicação antes do build. O cliente envia um POST com `{ id, messages: [{ role, content }] }` e espera SSE (`text/event-stream`) no protocolo UI Message Stream do AI SDK. Eventos `text-start`, `text-delta` e `text-end` compartilham um ID. O evento `finish` pode incluir `messageMetadata` com `tokensPerSecond` e `ttftMs` numéricos. Sem essas medições, a pílula não aparece. Autenticação e credenciais do modelo ficam no servidor. Não inclua segredos em variáveis públicas.
+Para conectar o chat a uma API real, defina as variáveis somente de servidor em `.env.local` (ver `.env.example`):
 
-O chat consulta `GET /v1/status` ao entrar, ao voltar à janela e a cada 30 s com a página visível. O endereço pode ser configurado em `NEXT_PUBLIC_POLVO_STATUS_PATH`. A resposta `{ "chatEnabled": false }` pausa a interface. Para testar localmente, defina `POLVO_CHAT_ENABLED=false` no ambiente do servidor antes de iniciar o Next. A prévia também recusa o POST durante a pausa. O código 429 exibe um aviso com o intervalo de `Retry-After` em segundos, quando disponível.
+- `POLVO_API_URL`: endereço base da API (nunca exposto no bundle do navegador).
+- `POLVO_INTERNAL_PROXY_SECRET`: segredo compartilhado validado no proxy server-side.
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (opcional): chave pública do widget Cloudflare Turnstile.
 
-No modo integrado, o componente lê o estado da GPU pelo mesmo evento `polvo:gpu-status` da home ou pelo fluxo SSE opcional de `NEXT_PUBLIC_GPU_STATUS_URL`. O formato é `{ "status": "idle" }` com valores `idle`, `starting`, `ready` ou `error`. O site não administra instâncias de GPU.
+O navegador conversa apenas com as rotas internas do Next.js (`/api/chat`, `/api/status`, `/api/ads`). O cliente envia `POST /api/chat` com `{ id, messages: [{ role, content }] }` e recebe SSE (`text/event-stream`) no protocolo UI Message Stream do AI SDK. O chat consulta `GET /api/status` ao entrar, ao voltar à janela e a cada 30 s com a página visível; `{ "chatEnabled": false }` pausa a interface. Para testar a pausa localmente no modo prévia, defina `POLVO_CHAT_ENABLED=false` antes de iniciar o Next.
 
 ## Publicidade
 

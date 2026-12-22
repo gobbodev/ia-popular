@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { paths } from "../src/lib/api/client";
+import type { paths } from "../src/lib/api/generated/schema";
 import css from "./ad-slot.module.css";
 
 type AdResponse =

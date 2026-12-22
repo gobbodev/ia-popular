@@ -11,7 +11,7 @@ O projeto quer mostrar o que o fine-tuning muda. Com um system prompt de estilo,
 
 ## Decisão
 
-A voz do personagem é treinada no LoRA. Treino, avaliação e produção rodam com zero tokens de system prompt.
+A voz do personagem é gravada no adaptador LoRA (treinado via QLoRA 4-bit). Treino, avaliação e produção rodam com zero tokens de system prompt.
 
 ## Alternativas
 

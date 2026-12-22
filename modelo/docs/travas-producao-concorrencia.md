@@ -7,7 +7,7 @@
 
 ## 1. Motor de inferência em produção (`vLLM` na AWS `g6.xlarge` — L4 24 GB)
 
-Não usar `serve_local_llm.py` (Transformers/Unsloth) nem Strata em produção pública. Subir **`vLLM`** com:
+Não usar servidores de desenvolvimento (Transformers/Unsloth) nem Strata em produção pública. Subir **`vLLM`** com:
 
 - [x] **Continuous Batching + PagedAttention** (nativos no `vLLM`) para atender dezenas de gerações simultâneas na mesma L4.
 - [x] **Quantização FP8 + KV Cache FP8** (`--kv-cache-dtype fp8`) para maximizar slots simultâneos na L4 (Ada Lovelace).

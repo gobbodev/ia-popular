@@ -24,8 +24,8 @@ bash src/run_train.sh configs/v1.31_bolt_e4b.yaml
 # Servir na porta 8000
 bash src/run_vllm_local.sh
 
-# Avaliar o modelo servido: vllm ou llama
-bash src/run_eval_serving.sh vllm
+# Avaliar o modelo servido via vLLM
+bash src/run_eval_serving.sh
 
 # Unsloth Studio, em http://localhost:8888
 bash src/run_studio.sh
