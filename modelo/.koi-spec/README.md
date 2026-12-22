@@ -4,7 +4,11 @@ Demandas que só mexem em `modelo/`. Padrão: [`koi-spec`](../../.agents/skills/
 
 ## Abertas
 
-Nenhuma. Os dois itens de observabilidade de [travas-producao-concorrencia.md](../docs/travas-producao-concorrencia.md) seguem pendentes, sem demanda aberta.
+| Demanda | Estado | Próximo passo |
+| --- | --- | --- |
+| [llama-local-na-gpu](implementations/llama-local-na-gpu/plan.md) | proposta, não iniciada | decidir as dúvidas abertas e executar T01 |
+
+Os dois itens de observabilidade de [travas-producao-concorrencia.md](../docs/travas-producao-concorrencia.md) seguem pendentes, sem demanda aberta.
 
 ## Arquivadas
 
