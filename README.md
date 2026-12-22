@@ -1,6 +1,6 @@
 # IA do Polvo
 
-Chatbot em português do Brasil com um mascote de sátira. A voz do personagem foi treinada nos pesos do modelo (LoRA), sem system prompt.
+Chatbot em português do Brasil com um mascote de sátira. A voz do personagem vem de um fine-tuning com QLoRA sobre o [Nemotron 3.5 Bolt E4B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16), da NVIDIA, sem system prompt.
 
 No ar em [www.iapopular.com](https://www.iapopular.com).
 

@@ -1,6 +1,10 @@
 # IA do Polvo · modelo
 
-Dataset, treino, avaliação e serving do Grilo, um LoRA sobre `nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16`.
+Dataset, treino, avaliação e serving do Grilo, um fine-tuning com QLoRA sobre `nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16`.
+
+1. **Treino:** o modelo base fica congelado em 4 bits (NF4), e só um adaptador LoRA de rank 16 é treinado.
+2. **Merge:** o adaptador é somado ao modelo base original em BF16.
+3. **Serving:** o vLLM serve o modelo já mesclado em FP8. Os 4 bits são só do treino.
 
 Este diretório guarda código, configs e resumos. Pesos, dados, caches e ambientes ficam no WSL2, em `~/ia-do-polvo`. Os scripts acham `src/`, `configs/` e `reports/` a partir da própria localização, então as três pastas precisam continuar lado a lado.
 
