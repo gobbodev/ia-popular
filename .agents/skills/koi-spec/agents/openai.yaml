@@ -1,0 +1,16 @@
+interface:
+  display_name: koi-spec
+  short_description: Plan implementations, archive deliveries and map ADRs
+  default_prompt: Use $koi-spec to plan in .koi-spec/implementations/<demand>/ and keep
+    plan.md and tasks.md aligned. Look for existing active or archived demands first,
+    archive completed work in .koi-spec/implementations/archived/, and record durable
+    architecture decisions in .koi-spec/adrs/ with an updated index.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

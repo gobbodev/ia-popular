@@ -15,3 +15,22 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Este projeto
+
+Planos ficam em `.koi-spec/` ([índice](.koi-spec/README.md)); a skill do padrão está em `../.agents/skills/koi-spec/SKILL.md`.
+
+Skills em `.agents/skills/`, instaladas pelo skills.sh e fixadas em `skills-lock.json`:
+
+| Skill | Quando abrir |
+| --- | --- |
+| `vercel-react-best-practices` | escrever ou revisar componente, busca de dados ou bundle |
+| `vercel-composition-patterns` | dividir componente grande ou redesenhar props |
+| `web-design-guidelines` | revisar interface, acessibilidade e UX |
+| `next-dev-loop` | conferir uma mudança no app rodando; exige `agent-browser` 0.31.1 ou mais novo |
+
+Se uma skill divergir dos docs em `node_modules/next/dist/docs/`, valem os docs, porque acompanham a versão instalada.
+
+A identidade visual já foi escolhida (paletas em `app/theme.css`, mascote próprio). As skills de interface servem para corrigir uso e acessibilidade, não para trocar o visual.
+
+`npm run lint` e `npm run typecheck` são as checagens rápidas. O projeto ainda não tem testes automatizados nem CI.

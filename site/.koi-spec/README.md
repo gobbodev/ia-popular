@@ -1,0 +1,22 @@
+# .koi-spec: site
+
+Demandas que só mexem em `site/`. Padrão: [`koi-spec`](../../.agents/skills/koi-spec/SKILL.md). A regra de onde cada demanda fica está no [AGENTS.md](../../AGENTS.md) da raiz. Decisões duráveis: [adrs/](adrs/README.md).
+
+## Abertas
+
+Nenhuma.
+
+## Arquivadas
+
+| Demanda | Resultado |
+| --- | --- |
+| [mvp](implementations/archived/mvp/plan.md) | chat no ar em www.iapopular.com, com BFF, Turnstile e histórico local; decisões D08 e D09 |
+| [previa-site](implementations/archived/previa-site/plan.md) | landing page, mascote e paletas; o chat entrou depois, no MVP |
+
+## Mapa de migração
+
+| Antes | Agora |
+| --- | --- |
+| `site/plan.md` | `implementations/archived/previa-site/plan.md` |
+| `site/tasks.md` | `implementations/archived/previa-site/tasks.md` |
+| `docs/plan.md` e `tasks.md`, na parte do site | `implementations/archived/mvp/` |

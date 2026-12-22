@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "./theme.css";
 
+/* Documentos de agentes citam classes como exemplo; sem isto o Tailwind gera CSS para elas. */
+@source not "../.agents";
+@source not "../.koi-spec";
+
 * { box-sizing: border-box }
 html { scroll-behavior: smooth; scroll-padding-top: 24px }
 body, p, h1, h2, figure { margin: 0 }

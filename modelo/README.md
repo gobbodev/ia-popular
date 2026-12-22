@@ -1,0 +1,43 @@
+# IA do Polvo · modelo
+
+Dataset, treino, avaliação e serving do Grilo, um LoRA sobre `nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16`.
+
+Este diretório guarda código, configs e resumos. Pesos, dados, caches e ambientes ficam no WSL2, em `~/ia-do-polvo`. Os scripts acham `src/`, `configs/` e `reports/` a partir da própria localização, então as três pastas precisam continuar lado a lado.
+
+## Comandos
+
+Rode no WSL2, dentro de `modelo/`:
+
+```bash
+source ./configs/env.sh
+
+# Gerar o dataset
+"$PYTHON_BIN" src/build_dataset.py --out-dir "$PROJECT_ROOT/data" --summary-json "$WIN_ROOT/reports/dataset-summary.json"
+
+# Treinar
+bash src/run_train.sh configs/v1.31_bolt_e4b.yaml
+
+# Servir na porta 8000
+bash src/run_vllm_local.sh
+
+# Avaliar o modelo servido: vllm ou llama
+bash src/run_eval_serving.sh vllm
+
+# Unsloth Studio, em http://localhost:8888
+bash src/run_studio.sh
+
+# TensorBoard, em http://localhost:6006
+"$VENV_TRAIN/bin/tensorboard" --logdir "$PROJECT_ROOT/runs" --port 6006
+```
+
+## Versões das rodadas
+
+- `v1.01`: ajuste pequeno.
+- `v1.1`: mudança relevante no mesmo modelo base.
+- `v2.0`: mudança brusca, como trocar o modelo base.
+
+## Documentos
+
+- [Travas de serving e observabilidade](docs/travas-producao-concorrencia.md)
+- [Ferramentas de inferência local](docs/ferramentas-inferencia-local.md)
+- [Planos e decisões](.koi-spec/README.md)
