@@ -2,32 +2,19 @@
 set -euo pipefail
 
 # Uso:
-#   bash src/run_eval_serving.sh llama
-#   bash src/run_eval_serving.sh vllm
-MODE="${1:-llama}"
+#   bash src/run_eval_serving.sh
 PORT="${PORT:-8000}"
+QUANT="${QUANT:-fp8_per_tensor}"
 WIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOG_DIR="$HOME/ia-do-polvo/logs"
 mkdir -p "$LOG_DIR"
 
-if [[ "$MODE" == "llama" ]]; then
-  LOG_FILE="$LOG_DIR/eval-llama-q4km.log"
-  SRV_SCRIPT="$WIN_ROOT/src/run_llama_local.sh"
-  RUNTIME="llama-server"
-  PRECISION="Q4_K_M"
-  PREFIX="eval-bolt-e4b-v1.31-llama-q4km"
-  WAIT_SECS=90
-elif [[ "$MODE" == "vllm" ]]; then
-  LOG_FILE="$LOG_DIR/eval-vllm-${QUANT:-fp8_per_tensor}.log"
-  SRV_SCRIPT="$WIN_ROOT/src/run_vllm_local.sh"
-  RUNTIME="vllm-${QUANT:-fp8_per_tensor}"
-  PRECISION="${QUANT:-fp8_per_tensor}"
-  PREFIX="eval-bolt-e4b-v1.31-vllm-fp8"
-  WAIT_SECS=300
-else
-  echo "Modo invalido: $MODE (use llama ou vllm)" >&2
-  exit 1
-fi
+LOG_FILE="$LOG_DIR/eval-vllm-${QUANT}.log"
+SRV_SCRIPT="$WIN_ROOT/src/run_vllm_local.sh"
+RUNTIME="vllm-${QUANT}"
+PRECISION="${QUANT}"
+PREFIX="eval-bolt-e4b-v1.31-vllm-fp8"
+WAIT_SECS=300
 
 echo "=== [T06b] Iniciando servidor ($RUNTIME) — log em $LOG_FILE ==="
 bash "$SRV_SCRIPT" >"$LOG_FILE" 2>&1 &
