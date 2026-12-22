@@ -2,7 +2,7 @@
 # Uso: source ./configs/env.sh
 
 export PROJECT_ROOT="$HOME/ia-do-polvo"
-export WIN_ROOT="."
+export WIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 export UV_INSTALL_DIR="$PROJECT_ROOT/.tools"
 export UV_NO_MODIFY_PATH=1

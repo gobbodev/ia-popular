@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source ./configs/env.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/configs/env.sh"
 cd "$PROJECT_ROOT"
 
 mkdir -p "$PROJECT_ROOT/logs"

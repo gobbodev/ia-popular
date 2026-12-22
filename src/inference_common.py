@@ -68,7 +68,7 @@ CONDITIONS: dict[str, dict[str, Any]] = {
 DEFAULT_BASE_MODEL = "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16"
 DEFAULT_ADAPTER_PATH = Path("~/ia-do-polvo/runs/bolt-e4b-v1/final_adapter").expanduser()
 DEFAULT_HOLDOUT_PATH = Path("~/ia-do-polvo/data/eval_holdout.jsonl").expanduser()
-DEFAULT_REPORTS_DIR = Path("./reports")
+DEFAULT_REPORTS_DIR = Path(__file__).resolve().parent.parent / "reports"
 DEFAULT_EVAL_DIR = Path("~/ia-do-polvo/runs/bolt-e4b-v1/eval").expanduser()
 
 

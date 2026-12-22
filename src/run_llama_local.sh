@@ -3,9 +3,9 @@ set -euo pipefail
 
 # Sobe o fallback local `llama-server` (llama.cpp compilado pela Unsloth)
 # servindo o GGUF Q4_K_M ja exportado da v1.31 na porta 8000 (API OpenAI-compatible).
-MODEL_GGUF="${MODEL_GGUF:-~/ia-do-polvo/studio/exports/ia-do-polvo-bolt-e4b-v1.31/ia-do-polvo-bolt-e4b-v1.31-Q4_K_M.gguf}"
+MODEL_GGUF="${MODEL_GGUF:-$HOME/ia-do-polvo/studio/exports/ia-do-polvo-bolt-e4b-v1.31/ia-do-polvo-bolt-e4b-v1.31-Q4_K_M.gguf}"
 SERVED_NAME="${SERVED_NAME:-ia-do-polvo-bolt-e4b-v1.31}"
-LLAMA_BIN="${LLAMA_BIN:-~/ia-do-polvo/studio/llama.cpp/build/bin/llama-server}"
+LLAMA_BIN="${LLAMA_BIN:-$HOME/ia-do-polvo/studio/llama.cpp/build/bin/llama-server}"
 HOST="${HOST:-0.0.0.0}"
 PORT="${PORT:-8000}"
 CTX="${CTX:-4096}"

@@ -27,9 +27,9 @@ from peft import PeftModel
 from transformers import AutoProcessor, AutoTokenizer, Gemma4ForConditionalGeneration
 
 
-STUDIO_LLAMA_DIR = Path("~/ia-do-polvo/studio/llama.cpp")
-STUDIO_PYTHON = Path("~/ia-do-polvo/studio/unsloth_studio/bin/python")
-STUDIO_EXPORTS_DIR = Path("~/ia-do-polvo/studio/exports")
+STUDIO_LLAMA_DIR = Path.home() / "ia-do-polvo/studio/llama.cpp"
+STUDIO_PYTHON = Path.home() / "ia-do-polvo/studio/unsloth_studio/bin/python"
+STUDIO_EXPORTS_DIR = Path.home() / "ia-do-polvo/studio/exports"
 
 
 def run_step(cmd: list[str], label: str) -> float:
@@ -51,7 +51,7 @@ def main() -> None:
     parser.add_argument("--quant", default="Q4_K_M", help="Tipo de quantizacao llama-quantize (padrao: Q4_K_M).")
     parser.add_argument(
         "--work-dir",
-        default="~/ia-do-polvo/tmp_export",
+        default=str(Path.home() / "ia-do-polvo/tmp_export"),
         help="Diretorio temporario em WSL2 para merged BF16 e GGUF intermediario.",
     )
     parser.add_argument(

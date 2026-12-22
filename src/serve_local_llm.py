@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Servidor HTTP local compativel com a API OpenAI (`/v1/chat/completions`, SSE streaming)
-para testar o adaptador `ia-do-polvo` diretamente com o backend `private-api`
+para testar o adaptador `ia-do-polvo` diretamente com o backend local
 na RTX 4070 Ti Super (WSL2), usando zero dependencias extras alem do `.venv-train`.
 
 Na AWS (EC2 `g6.xlarge`), este servidor e substituido diretamente por `vLLM`,
@@ -16,6 +16,7 @@ import threading
 import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from typing import Any
 
 from inference_common import load_model_bundle
@@ -253,7 +254,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Servidor OpenAI-compatible local para IA do Polvo")
     parser.add_argument(
         "--adapter",
-        default="~/ia-do-polvo/runs/bolt-e4b-v1/final_adapter",
+        default=str(Path.home() / "ia-do-polvo/runs/bolt-e4b-v1/final_adapter"),
         help="Caminho do adapter LoRA (vazio para modelo base)",
     )
     parser.add_argument("--model-name", default="ia-do-polvo")

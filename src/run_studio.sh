@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source ./configs/env.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/configs/env.sh"
 export UNSLOTH_STUDIO_HOME="$PROJECT_ROOT/studio"
 export PATH="$UNSLOTH_STUDIO_HOME/bin:$PROJECT_ROOT/.tools:$PATH"
 cd "$PROJECT_ROOT"

@@ -81,7 +81,7 @@ def main() -> None:
     parser.add_argument("--train-file", default="~/ia-do-polvo/data/train.jsonl")
     parser.add_argument(
         "--out-json",
-        default="./reports/template-validation.json",
+        default=str(Path(__file__).resolve().parent.parent / "reports" / "template-validation.json"),
     )
     args = parser.parse_args()
 

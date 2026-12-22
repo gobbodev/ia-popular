@@ -1,7 +1,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 
 /**
- * Utilitarios server-only para comunicacao do BFF Next.js (Vercel) com `private-api`.
+ * Utilitarios server-only para comunicacao do BFF Next.js (Vercel) com a API privada.
  * Nenhuma variavel aqui tem prefixo `NEXT_PUBLIC_`: o endereco do backend nunca chega ao navegador.
  */
 
@@ -15,11 +15,14 @@ export function getBackendBaseUrl(): string | null {
 }
 
 function getSigningSecret(): string {
-  return (
+  const secret =
     process.env.POLVO_INTERNAL_PROXY_SECRET?.trim() ||
-    process.env.POLVO_COOKIE_SECRET?.trim() ||
-    "polvo-local-dev-cookie-secret"
-  );
+    process.env.POLVO_COOKIE_SECRET?.trim();
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Missing POLVO_INTERNAL_PROXY_SECRET or POLVO_COOKIE_SECRET in production");
+  }
+  return "polvo-local-dev-cookie-secret";
 }
 
 function signFingerprintId(id: string): string {
@@ -83,21 +86,19 @@ export function extractClientIp(request: Request): string | null {
     const devOverride = process.env.POLVO_DEV_CLIENT_IP?.trim();
     if (devOverride) return devOverride;
   }
-  const cf = request.headers.get("x-vercel-forwarded-for")?.trim();
-  if (cf) return cf;
-  const xff = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (xff) return xff;
+  // Apenas headers sobrescritos pela borda da Vercel (ignora headers forjaveis pelo cliente).
+  const vercelXff = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (vercelXff) return vercelXff;
   const realIp = request.headers.get("x-real-ip")?.trim();
   if (realIp) return realIp;
+  const xff = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (xff) return xff;
   return null;
 }
 
 export function extractClientAsn(request: Request): string | null {
   const vercelAsn = request.headers.get("x-vercel-ip-as-number")?.trim();
-  if (vercelAsn) return vercelAsn;
-  const cfAsn = request.headers.get("x-vercel-ip-as-number")?.trim();
-  if (cfAsn) return cfAsn;
-  return null;
+  return vercelAsn || null;
 }
 
 export function extractClientCountry(request: Request): string | null {
@@ -107,8 +108,6 @@ export function extractClientCountry(request: Request): string | null {
   }
   const vercelCountry = request.headers.get("x-vercel-ip-country")?.trim().toUpperCase();
   if (vercelCountry && /^[A-Z]{2}$/.test(vercelCountry)) return vercelCountry;
-  const cfCountry = request.headers.get("x-vercel-ip-country")?.trim().toUpperCase();
-  if (cfCountry && /^[A-Z]{2}$/.test(cfCountry)) return cfCountry;
   return null;
 }
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 CONFIG="${1:?Usage: run_train.sh <config.yaml>}"
-source ./configs/env.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/configs/env.sh"
 cd "$PROJECT_ROOT"
 
 echo "=== Disk check before run ==="

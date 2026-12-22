@@ -7,7 +7,7 @@
  * Fontes suportadas (em ordem de prioridade):
  *   1. `SWAGGER_URL=http://localhost:3333/swagger/doc` -> baixa o JSON e atualiza `openapi.public.json`
  *   2. `SWAGGER_FILE=../caminho/openapi.json`         -> le o arquivo e atualiza `openapi.public.json`
- *   3. `--sync-from-backend`                          -> roda `bun run openapi:public` em `../private-api` (se existir)
+ *   3. `--sync-from-backend`                          -> roda `bun run openapi:public` no diretorio `POLVO_BACKEND_DIR` (se existir)
  *   4. Default                                        -> usa `./openapi.public.json` versionado no repo
  *
  * Saidas geradas:
@@ -59,13 +59,15 @@ async function loadSpec() {
   const args = new Set(process.argv.slice(2));
 
   if (args.has("--sync-from-backend")) {
-    const backendDir = path.resolve(SITE_ROOT, "..", "..", "private-api");
-    if (fs.existsSync(path.join(backendDir, "package.json"))) {
+    const backendDir = process.env.POLVO_BACKEND_DIR?.trim()
+      ? path.resolve(SITE_ROOT, process.env.POLVO_BACKEND_DIR.trim())
+      : null;
+    if (backendDir && fs.existsSync(path.join(backendDir, "package.json"))) {
       console.log(`[api:generate] Sincronizando OpenAPI publico a partir de ${backendDir}...`);
       execSync("bun run openapi:public", { cwd: backendDir, stdio: "inherit" });
     } else {
       console.warn(
-        `[api:generate] Backend local nao encontrado em ${backendDir}; usando ${DEFAULT_SPEC_PATH}.`,
+        `[api:generate] Backend local nao configurado (POLVO_BACKEND_DIR); usando ${DEFAULT_SPEC_PATH}.`,
       );
     }
   }

@@ -193,7 +193,7 @@ def main() -> None:
     parser.add_argument("--val-out", default="~/ia-do-polvo/data/val_think.jsonl")
     parser.add_argument(
         "--summary-json",
-        default="./reports/dataset-think-summary.json",
+        default=str(Path(__file__).resolve().parent.parent / "reports" / "dataset-think-summary.json"),
     )
     parser.add_argument("--max-thought-tokens", type=int, default=320)
     parser.add_argument("--seed", type=int, default=42)

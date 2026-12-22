@@ -6,8 +6,8 @@ set -euo pipefail
 #   bash src/run_eval_serving.sh vllm
 MODE="${1:-llama}"
 PORT="${PORT:-8000}"
-WIN_ROOT="."
-LOG_DIR="~/ia-do-polvo/logs"
+WIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LOG_DIR="$HOME/ia-do-polvo/logs"
 mkdir -p "$LOG_DIR"
 
 if [[ "$MODE" == "llama" ]]; then

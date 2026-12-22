@@ -485,7 +485,7 @@ def main() -> None:
     parser.add_argument("--conditions", default="A,B,C", help="Condicoes separadas por virgula (ex: A,B ou A,B,C)")
     parser.add_argument("--holdout", default="~/ia-do-polvo/data/eval_holdout.jsonl")
     parser.add_argument("--eval-dir", default="~/ia-do-polvo/runs/bolt-e4b-v1/eval")
-    parser.add_argument("--reports-dir", default="./reports")
+    parser.add_argument("--reports-dir", default=str(Path(__file__).resolve().parent.parent / "reports"))
     parser.add_argument("--max-seq-length", type=int, default=2048)
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--top-p", type=float, default=0.95)

@@ -66,9 +66,22 @@ export async function POST(request: Request) {
   const baseUrl = getBackendBaseUrl();
   const { fingerprint, setCookieHeader, isNew } = resolveSignedFingerprint(request);
 
-  // Modo producao/real (BFF proxy server-side -> private-api; URL oculta do navegador).
+  // Modo producao/real (BFF proxy server-side -> API privada; URL oculta do navegador).
   if (baseUrl) {
+    const contentLength = Number(request.headers.get("content-length") ?? "0");
+    if (Number.isFinite(contentLength) && contentLength > 524_288) {
+      return Response.json(
+        { code: "PAYLOAD_TOO_LARGE", message: "Requisição muito grande." },
+        { status: 413 },
+      );
+    }
     const rawBody = await request.text();
+    if (Buffer.byteLength(rawBody, "utf8") > 524_288) {
+      return Response.json(
+        { code: "PAYLOAD_TOO_LARGE", message: "Requisição muito grande." },
+        { status: 413 },
+      );
+    }
     let upstream: Response;
     try {
       upstream = await fetch(`${baseUrl}/v1/chat/stream`, {
