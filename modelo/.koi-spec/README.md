@@ -12,6 +12,7 @@ Os dois itens de observabilidade de [travas-producao-concorrencia.md](../docs/tr
 
 | Demanda | Resultado |
 | --- | --- |
+| [llama-local-na-gpu](implementations/archived/llama-local-na-gpu/plan.md) | descartada sem execução; o vLLM ficou como único caminho |
 | [mvp](implementations/archived/mvp/plan.md) | Grilo v1.31 treinado, avaliado e no ar; decisões D01 a D07 |
 
 O plano do MVP é anterior ao koi-spec e mantém o formato original. Ele cobria o projeto inteiro e foi dividido: a parte do site está em [`site/.koi-spec/`](../../site/.koi-spec/implementations/archived/mvp/plan.md), e a da API, no repositório dela.
