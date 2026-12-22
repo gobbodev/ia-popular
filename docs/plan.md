@@ -44,7 +44,7 @@ Mesmas perguntas inéditas (`eval_holdout`), mesma precisão, mesma seed e `enab
 - Medição automática de aderência estrita, loops repetitivos, truncamento, AST Python, TTFT, `tok/s` e VRAM + planilha embaralhada para pontuação humana cega (`Estilo` e `Correção` separados, 0–2).
 
 ### 2.5 Site MVP (Vercel BFF), API e serving público na AWS
-- **Frontend (`site/` na Vercel + BFF proxy):** Next.js 16 open-source hospedado na **Vercel** com codegen tipado (`openapi-typescript` + `openapi-fetch`) a partir de `openapi.public.json`, 4 slots de anúncio (Home/Chat, Mobile/Desktop), streaming SSE e modo estático *"Polvo descansando"*.
+- **Frontend (`site/` na Vercel + BFF proxy — `https://iapopular.com`):** Next.js 16 open-source hospedado na **Vercel** com codegen tipado (`openapi-typescript` + `openapi-fetch`) a partir de `openapi.public.json`, 4 slots de anúncio (Home/Chat, Mobile/Desktop), streaming SSE e modo estático *"Polvo descansando"*.
   - **Endereço do backend oculto do navegador:** o cliente chama apenas rotas internas do Next.js na Vercel (`/api/chat`, `/api/status`, `/api/ads`); as Route Handlers server-side fazem proxy para `POLVO_API_URL` (variável somente de servidor, nunca `NEXT_PUBLIC_*`) usando variáveis somente de servidor (nunca `NEXT_PUBLIC_*`).
   - **Status da GPU:** consultado via polling curto em `/api/status` (evitando conexões SSE de longa duração em funções serverless na Vercel).
 - **Backend (API privada):** serviço separado com rotas públicas de chat, status e anúncios, proteção anti-bot (Cloudflare Turnstile), rate limit/cotas e métricas sem armazenar texto das conversas (LGPD).
