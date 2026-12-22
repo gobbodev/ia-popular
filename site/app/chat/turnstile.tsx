@@ -123,7 +123,7 @@ export function TurnstileWidget({ className }: { className?: string }) {
           sitekey: TURNSTILE_SITE_KEY,
           appearance: "interaction-only",
           theme: "light",
-          size: "compact",
+          size: window.matchMedia("(min-width: 320px)").matches ? "normal" : "compact",
           callback: (token) => setToken(token),
           "expired-callback": () => setToken(null),
           "error-callback": () => setToken(null),

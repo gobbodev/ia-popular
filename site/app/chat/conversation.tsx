@@ -608,7 +608,7 @@ function Session({
 
 
               <div className={css.mobileScoreRow}>
-                <span>QI do Polvo</span>
+                <span>QI<span className={css.scoreSuffix}> do Polvo</span></span>
                 <span className={css.dial}>
                   <svg viewBox="0 0 52 38" aria-hidden="true">
                     <path d="M4 33 A23 23 0 1 1 48 33" stroke="var(--line)" />
@@ -742,7 +742,7 @@ function Session({
           </div>
         )}
         <form className={css.compose} onSubmit={event => { event.preventDefault(); submit(draft); }}>
-          <div>
+          <div className={css.inputRow}>
             <ModelPicker version={version} />
             <textarea aria-label="Mensagem para o Polvo" ref={field} rows={1} maxLength={640} value={draft}
               placeholder={enabled === false ? "Chat em pausa" : quotaMessage ? "Cota de tokens atingida" : "Escreva pro Polvo…"} disabled={!enabled || Boolean(quotaMessage)} readOnly={!!pending} onChange={e => setDraft(e.target.value)}
@@ -761,7 +761,7 @@ function Session({
             {draft.length > 550 ? (640-draft.length)+" caracteres restantes" : (
               <>
                 <span>{used === undefined && !limit ? "Aguardando dados" : <><b>{count(used)}{limit ? " / "+count(limit) : ""}</b> tokens</>}</span>
-                {vpnLocked && <em className={css.quotaNotice}>· Cota reduzida para 1.300 tokens</em>}
+                {vpnLocked && <em className={css.quotaNotice}>Cota reduzida para 1.300 tokens</em>}
               </>
             )}
           </aside>

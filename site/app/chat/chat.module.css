@@ -76,11 +76,11 @@
 .topics button:hover { background: var(--wash); border-color: var(--accent) }
 .topics button:hover svg:last-child { transform: translate(2px,-2px) }
 .compose { padding: 10px var(--pad) 18px }
-.compose > div {
+.inputRow {
   display: flex; align-items: center; padding: 9px 10px 9px 19px; gap: 12px;
   border: 1px solid var(--line); background: var(--wash); border-radius: 26px;
 }
-.compose > div:focus-within { outline: 2px solid var(--accent); outline-offset: 1px }
+.inputRow:focus-within { outline: 2px solid var(--accent); outline-offset: 1px }
 .compose textarea {
   width: 100%; min-width: 0; max-height: 6em; resize: none; field-sizing: content;
   font: 400 16px/1.45 "Segoe UI",sans-serif; outline: none; color: var(--ink);
@@ -273,11 +273,11 @@
 }
 @media (max-width: 760px) {
   .page {
-    --pad: 14px;
+    --pad: clamp(16px, 4.5vw, 24px);
     height: 100dvh;
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
-    background: var(--bg);
+    background: linear-gradient(150deg, var(--sky), var(--bg) 38%);
   }
   .page > svg, .header, .stage, .toolbar { display: none }
   .main {
@@ -286,34 +286,52 @@
     height: 100%;
     margin-inline: auto;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "mbar" "ad" "panel";
+    grid-template-areas: "mbar" "stage" "panel";
     grid-template-rows: auto auto minmax(0, 1fr);
-    gap: 6px;
+    gap: 0;
+    min-height: 0;
     padding: 0;
     align-self: stretch;
     align-items: stretch;
   }
   .mobileBar {
     grid-area: mbar;
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: 8px;
-    min-height: 54px;
-    padding: max(4px, env(safe-area-inset-top)) 10px 6px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--line);
+    padding: max(8px, env(safe-area-inset-top)) 10px 4px;
   }
   .mobileBack, .mobileReset, .mobilePalette {
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
     flex: none;
     border-radius: 50%;
     color: var(--ink);
   }
   .mobileBack:hover, .mobileReset:enabled:hover, .mobilePalette:hover { background: var(--wash) }
-  .mobileReset { color: var(--dim) }
+  .mobileBack svg, .mobileReset svg, .mobileChats svg { width: 20px; height: 20px }
+  .mobileChats {
+    position: relative;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+  }
+  .mobileChats em {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    min-width: 18px;
+    padding: 0 4px;
+    line-height: 18px;
+    background: var(--accent);
+    color: white;
+  }
+  .mobileReset { color: var(--ink) }
   .mobileReset:disabled { opacity: .4; cursor: default }
   .mobilePalette i {
     display: block;
@@ -409,12 +427,15 @@
     font-weight: 700;
   }
   .mobileActions {
+    justify-self: end;
     display: flex;
     align-items: center;
     gap: 2px;
     flex: none;
   }
   .mobileConfirm {
+    grid-column: 1 / -1;
+    min-height: 44px;
     width: 100%;
     display: flex;
     align-items: center;
@@ -424,8 +445,8 @@
     font-weight: 650;
     color: var(--ink);
   }
-  .mobileConfirm div { display: flex; align-items: center; gap: 12px }
-  .mobileConfirm button { font-size: 13px; font-weight: 700; padding: 6px 8px; color: var(--dim) }
+  .mobileConfirm div { display: flex; align-items: center; gap: 4px }
+  .mobileConfirm button { font-size: 13px; font-weight: 700; padding: 12px 6px; color: var(--dim) }
   .mobileConfirm button:last-child { color: var(--blue) }
   .mobileNotice {
     display: block;
@@ -439,9 +460,9 @@
   .panel {
     margin: 0;
     border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    background: transparent;
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -4px 28px #063e2e0a;
+    grid-template-columns: minmax(0, 1fr);
     height: 100%;
     min-height: 0;
     grid-template-rows: minmax(0, 1fr) auto;
@@ -455,12 +476,12 @@
     width: min(176px, 44vw);
     margin: 0 auto 8px;
   }
-  .welcome h2 { font-size: clamp(24px, 6.8vw, 32px) }
+  .welcome h2 { font-size: clamp(27px, 7.8vw, 34px) }
   .welcome > p { font-size: 13px; margin-top: 5px }
-  .topics { gap: 8px; margin-top: 14px; text-align: left }
-  .topics button { min-height: 48px; padding: 8px 12px; gap: 10px; font-size: 14px; background: var(--panel) }
+  .topics { gap: 10px; margin-top: 22px; text-align: left }
+  .topics button { min-height: 58px; padding: 10px 14px; gap: 12px; font-size: 15px; background: var(--bg); border-color: transparent }
   .topics button > svg:first-child { width: 24px; height: 24px }
-  .log { padding: 12px var(--pad) 14px }
+  .log { padding: 22px var(--pad) 12px }
   .mobileWake {
     display: grid;
     justify-items: center;
@@ -475,16 +496,52 @@
     color: var(--blue);
   }
   .mobileWake :global(.mascot) { width: min(210px, 60vw) }
-  .message { margin-bottom: 12px }
-  .message p { font-size: 15px; padding: 10px 14px; max-width: 92%; background: var(--panel); border: 1px solid var(--line) }
-  .message[data-role=user] p { background: var(--accent); border-color: transparent }
-  .compose {
-    padding: 8px 10px max(10px, env(safe-area-inset-bottom));
-    background: var(--panel);
-    border-top: 1px solid var(--line);
+  .message { margin-bottom: 14px; gap: 5px }
+  .message:last-child { margin-bottom: 0 }
+  .message > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
-  .compose > div { padding: 6px 7px 6px 14px; border-radius: 22px; gap: 8px }
-  .compose button { width: 38px; height: 38px }
+  .message p {
+    max-width: 88%;
+    padding: 11px 16px;
+    border-radius: 20px 20px 20px 5px;
+    background: var(--wash);
+  }
+  .message[data-role=user] p { border-radius: 20px 20px 5px }
+  .telemetry { background: transparent; margin: 0; padding: 0 6px; font-size: 12px }
+  .compose {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 10px max(10px, env(safe-area-inset-bottom));
+    background: var(--panel);
+    max-height: 100%;
+    overflow-y: auto;
+  }
+  .inputRow {
+    padding: 6px;
+    border-radius: 28px;
+    background: var(--panel);
+    box-shadow: 0 3px 12px #063e2e0c;
+    gap: 10px;
+  }
+  .inputRow:focus-within { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--wash) }
+  .inputRow > button { height: 44px; width: 44px }
+  .inputRow > button:disabled { opacity: 1; background: var(--sky); color: var(--accent) }
+  .compose .turnstile { order: -1; margin: 0; flex: none }
+  .compose .turnstile:has(iframe) { margin-bottom: 8px }
+  .compose .turnstile iframe { vertical-align: top }
+  .context .quotaNotice {
+    background: #fff4d4;
+    color: #795009;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 12px;
+  }
   .compose p { display: none; margin-top: 5px; font-size: 11px }
   .compose p[data-mobile-show=true] { display: block }
 }
@@ -523,15 +580,12 @@
 .art {width:min(95%,40vh)}
 }
 @media(max-width:760px){
-.main {grid-template-areas:"mbar" "stage" "panel";gap:2px}
-.mobileBar {padding:max(2px,env(safe-area-inset-top)) 10px 2px;min-height:48px}
-.mobileBack,.mobileReset {width:44px;height:44px}
-.mobileScoreRow {justify-content:center;font-size:13px}
-.mobileTrack {max-width:130px}
-.stage {display:grid}
+.stage { display:grid; padding-bottom: 14px; gap: 3px }
+.stage .status { background: #ffffffb3; border-radius: 20px; padding: 0 10px; height: 25px }
 .stage h1,.stage .score {display:none}
 .art {width:min(44vw,21dvh,176px)}
-.stage[data-pose=acordando] .art {width:min(96vw,40dvh)}
+.main:has(.log) .art { width: min(39vw, 18dvh, 162px) }
+.main .stage[data-pose=acordando] .art {width:min(96vw,40dvh)}
 .status {font-size:13px;margin:0;display:flex;justify-content:center;align-items:center}
 .models {width:100%;max-width:none;margin:auto 0 0;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom)}
 .models[open] {animation:rise .23s ease-out}
@@ -539,8 +593,11 @@
 }
 @media(prefers-reduced-motion:reduce){.models[open],.models[open]::backdrop{animation:none}}
 
-.compose textarea {order:-1}
-.compose .plus {margin-left:auto}
+@media(min-width:761px){
+  .compose textarea {order:-1}
+  .compose .plus {margin-left:auto}
+  .quotaNotice::before { content: "· " }
+}
 .models button strong {text-align:left}
 @media(min-width:761px){
 .page {grid-template-rows:minmax(0,1fr);height:100dvh;min-height:630px}
@@ -600,3 +657,26 @@
 .models .choice[aria-pressed] b {background:var(--accent);color:white;font-size:15px;padding:0;width:23px;height:23px;text-align:center;flex:none}
 .models::backdrop {background:#082a2180;backdrop-filter:blur(5px)}
 @media(max-width:760px){.models section::before{content:"";display:block;width:36px;height:4px;border-radius:5px;background:var(--line);margin:-18px auto 16px}.models section{padding-inline:16px}.models .close{top:24px;right:16px}.models button.choice{gap:9px;padding:14px 10px}.pause{padding:22px 14px}.pause p{font-size:14px}}
+
+@media (max-width: 760px) {
+  .main .mobileScoreRow { color: var(--ink); font-size: 14px; font-weight: 650 }
+  .main .mobileScoreRow:has(.mobileShare) { gap: 5px }
+  .mobileShare { font-size: 0; gap: 0; min-width: 44px; height: 44px; justify-content: center }
+  .mobileShare svg { width: 18px; height: 18px }
+  .mobileScoreRow:has(.mobileShare) .scoreSuffix { display: none }
+  .compose .context { margin-top: 9px; column-gap: 6px }
+  .compose .plus { margin: 0; width: 44px; height: 44px; line-height: 1 }
+}
+@media (max-width: 359px) {
+  .scoreSuffix { display: none }
+  .mobileBar { padding-inline: 4px }
+  .mobileActions { gap: 0 }
+}
+@media (max-width: 760px) and (max-height: 540px) {
+  .stage { padding-bottom: 6px; gap: 0 }
+  .stage .status { height: 20px; font-size: 12px }
+  .main .stage:not([data-pose=acordando]) .art { width: min(14dvh, 76px) }
+  .inputRow textarea { max-height: 3em }
+  .compose { padding-block: 6px max(6px, env(safe-area-inset-bottom)) }
+  .log { padding-block: 10px }
+}
