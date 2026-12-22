@@ -185,7 +185,7 @@ const transport = new DefaultChatTransport<Message>({
       if (errBody?.code === "VPN_TOKEN_QUOTA_EXCEEDED" || errBody?.details?.vpnDetected === true) {
         markTaxado();
       }
-      if (errBody?.code === "VPN_TOKEN_QUOTA_EXCEEDED" || errBody?.code === "TOKEN_QUOTA_EXCEEDED") {
+      if (errBody?.code === "VPN_TOKEN_QUOTA_EXCEEDED" || errBody?.code === "TOKEN_QUOTA_EXCEEDED" || errBody?.code === "DAILY_MESSAGE_LIMIT") {
         window.dispatchEvent(
           new CustomEvent("polvo:quota-exceeded", {
             detail: errBody.message || "Você atingiu sua cota de tokens. Tente novamente mais tarde.",
@@ -198,6 +198,9 @@ const transport = new DefaultChatTransport<Message>({
       const delay = Number(response.headers.get("Retry-After"));
       const wait = delay > 0 && Number.isFinite(delay) ? "em " + Math.ceil(delay) + " s" : "daqui a pouco";
       throw new RateLimit("Opa, muita mensagem de uma vez! Tente de novo " + wait + ".");
+    }
+    if (response.status === 413) {
+      throw new RateLimit("Essa conversa ficou grande demais pra mim. Começa uma nova!");
     }
     if (response.status === 503) window.dispatchEvent(new Event("polvo:refresh-status"));
     return response;

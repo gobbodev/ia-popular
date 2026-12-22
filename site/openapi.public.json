@@ -89,9 +89,6 @@
           "chatEnabled": {
             "type": "boolean"
           },
-          "dailyMessageCap": {
-            "type": "number"
-          },
           "gpuStatus": {
             "oneOf": [
               {
@@ -128,7 +125,6 @@
           "activeModelVersion",
           "adsMode",
           "chatEnabled",
-          "dailyMessageCap",
           "gpuStatus",
           "restingMessage"
         ],
@@ -667,9 +663,6 @@
                     },
                     "limits": {
                       "properties": {
-                        "dailyMessageCap": {
-                          "type": "number"
-                        },
                         "maxMessageChars": {
                           "type": "number"
                         },
@@ -677,6 +670,9 @@
                           "type": "number"
                         },
                         "maxTurns": {
+                          "type": "number"
+                        },
+                        "messagesPerDay": {
                           "type": "number"
                         },
                         "tokensPer8Hours": {
@@ -693,7 +689,7 @@
                         "maxTurns",
                         "maxMessageChars",
                         "maxRequestsPerMinute",
-                        "dailyMessageCap",
+                        "messagesPerDay",
                         "tokensPerHour",
                         "tokensPer8Hours",
                         "vpnTokensPer8Hours"
@@ -713,6 +709,9 @@
                     "restingMessage": {
                       "type": "string"
                     },
+                    "turnstileRequired": {
+                      "type": "boolean"
+                    },
                     "vpnDetected": {
                       "type": "boolean"
                     }
@@ -727,6 +726,7 @@
                     "vpnDetected",
                     "quotaExceeded",
                     "quotaMessage",
+                    "turnstileRequired",
                     "limits"
                   ],
                   "type": "object"

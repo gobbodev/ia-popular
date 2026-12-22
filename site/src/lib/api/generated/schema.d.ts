@@ -250,10 +250,10 @@ export interface paths {
                             /** @enum {string} */
                             gpuStatus: "idle" | "starting" | "ready" | "error";
                             limits: {
-                                dailyMessageCap: number;
                                 maxMessageChars: number;
                                 maxRequestsPerMinute: number;
                                 maxTurns: number;
+                                messagesPerDay: number;
                                 tokensPer8Hours: number;
                                 tokensPerHour: number;
                                 vpnTokensPer8Hours: number;
@@ -262,6 +262,7 @@ export interface paths {
                             quotaExceeded: boolean;
                             quotaMessage: string | null;
                             restingMessage: string;
+                            turnstileRequired: boolean;
                             vpnDetected: boolean;
                         };
                     };
@@ -303,7 +304,6 @@ export interface components {
             activeModelVersion: string;
             adsMode: "off" | "direct" | "adsense" | "carbon";
             chatEnabled: boolean;
-            dailyMessageCap: number;
             gpuStatus: "idle" | "starting" | "ready" | "error";
             restingMessage: string;
         };
