@@ -481,10 +481,10 @@ def run_evaluation(args: argparse.Namespace) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Avaliacao A/B/C da Etapa 3 (IA do Polvo)")
     parser.add_argument("--base-model", default="nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16")
-    parser.add_argument("--adapter", default="~/ia-do-polvo/runs/bolt-e4b-v1/final_adapter")
+    parser.add_argument("--adapter", default="~/ia-popular/runs/bolt-e4b-v1/final_adapter")
     parser.add_argument("--conditions", default="A,B,C", help="Condicoes separadas por virgula (ex: A,B ou A,B,C)")
-    parser.add_argument("--holdout", default="~/ia-do-polvo/data/eval_holdout.jsonl")
-    parser.add_argument("--eval-dir", default="~/ia-do-polvo/runs/bolt-e4b-v1/eval")
+    parser.add_argument("--holdout", default="~/ia-popular/data/eval_holdout.jsonl")
+    parser.add_argument("--eval-dir", default="~/ia-popular/runs/bolt-e4b-v1/eval")
     parser.add_argument("--reports-dir", default=str(Path(__file__).resolve().parent.parent / "reports"))
     parser.add_argument("--max-seq-length", type=int, default=2048)
     parser.add_argument("--temperature", type=float, default=0.0)
@@ -496,7 +496,7 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=0, help="0 = todas as perguntas")
     parser.add_argument("--prefix", default="eval-bolt-e4b", help="Prefixo dos arquivos de saida em reports/")
     parser.add_argument("--unblind", default=None, help="Caminho para o CSV preenchido para gerar placar")
-    parser.add_argument("--key", default="~/ia-do-polvo/runs/bolt-e4b-v1/eval/blind-key.json")
+    parser.add_argument("--key", default="~/ia-popular/runs/bolt-e4b-v1/eval/blind-key.json")
     args = parser.parse_args()
 
     if args.unblind:

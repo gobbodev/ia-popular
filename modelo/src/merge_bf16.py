@@ -23,8 +23,8 @@ from transformers import AutoProcessor, AutoTokenizer, Gemma4ForConditionalGener
 def main() -> None:
     parser = argparse.ArgumentParser(description="Merge LoRA sobre base BF16 na CPU para vLLM.")
     parser.add_argument("--base-model", default="nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16")
-    parser.add_argument("--adapter", default=str(Path.home() / "ia-do-polvo/runs/bolt-e4b-v1.31/final_adapter"))
-    parser.add_argument("--out-dir", default=str(Path.home() / "ia-do-polvo/exports/ia-do-polvo-bolt-e4b-v1.31-bf16"))
+    parser.add_argument("--adapter", default=str(Path.home() / "ia-popular/runs/bolt-e4b-v1.31/final_adapter"))
+    parser.add_argument("--out-dir", default=str(Path.home() / "ia-popular/exports/ia-do-polvo-bolt-e4b-v1.31-bf16"))
     args = parser.parse_args()
 
     t0 = time.perf_counter()

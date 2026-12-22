@@ -1,7 +1,7 @@
 # Ambiente isolado para a IA do Polvo no Ubuntu (WSL2)
 # Uso: source ./configs/env.sh
 
-export PROJECT_ROOT="$HOME/ia-do-polvo"
+export PROJECT_ROOT="$HOME/ia-popular"
 export WIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 export UV_INSTALL_DIR="$PROJECT_ROOT/.tools"

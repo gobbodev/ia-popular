@@ -6,7 +6,7 @@ Dataset, treino, avaliação e serving do Grilo, um fine-tuning com QLoRA sobre 
 2. **Merge:** o adaptador é somado ao modelo base original em BF16.
 3. **Serving:** o vLLM serve o modelo já mesclado em FP8. Os 4 bits são só do treino.
 
-Este diretório guarda código, configs e resumos. Pesos, dados, caches e ambientes ficam no WSL2, em `~/ia-do-polvo`. Os scripts acham `src/`, `configs/` e `reports/` a partir da própria localização, então as três pastas precisam continuar lado a lado.
+Este diretório guarda código, configs e resumos. Pesos, dados, caches e ambientes ficam no WSL2, em `~/ia-popular`. Os scripts acham `src/`, `configs/` e `reports/` a partir da própria localização, então as três pastas precisam continuar lado a lado.
 
 ## Comandos
 

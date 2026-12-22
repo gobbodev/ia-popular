@@ -29,8 +29,8 @@ lora:
   use_gradient_checkpointing: unsloth
 
 data:
-  train_file: ~/ia-do-polvo/data/train_think_pt_v1.31.jsonl
-  val_file: ~/ia-do-polvo/data/val_think_pt_v1.31.jsonl
+  train_file: ~/ia-popular/data/train_think_pt_v1.31.jsonl
+  val_file: ~/ia-popular/data/val_think_pt_v1.31.jsonl
   packing: false
 
 training:
@@ -56,5 +56,5 @@ benchmark:
   warmup_discard_steps: 3
 
 output:
-  run_dir: ~/ia-do-polvo/runs/bolt-e4b-v1.31
+  run_dir: ~/ia-popular/runs/bolt-e4b-v1.31
   summary_json: ./reports/bolt-e4b-v1.31-summary.json

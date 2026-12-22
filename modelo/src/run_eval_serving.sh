@@ -6,7 +6,7 @@ set -euo pipefail
 PORT="${PORT:-8000}"
 QUANT="${QUANT:-fp8_per_tensor}"
 WIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-LOG_DIR="$HOME/ia-do-polvo/logs"
+LOG_DIR="$HOME/ia-popular/logs"
 mkdir -p "$LOG_DIR"
 
 LOG_FILE="$LOG_DIR/eval-vllm-${QUANT}.log"

@@ -10,7 +10,7 @@
 | Ferramenta | Uso na IA do Polvo | Status |
 | :--- | :--- | :--- |
 | **[Strata (`niko1221/strata`)](https://github.com/niko1221/strata)** *(MIT)* | **Testar modelos maiores (MoEs 26B–35B+, futuro tier Escorpião) localmente** na RTX 4070 Ti Super com *offload* inteligente para RAM/SSD e API OpenAI/Anthropic. | **✅ Aprovado — uso futuro / testes locais** |
-| **[Unsloth](https://unsloth.ai/)** *(já instalado em `~/ia-do-polvo`)* | **Fine-tuning (LoRA / QLoRA)** e teste dos adaptadores da IA do Polvo no Unsloth Studio (`http://localhost:8888`). | **✅ Em uso** |
+| **[Unsloth](https://unsloth.ai/)** *(já instalado em `~/ia-popular`)* | **Fine-tuning (LoRA / QLoRA)** e teste dos adaptadores da IA do Polvo no Unsloth Studio (`http://localhost:8888`). | **✅ Em uso** |
 | **`vLLM` / `SGLang`** | **Serving de produção na AWS** (`g6` L4, `g6e` L40S, `g7`/`g7e` Blackwell) com *continuous batching* para múltiplos usuários simultâneos no site. | **✅ Produção (AWS)** |
 | **[Basalt (`jesdga95/basalt`)](https://github.com/jesdga95/basalt)** *(MIT)* | Fork do Strata otimizado exclusivamente para **NVIDIA Blackwell (`sm_120`/`sm_121`) + CUDA 13**. | **❌ Descartado local** *(4070 Ti Super é `sm_89`; só rodaria em AWS `g7`/`g7e`/`p6`)* |
 

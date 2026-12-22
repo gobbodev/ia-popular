@@ -78,7 +78,7 @@ def inspect_example(tokenizer, row: dict) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", default="nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16")
-    parser.add_argument("--train-file", default="~/ia-do-polvo/data/train.jsonl")
+    parser.add_argument("--train-file", default="~/ia-popular/data/train.jsonl")
     parser.add_argument(
         "--out-json",
         default=str(Path(__file__).resolve().parent.parent / "reports" / "template-validation.json"),

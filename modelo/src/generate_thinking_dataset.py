@@ -187,10 +187,10 @@ def process_split(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", default="nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16")
-    parser.add_argument("--train-in", default="~/ia-do-polvo/data/train.jsonl")
-    parser.add_argument("--val-in", default="~/ia-do-polvo/data/val.jsonl")
-    parser.add_argument("--train-out", default="~/ia-do-polvo/data/train_think.jsonl")
-    parser.add_argument("--val-out", default="~/ia-do-polvo/data/val_think.jsonl")
+    parser.add_argument("--train-in", default="~/ia-popular/data/train.jsonl")
+    parser.add_argument("--val-in", default="~/ia-popular/data/val.jsonl")
+    parser.add_argument("--train-out", default="~/ia-popular/data/train_think.jsonl")
+    parser.add_argument("--val-out", default="~/ia-popular/data/val_think.jsonl")
     parser.add_argument(
         "--summary-json",
         default=str(Path(__file__).resolve().parent.parent / "reports" / "dataset-think-summary.json"),

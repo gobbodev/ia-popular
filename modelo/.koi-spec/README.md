@@ -23,6 +23,8 @@ Os textos arquivados citam os caminhos antigos.
 
 | Antes | Agora |
 | --- | --- |
+| repositório `ia-do-polvo` | `ia-popular` |
+| `~/ia-do-polvo`, no WSL2 | `~/ia-popular` |
 | `docs/plan.md` | `implementations/archived/mvp/plan.md`, aqui e em `site/.koi-spec/` |
 | `tasks.md` | `implementations/archived/mvp/tasks.md`, aqui e em `site/.koi-spec/` |
 | `docs/` (demais arquivos) | `modelo/docs/` |

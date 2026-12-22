@@ -249,7 +249,7 @@ def main() -> None:
     parser.add_argument("--model", default="ia-do-polvo-bolt-e4b-v1.31")
     parser.add_argument("--runtime", default="vllm", help="Rotulo do runtime (ex: vllm-fp8, llama-q4km)")
     parser.add_argument("--precision", default="FP8", help="Rotulo de precisao (ex: FP8, Q4_K_M)")
-    parser.add_argument("--holdout", default="~/ia-do-polvo/data/eval_holdout.jsonl")
+    parser.add_argument("--holdout", default="~/ia-popular/data/eval_holdout.jsonl")
     parser.add_argument("--reports-dir", default=str(Path(__file__).resolve().parent.parent / "reports"))
     parser.add_argument("--prefix", default="eval-bolt-e4b-v1.31-serving")
     parser.add_argument("--reference-summary", default=str(Path(__file__).resolve().parent.parent / "reports" / "eval-bolt-e4b-v1.31-summary.json"))

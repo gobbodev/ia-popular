@@ -4,7 +4,7 @@ __pycache__/
 *.pyo
 unsloth_compiled_cache/
 
-# Pesos, adaptadores e checkpoints (ficam apenas no WSL2 em ~/ia-do-polvo)
+# Pesos, adaptadores e checkpoints (ficam apenas no WSL2 em ~/ia-popular)
 *.safetensors
 *.bin
 *.pt
