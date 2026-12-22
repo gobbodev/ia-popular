@@ -1,6 +1,6 @@
 # Plano Técnico e de Execução — IA do Polvo
 
-> **Data:** 2026-12-19 · **Modelo alvo (Grilo / MVP):** [`nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16`](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16)  
+> **Data:** 2026-12-21 · **Modelo alvo (Grilo / MVP):** [`nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16`](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16)  
 > **Documentos complementares:** [tasks.md](../tasks.md) · [travas-producao-concorrencia.md](./travas-producao-concorrencia.md) · [ferramentas-inferencia-local.md](./ferramentas-inferencia-local.md)
 
 ---
@@ -43,8 +43,10 @@ Mesmas perguntas inéditas (`eval_holdout`), mesma precisão, mesma seed e `enab
 - **C:** Adaptador LoRA puro (`0` tokens de system prompt).
 - Medição automática de aderência estrita, loops repetitivos, truncamento, AST Python, TTFT, `tok/s` e VRAM + planilha embaralhada para pontuação humana cega (`Estilo` e `Correção` separados, 0–2).
 
-### 2.5 Site MVP, API e serving público na AWS
-- **Frontend (`site/`):** Next.js 16 open-source com codegen tipado (`openapi-typescript` + `openapi-fetch`) a partir de `openapi.public.json`, 4 slots de anúncio (Home/Chat, Mobile/Desktop), streaming SSE e modo estático *"Polvo descansando"*.
+### 2.5 Site MVP (Vercel BFF), API e serving público na AWS
+- **Frontend (`site/` na Vercel + BFF proxy):** Next.js 16 open-source hospedado na **Vercel** com codegen tipado (`openapi-typescript` + `openapi-fetch`) a partir de `openapi.public.json`, 4 slots de anúncio (Home/Chat, Mobile/Desktop), streaming SSE e modo estático *"Polvo descansando"*.
+  - **Endereço do backend oculto do navegador:** o cliente chama apenas rotas internas do Next.js na Vercel (`/api/chat`, `/api/status`, `/api/ads`); as Route Handlers server-side fazem proxy para `POLVO_API_URL` (variável somente de servidor, nunca `NEXT_PUBLIC_*`) usando variáveis somente de servidor (nunca `NEXT_PUBLIC_*`).
+  - **Status da GPU:** consultado via polling curto em `/api/status` (evitando conexões SSE de longa duração em funções serverless na Vercel).
 - **Backend (API privada):** serviço separado com rotas públicas de chat, status e anúncios, proteção anti-bot (Cloudflare Turnstile), rate limit/cotas e métricas sem armazenar texto das conversas (LGPD).
 - **Serving público:** **`vLLM`** em AWS EC2 **`g6.xlarge` (1× NVIDIA L4 24 GB)** em `us-east-1` com FP8 + `--kv-cache-dtype fp8` e todas as travas de concorrência documentadas em [travas-producao-concorrencia.md](./travas-producao-concorrencia.md).
 
@@ -61,3 +63,5 @@ Mesmas perguntas inéditas (`eval_holdout`), mesma precisão, mesma seed e `enab
 | **D05** | 2026-12-19 | Separar repo público (`ia-do-polvo`: treino, eval, `site/` e `openapi.public.json`) do repo privado (`private-api` com `private-framework`); aplicar todas as travas de concorrência de [travas-producao-concorrencia.md](./travas-producao-concorrencia.md) no `vLLM` e na API. | Mantém o repositório público 100% instalável sem pacotes privados e protege a GPU `g6.xlarge` contra picos de tráfego, bots e abuso de contexto. |
 | **D06** | 2026-12-19 | Adotar o **Strata** (`niko1221/strata`) como engine auxiliar de inferência local para testes futuros de modelos maiores com RAM offload (ver `docs/ferramentas-inferencia-local.md`). | Permite avaliar modelos MoE grandes na RTX 4070 Ti Super antes de provisionar instâncias maiores na AWS. |
 | **D07** | 2026-12-19 | **Versionamento semântico das rodadas** (`v1.01` para ajustes pequenos, `v1.1` para mudanças relevantes no mesmo modelo, `v2.0` apenas para mudanças bruscas como troca de modelo base) e adoção de **`enable_thinking=True` como padrão** no chat (raciocínio *on-policy* gerado pela base + máscara `-100` até `<channel|>` na *loss* + *thinking budget* via *budget forcing* em produção). | Preserva integralmente a inteligência do modo raciocínio sem cortar respostas finais e concentra 100% da força do LoRA na voz da IA do Polvo. |
+| **D08** | 2026-12-21 | Hospedar o frontend (`site/`) na **Vercel** com **BFF via Route Handlers internos** (`/api/chat`, `/api/status`, `/api/ads`), ocultando 100% o endereço da API privada do navegador. | Separa o deploy global do Next.js sem expor a URL do backend no bundle do cliente e centraliza a comunicação server-to-server. |
+| **D09** | 2026-12-21 | Proteção contra abuso com cotas de tokens, verificação Cloudflare Turnstile (`interaction-only`) no chat, detecção de tráfego automatizado/VPN no backend, contexto `32K` local / `64K` produção, histórico local de até **13 chats** (`localStorage`) e curva progressiva do QI (100 → 83). | Libera conversas longas com proteção real de custo na GPU, preserva LGPD (zero texto armazenado no servidor) e mantém a mecânica cômica do QI 100→83 engajante. |

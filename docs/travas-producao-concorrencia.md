@@ -12,7 +12,7 @@ Não usar `serve_local_llm.py` (Transformers/Unsloth) nem Strata em produção p
 - [ ] **Continuous Batching + PagedAttention** (nativos no `vLLM`) para atender dezenas de gerações simultâneas na mesma L4.
 - [ ] **Quantização FP8 + KV Cache FP8** (`--kv-cache-dtype fp8`) para maximizar slots simultâneos na L4 (Ada Lovelace).
 - [ ] **LoRA acoplado no serving** (`--enable-lora` ou merge do adaptador final em BF16/FP8 para zero overhead por requisição).
-- [ ] **Travar janela máxima de contexto (`--max-model-len 4096` ou `8192`):** impede que um único usuário colando um texto gigante consuma o KV cache de dezenas de pessoas.
+- [ ] **Travar janela máxima de contexto (`--max-model-len 65536` na L4 24 GB; `32768` no PC local 16 GB):** combinado com cotas de tokens na API e limite de `640` chars por mensagem do usuário, impede abuso de KV cache sem travar conversas longas.
 - [ ] **Controlar `gpu-memory-utilization` (~`0.90`) e `max-num-seqs`** conforme medição real no `vllm bench serve` com concorrência `1`, `8` e `24`.
 
 ---
