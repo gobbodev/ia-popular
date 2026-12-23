@@ -610,6 +610,18 @@ await writeFile(new URL("polvo.svg",output),draw("parado",0));
 await writeFile(new URL("polvo-dormindo.svg",output),draw("dormindo",0));
 await writeFile(new URL("polvo-acordando.svg",output),draw("acordando",.32));
 await writeFile(new URL("polvo-taxado.svg",output),draw("taxado",entranceFrames/(entranceFrames+idleFrames)));
+// A arte é chapada: com paleta de até 256 cores e WebP sem perda, o arquivo fica
+// menor e mais fiel ao desenho do que o WebP com perda.
+async function encodeWebp(frames,options) {
+  const pixels = await Promise.all(frames.map(frame=>sharp(frame).ensureAlpha().raw().toBuffer()));
+  const raw = {width:570,height:465*frames.length,channels:4};
+  const palette = await sharp(Buffer.concat(pixels),{raw,limitInputPixels:false})
+    .png({palette:true,quality:80,dither:0,effort:10}).toBuffer();
+  const reduced = await sharp(palette,{limitInputPixels:false}).ensureAlpha().raw().toBuffer();
+  return sharp(reduced,{animated:true,limitInputPixels:false,raw:{...raw,pageHeight:465}})
+    .webp({...options,lossless:true,quality:100,effort:4}).toBuffer();
+}
+
 // Keep all poses. Accelerate after the line, then ease back at impact.
 // 4 + 2 transition frames at 30 ms, 42 action frames at 20 ms.
 function wakeDelay(i) {
@@ -637,14 +649,13 @@ if (!process.argv.includes("--static")) {
       await writeFile(new URL("polvo-taxado-goles.gif",output),drinks);
       const clips = [["taxado",0,entranceFrames,1],["taxado-goles",entranceFrames,count,0]];
       for (const [name,start,end,loop] of clips) {
-        const data = await sharp(frames.slice(start,end),{join:{animated:true}})
-          .webp({loop,delay:delay.slice(start,end),quality:82,alphaQuality:90,effort:5}).toBuffer();
+        const data = await encodeWebp(frames.slice(start,end),{loop,delay:delay.slice(start,end)});
         await writeFile(new URL("polvo-"+name+".webp",output),data);
       }
     }
     const sequence = sharp(frames,{join:{animated:true}});
     const options = {loop:state==="acordando" ? 1 : 0,delay};
-    const webp = state==='taxado' ? null : await sequence.clone().webp({...options,quality:78,alphaQuality:80,effort:5}).toBuffer();
+    const webp = state==='taxado' ? null : await encodeWebp(frames,options);
     const gif = await sequence.gif({...options,keepDuplicateFrames:true,dither:.2,effort:4}).toBuffer();
     for (const [ext,data] of Object.entries({gif,webp})) {
       if (!data) continue;

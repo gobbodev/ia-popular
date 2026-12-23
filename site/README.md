@@ -44,3 +44,5 @@ A home e o chat compartilham as três paletas. As cores ficam em `app/theme.css`
 
 ## Mascote
 Os arquivos em `public/mascote/` incluem SVGs e as seis poses em GIF e WebP. Para regenerar, execute `node scripts/render-mascot.mjs` com Sharp disponível.
+
+Depois de regenerar, otimize os GIFs sem perda com o gifsicle 1.93, sem `--lossy` nem `--colors`: `for f in public/mascote/*.gif; do gifsicle -O3 --batch "$f"; done`.
