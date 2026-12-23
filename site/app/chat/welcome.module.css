@@ -2,6 +2,7 @@
 .welcome h2 { margin: 0; font-size: 34px; line-height: 1.12; letter-spacing: -.06em }
 .welcome em { font: italic 1.085em/1 Georgia, serif; color: var(--accent); letter-spacing: -.065em }
 .lead { margin-top: 9px; color: var(--dim); font-size: 16px; line-height: 1.4 }
+.refused { margin-top: 9px; color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.4 }
 
 .topics { display: grid; gap: 7px; margin-top: 14px }
 .topics button {

@@ -1,7 +1,8 @@
 import { callBackend, hasBackend, noStore, resolveSignedFingerprint } from "../../../src/lib/server/backend";
 import { demoReply } from "./demo";
 
-export const maxDuration = 60;
+// Ate 120 s na fila e 60 s de resposta, com folga.
+export const maxDuration = 200;
 
 const MAX_BODY_BYTES = 524_288;
 // O que a resposta da API leva ate o navegador; o resto fica no servidor.
