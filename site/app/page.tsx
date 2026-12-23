@@ -1,13 +1,10 @@
-"use client";
-
-import { useState } from "react";
 import AdSlot from "./ad-slot";
-
 import Story from "./story";
 import Mascot from "./mascot";
 import { BrandLogo, Lettering, Promenade } from "./home-art";
 import Link from "next/link";
-import { Palettes, usePalette } from "./palettes";
+import HomeMenu from "./home-menu";
+import { ThemeRoot } from "./palettes";
 
 const linkedIn = "https://www.linkedin.com/in/gobbodev/";
 const repository = process.env.NEXT_PUBLIC_REPOSITORY_URL?.trim();
@@ -42,34 +39,9 @@ function ProjectLinks({ compact = false }: { compact?: boolean }) {
 }
 
 export default function Home() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const theme = usePalette();
   return (
-    <div className="site-root" data-theme={theme} id="inicio">
-      <header className="shell topbar" onKeyDown={event => {
-        if (event.key === "Escape") setMenuOpen(false);
-      }}>
-        <a className="brand" href="#inicio" onClick={() => setMenuOpen(false)} aria-label="IA Popular, início">
-          <BrandLogo />
-        </a>
-        <button type="button" className="menu-toggle" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
-          aria-expanded={menuOpen} aria-controls="links" onClick={() => setMenuOpen(!menuOpen)}>
-          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d={menuOpen ? "M5 5L19 19M19 5L5 19" : "M3 6H21M3 12H21M3 18H21"}/>
-          </svg>
-        </button>
-        <nav id="links" aria-label="Navegação" onClick={() => setMenuOpen(false)}>
-          <div className="nav-links">
-            <a href="#inicio">Início</a>
-
-            <a href="#inspiracao">Inspiração</a>
-            <a href="#personagem">O Polvo</a>
-            <a href="#evolucao">Jogo da memória</a>
-            <a href="#experimento">Bastidores</a>
-          </div>
-        </nav>
-        <Palettes />
-      </header>
+    <ThemeRoot id="inicio">
+      <HomeMenu />
 
       <main>
         <section className="shell hero" aria-labelledby="title">
@@ -118,6 +90,6 @@ export default function Home() {
         <ProjectLinks compact />
         <a href="#inicio">Voltar ao topo ↑</a>
       </footer>
-    </div>
+    </ThemeRoot>
   );
 }

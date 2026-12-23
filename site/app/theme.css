@@ -51,14 +51,3 @@
   --sea: #478280;
   --leaf: #376848;
 }
-
-/* Grilo is the first model after the dialog's close button. */
-.site-root dialog[aria-labelledby="model-title"] button:first-of-type + button[aria-pressed] > svg {
-  background-image: url("/grilo.svg");
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 32px;
-}
-.site-root dialog[aria-labelledby="model-title"] button:first-of-type + button[aria-pressed] > svg > path {
-  display: none;
-}

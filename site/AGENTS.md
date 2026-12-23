@@ -35,7 +35,9 @@ A identidade visual já foi escolhida (paletas em `app/theme.css`, mascote próp
 
 O site usa bun para instalar e chamar os scripts (`bun.lock` é o único lockfile); o Next e o Playwright rodam em Node. Use `bun run test`, porque `bun test` chama outro executor.
 
-`bun run lint` e `bun run typecheck` são as checagens rápidas. `bun run test` cobre a comparação de contrato. `bun run test:e2e` compila o site e testa o chat no navegador, em computador e celular, contra uma API falsa (`e2e/api-falsa.mjs`). A pipeline roda tudo em cada PR.
+Em `app/chat/`, cada arquivo cuida de uma coisa: `transport.ts` fala com a API, `use-chat-session.ts` guarda a conversa e as telas recebem tudo por propriedades. O status da API vem só de `app/status.ts`; não faça outra consulta a `/api/status`. Cada parte tem o próprio CSS.
+
+`bun run lint` e `bun run typecheck` são as checagens rápidas. `bun run test` cobre a comparação de contrato. `bun run test:e2e` compila o site e testa o chat e a página inicial no navegador, em computador e celular, contra uma API falsa (`e2e/api-falsa.mjs`). A pipeline roda tudo em cada PR.
 
 Na primeira vez, instale o navegador com `bunx playwright install chromium`. Se mudar o comportamento do chat de propósito, mude o teste no mesmo PR.
 

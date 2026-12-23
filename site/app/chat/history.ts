@@ -1,4 +1,5 @@
 import type { UIMessage } from "ai";
+import { messageText } from "./message-text";
 
 export const MAX_SAVED_CHATS = 13;
 const CHATS_STORAGE_KEY = "polvo:chats:v1";
@@ -78,44 +79,14 @@ export interface SavedChat {
   messages: PolvoMessage[];
 }
 
-function extractPlainText(message: PolvoMessage): string {
-  return message.parts
-    .map((part) => (part.type === "text" ? part.text : ""))
-    .join("")
-    .trim();
-}
-
-export function deriveChatTitle(messages: PolvoMessage[]): string {
+function deriveChatTitle(messages: PolvoMessage[]): string {
   const firstUser = messages.find((m) => m.role === "user");
-  const raw = firstUser ? extractPlainText(firstUser) : "";
+  const raw = firstUser ? messageText(firstUser).trim() : "";
   if (!raw) return "Nova conversa";
   return raw.length > 48 ? `${raw.slice(0, 48).trimEnd()}…` : raw;
 }
 
-export function loadSavedChats(): SavedChat[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(CHATS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter(
-        (item): item is SavedChat =>
-          Boolean(item) &&
-          typeof item.id === "string" &&
-          typeof item.title === "string" &&
-          typeof item.updatedAt === "number" &&
-          Array.isArray(item.messages),
-      )
-      .sort((a, b) => b.updatedAt - a.updatedAt)
-      .slice(0, MAX_SAVED_CHATS);
-  } catch {
-    return [];
-  }
-}
-
-export function persistSavedChats(chats: SavedChat[]): SavedChat[] {
+function persistSavedChats(chats: SavedChat[]): SavedChat[] {
   const trimmed = [...chats]
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .slice(0, MAX_SAVED_CHATS);

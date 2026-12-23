@@ -1,17 +1,17 @@
 "use client";
 
-import { markTaxado, useTaxado } from "./taxado";
+import { refreshStatus, type GpuStatus } from "./status";
+import { useTaxado } from "./taxado";
 import { Coast } from "./home-art";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 export type Pose = "parado" | "falando" | "movimento" | "pensando" | "dormindo" | "acordando" | "taxado";
-export type GpuStatus = "idle" | "starting" | "ready" | "error";
 
 // The site only consumes status. The preview buttons never publish a start
 // request. A host can dispatch a polvo:gpu-status event with detail {status}
 // or supply a read-only SSE stream of the same JSON objects.
-export function watchGpu(change: (status: GpuStatus, previous?: GpuStatus) => void) {
+function watchGpu(change: (status: GpuStatus, previous?: GpuStatus) => void) {
   let previous: GpuStatus | undefined;
   function update(data: unknown) {
     if (!data || typeof data !== "object" || !("status" in data)) return;
@@ -78,9 +78,15 @@ function TaxadoArt() {
   );
 }
 
-export function MascotArt({ pose, take, onLoad }: { pose: Pose; take: string | number; onLoad?: () => void }) {
+/** `children` fica atras do Polvo, como a paisagem da pagina inicial. */
+export function MascotArt({ pose, take, onLoad, children }: {
+  pose: Pose;
+  take: string | number;
+  onLoad?: () => void;
+  children?: ReactNode;
+}) {
   if (pose === "taxado") {
-    return <div className="mascot" data-state="taxado"><Coast /><TaxadoArt /></div>;
+    return <div className="mascot" data-state="taxado">{children}<TaxadoArt /></div>;
   }
   const wake = pose === "acordando";
   const base = `/mascote/polvo-${pose}`;
@@ -91,7 +97,7 @@ export function MascotArt({ pose, take, onLoad }: { pose: Pose; take: string | n
 
   return (
     <div className="mascot" data-state={pose}>
-      <Coast />
+      {children}
       <picture className="octopus" key={wake ? take : pose}>
         <source media="(prefers-reduced-motion: reduce)" srcSet={`${still}.svg`} />
         <Image
@@ -116,14 +122,7 @@ function select(current: Playback, pose: Pose): Playback {
 export default function Mascot() {
   const taxado = useTaxado();
   useEffect(() => {
-    if (taxado) return;
-    const controller = new AbortController();
-    fetch("/api/status", {
-      cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(6000)]),
-    }).then(async response => {
-      if (response.ok && (await response.json()).vpnDetected === true) markTaxado();
-    }).catch(() => { /* A failed status check is not evidence of a VPN. */ });
-    return () => controller.abort();
+    if (!taxado) void refreshStatus();
   }, [taxado]);
   const [{ pose, take }, setPlayback] = useState<Playback>({
     pose: "parado", take: 0,
@@ -138,5 +137,5 @@ export default function Mascot() {
     });
   }), []);
 
-  return <div className="mascot-frame"><MascotArt pose={taxado ? "taxado" : pose} take={take} /></div>;
+  return <div className="mascot-frame"><MascotArt pose={taxado ? "taxado" : pose} take={take}><Coast /></MascotArt></div>;
 }

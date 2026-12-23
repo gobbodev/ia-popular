@@ -10,7 +10,10 @@
 - [x] T03 → P04. Adicionados 2 novos cenários na suíte Playwright (`site/e2e/api-falsa.mjs` e `site/e2e/chat.spec.ts`: streaming multi-linha + preservação de bloco Python + preservação do `\n` no histórico). Validados `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` (`15/15`) e `npm run test:e2e` (`38/38` em `computador` e `celular`).
 
 ## Próximo passo
-- Validar no preview da Vercel gerado pela PR #8 (`stage-1`) e arquivar a demanda em `archived/` após o merge.
+- Nenhum.
+
+## Fechamento
+- Data: 2026-12-23. Balões e bloco de código conferidos no navegador, no staging; em produção pela PR #12.
 
 ## Dúvidas abertas
 - Nenhuma.
