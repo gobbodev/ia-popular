@@ -25,6 +25,12 @@ Para conectar o chat a uma API real, defina as variáveis somente de servidor em
 
 O navegador conversa apenas com as rotas internas do Next.js (`/api/chat`, `/api/status`, `/api/ads`). O cliente envia `POST /api/chat` com `{ id, messages: [{ role, content }] }` e recebe SSE (`text/event-stream`) no protocolo UI Message Stream do AI SDK. O chat consulta `GET /api/status` ao entrar, ao voltar à janela e a cada 30 s com a página visível; `{ "chatEnabled": false }` pausa a interface. Para testar a pausa localmente no modo prévia, defina `POLVO_CHAT_ENABLED=false` antes de iniciar o Next.
 
+### Stage
+
+Cada PR ganha um preview na Vercel, ligado a uma API de stage. O chat funciona inteiro, com um modelo falso, que responde "Aqui é o Polvo de stage". O Turnstile usa a chave de teste da Cloudflare, que sempre passa. Nada do que acontece ali chega à produção.
+
+O link do preview fica no próprio PR e pede login na Vercel. As variáveis estão no projeto da Vercel, no ambiente Preview.
+
 ## Publicidade
 
 `app/ad-slot.tsx` reserva as posições sem carregar scripts de terceiros. A home usa 728 × 90 no desktop e 320 × 50 no celular. O chat usa 300 × 250 na lateral e 320 × 50 abaixo do cabeçalho em telas de até 760 px.
