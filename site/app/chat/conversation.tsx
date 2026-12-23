@@ -129,12 +129,11 @@ function Session({ mountId, saved, onOpen }: {
 
   function pose(): Pose {
     if (vpnLocked) return "taxado";
-    if (gpuStatus === "starting") return "acordando";
-    if (enabled === false) return "dormindo";
-    if (pending) return "acordando";
+    if (!enabled || gpuStatus === "starting") return "dormindo";
+    if (chat.waking && gpuStatus === "ready") return "acordando";
     if (thinking) return "pensando";
     if (busy) return "falando";
-    if (empty) return "dormindo";
+    if (empty && !chat.awake) return "dormindo";
     return won ? "movimento" : "parado";
   }
 

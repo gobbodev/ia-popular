@@ -24,6 +24,8 @@ export function useChatSession({ mountId, saved, enabled, vpnLocked, onSave }: O
   const [draft, setDraft] = useState("");
   // Primeira mensagem, guardada enquanto o Polvo acorda.
   const [pending, setPending] = useState("");
+  const [gpuWake, setGpuWake] = useState<"playing" | "awake" | null>(null);
+  const waking = gpuWake === "playing" || !!pending;
   const [sceneLoaded, setSceneLoaded] = useState(false);
   const [take, setTake] = useState(0);
   // So salva depois de uma resposta: abrir uma conversa antiga nao muda a data dela.
@@ -63,24 +65,39 @@ export function useChatSession({ mountId, saved, enabled, vpnLocked, onSave }: O
     void sendMessage({ text });
   }
 
+  function canAnimate() {
+    return !vpnLocked && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function startScene() {
+    setTake(value => value + 1);
+    setSceneLoaded(false);
+  }
+
+  // Uma mensagem durante a cena da GPU usa o tempo restante, sem reiniciar o vídeo.
   const wakeUp = useEffectEvent(() => {
-    setPending("");
-    deliver(pending);
+    if (gpuWake === "playing") setGpuWake("awake");
+    if (pending) {
+      setPending("");
+      deliver(pending);
+    }
   });
   useEffect(() => {
-    if (!pending || !enabled) return;
+    if (!waking || !enabled) return;
     const timer = setTimeout(wakeUp, vpnLocked ? 0 : sceneLoaded ? WAKE_MS : WAKE_WITHOUT_ART_MS);
     return () => clearTimeout(timer);
-  }, [pending, sceneLoaded, enabled, vpnLocked]);
+  }, [waking, sceneLoaded, enabled, vpnLocked]);
 
   function send(text: string) {
     setDraft("");
-    const animate = messages.length === 0 && !vpnLocked && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!animate) return deliver(text);
+    if (!waking) {
+      if (messages.length || gpuWake === "awake" || getStatus().gpuStatus !== "ready" || !canAnimate()) {
+        return deliver(text);
+      }
+      startScene();
+    }
     // Fecha o teclado do celular para a cena aparecer.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    setTake(value => value + 1);
-    setSceneLoaded(false);
     setPending(text);
   }
 
@@ -93,17 +110,40 @@ export function useChatSession({ mountId, saved, enabled, vpnLocked, onSave }: O
     }
   }
 
-  // Chat pausado no meio de uma resposta: interrompe e devolve o que nao foi enviado.
-  const pause = useEffectEvent(cancel);
-  useEffect(() => subscribeStatus(() => {
-    if (getStatus().enabled === false) pause();
-  }), []);
+  const pause = useEffectEvent(() => {
+    setGpuWake(null);
+    cancel();
+  });
+  const wakeAfterStartup = useEffectEvent(() => {
+    if (!canAnimate()) return setGpuWake("awake");
+    startScene();
+    setGpuWake("playing");
+  });
+
+  useEffect(() => {
+    // Entrar com a GPU já pronta mantém a cena no primeiro envio.
+    let waitingForGpu = false;
+    function syncGpu() {
+      const { enabled, gpuStatus } = getStatus();
+      if (enabled === false) pause();
+      if (gpuStatus === "starting" || gpuStatus === "idle" || gpuStatus === "stopping") {
+        waitingForGpu = true;
+      } else if (waitingForGpu && gpuStatus === "ready" && enabled) {
+        waitingForGpu = false;
+        wakeAfterStartup();
+      }
+    }
+    const unsubscribe = subscribeStatus(syncGpu);
+    syncGpu();
+    return unsubscribe;
+  }, []);
 
   useEffect(() => () => { void stop(); }, [stop]);
 
   return {
     messages, status, error, savedId, draft, setDraft, pending, take, busy, thinking, send, cancel,
-    onSceneLoad: pending ? () => setSceneLoaded(true) : undefined,
+    waking, awake: gpuWake === "awake",
+    onSceneLoad: waking ? () => setSceneLoaded(true) : undefined,
     retry() {
       unsaved.current = true;
       void regenerate();
