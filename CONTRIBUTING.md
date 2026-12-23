@@ -1,15 +1,20 @@
 # Como contribuir
 
-Toda mudança entra na `main` por pull request.
+Toda mudança passa pela `stage-1` antes de chegar à `main`, sempre por pull request.
 
-Mudanças grandes passam antes por uma branch de stage, numerada por lote: `stage-1`, `stage-2` e assim por diante. Os PRs do lote apontam para ela. Quando tudo estiver testado no preview, um PR leva a stage inteira para a `main`, e ela é apagada. Correção urgente vai direto para a `main`.
+A `stage-1` é a branch permanente de staging. O caminho de uma mudança é:
+
+1. A branch de trabalho nasce da `stage-1`, e o PR aponta para ela (merge com squash).
+2. A mudança é testada no ambiente de staging, junto com as outras.
+3. Depois de testada, um PR da `stage-1` para a `main` publica em produção (**merge commit**, nunca squash: o squash faria as duas branches se desencontrarem).
+
+A `stage-1` nunca é apagada. Correção urgente pode ir direto para a `main`; logo depois, traga a `main` para a `stage-1`.
 
 | Item | Regra | Exemplo |
 | --- | --- | --- |
 | Branch | `tipo/descricao-curta`, em minúsculas e sem acento | `feat/limite-diario` |
-| Branch de stage | `stage-N` | `stage-1` |
 | Commit | `tipo(area): descrição`; a área é opcional | `fix(chat): corrige a rolagem no celular` |
-| Título do PR | igual ao do commit, porque vira o commit na `main` | `docs: explica o treino` |
+| Título do PR | igual ao do commit, porque vira o commit na `stage-1` | `docs: explica o treino` |
 
 | Tipo | Quando usar |
 | --- | --- |
@@ -23,10 +28,10 @@ Mudanças grandes passam antes por uma branch de stage, numerada por lote: `stag
 
 ## Passo a passo
 
-1. Crie a branch a partir da `main` atualizada, ou da `stage-N`, se a mudança fizer parte do lote.
+1. Crie a branch a partir da `stage-1` atualizada.
 2. Rode `npm ci` em `site/`. Isso também liga o Husky, inclusive em cada worktree nova.
 3. Se mexeu no site, rode `npm run lint` e `npm run build` em `site/`. Para o modelo, veja [`modelo/README.md`](modelo/README.md).
-4. Abra o PR e espere as checagens. O merge é sempre squash, e a branch é apagada.
-5. Para continuar, crie outra branch a partir da mesma base. Depois do squash, a antiga não serve mais.
+4. Abra o PR para a `stage-1` e espere as checagens. Faça squash e apague a branch de trabalho.
+5. Para continuar, crie outra branch a partir da `stage-1`. Depois do squash, a antiga não serve mais.
 
 O Husky avisa antes de o erro sair do seu computador, e a pipeline confere de novo no PR. No commit, ele também roda o lint nos arquivos alterados do site.

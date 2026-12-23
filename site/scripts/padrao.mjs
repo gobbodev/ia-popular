@@ -5,14 +5,14 @@
 import { readFileSync } from "node:fs";
 
 const TIPOS = "feat|fix|refactor|docs|test|ci|chore";
-// As formas "revert" sao as que o botao Revert do GitHub cria. "stage-N" junta as mudancas de um lote.
-const BRANCH = new RegExp(`^((${TIPOS})/[a-z0-9]+(-[a-z0-9]+)*|stage-[1-9]\\d*|revert-\\d+-.+)$`);
+// As formas "revert" sao as que o botao Revert do GitHub cria. "stage-1" e a branch fixa de staging.
+const BRANCH = new RegExp(`^((${TIPOS})/[a-z0-9]+(-[a-z0-9]+)*|stage-1|revert-\\d+-.+)$`);
 const TITULO = new RegExp(`^((${TIPOS})(\\([a-z0-9-]+(,[a-z0-9-]+)*\\))?!?: \\S.*|Revert ".+)$`);
 const AUTOMATICO = /^(Merge|fixup!|squash!) /;
 
 const erros = [];
 const branch = (nome) => {
-  if (!BRANCH.test(nome)) erros.push(`Branch fora do padrao: "${nome}". Use tipo/descricao-curta, como feat/limite-diario, ou stage-N.`);
+  if (!BRANCH.test(nome)) erros.push(`Branch fora do padrao: "${nome}". Use tipo/descricao-curta, como feat/limite-diario.`);
 };
 const titulo = (texto, origem) => {
   if (!TITULO.test(texto)) erros.push(`${origem} fora do padrao: "${texto}". Use tipo(area): descricao, como fix(chat): corrige a rolagem.`);
@@ -26,6 +26,7 @@ if (modo === "commit") {
   for (const linha of readFileSync(0, "utf8").split("\n").filter(Boolean)) {
     const [, sha, destino] = linha.split(" ");
     if (destino === "refs/heads/main") erros.push("Push direto na main. Abra um PR.");
+    else if (destino === "refs/heads/stage-1" && /^0+$/.test(sha)) erros.push("A stage-1 e permanente e nao pode ser apagada.");
     else if (destino.startsWith("refs/heads/") && !/^0+$/.test(sha)) branch(destino.slice("refs/heads/".length));
   }
 } else if (modo === "pr") {
