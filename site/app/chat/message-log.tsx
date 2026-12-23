@@ -55,6 +55,15 @@ export function LogAlert({ children }: { children: ReactNode }) {
   return <div className={css.alert} role="alert">{children}</div>;
 }
 
+/** Lugar na fila. Fica no `log`, que ja avisa leitores de tela a cada mudanca. */
+export function QueuePlace({ ahead }: { ahead: number }) {
+  return (
+    <p className={css.queue}>
+      {ahead === 0 ? "Você é a próxima pessoa da fila." : ahead === 1 ? "Tem 1 pessoa na sua frente." : `Tem ${ahead} pessoas na sua frente.`}
+    </p>
+  );
+}
+
 export function WinNotice() {
   return <p className={css.win}>Chegou aos 83! Pode continuar o papo.</p>;
 }

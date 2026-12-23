@@ -43,6 +43,17 @@ export interface SseEventsByPath {
       }) | ({
         errorText: string;
         type: "error";
+      }) | ({
+        data: ({
+          ahead: number;
+          state: "waiting";
+        }) | ({
+          state: "started";
+        }) | ({
+          state: "expired";
+        });
+        transient: true;
+        type: "data-queue";
       });
     };
   };

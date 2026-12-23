@@ -333,6 +333,82 @@ test.describe("limites e falhas", () => {
   });
 });
 
+test.describe("fila", () => {
+  const CHEIA = { chat: { status: 503, code: "CHAT_BUSY", message: "Fila cheia, tenta de novo." } };
+  const ESGOTADA = "Tá todo mundo querendo falar comigo agora. Tenta de novo daqui a pouco!";
+
+  test("mostra o lugar, anda e responde sozinha", async ({ page, request }) => {
+    await cenario(request, { chat: "fila" });
+    await page.goto("/chat");
+    await mandar(page, "me atende");
+    await expect(conversa(page)).toContainText("Tem 4 pessoas na sua frente.");
+    await expect(page.getByText("Na fila", { exact: true })).toBeVisible();
+    await expect(conversa(page)).toContainText("Tem 1 pessoa na sua frente.");
+    await expect(conversa(page)).toContainText("Você é a próxima pessoa da fila.");
+    await expect(conversa(page)).toContainText("Resposta para: me atende");
+    await expect(conversa(page)).not.toContainText("fila");
+
+    // O aviso da fila nao vai para o historico enviado a API.
+    await cenario(request);
+    await mandar(page, "continua");
+    await expect(conversa(page)).toContainText("Resposta para: continua");
+    expect((await pedidos(request))[0].messages).toHaveLength(3);
+  });
+
+  test("desistir sai da fila e avisa a API", async ({ page, request }) => {
+    await cenario(request, { chat: "fila-parada" });
+    await page.goto("/chat");
+    await mandar(page, "cansei");
+    await expect(conversa(page)).toContainText("Tem 4 pessoas na sua frente.");
+    await parar(page).click();
+    await expect(conversa(page)).not.toContainText("na sua frente");
+    await expect(campo(page)).toBeEnabled();
+    await expect.poll(async () => (await pedidos(request))[0].interrompido).toBe(true);
+  });
+
+  test("fila cheia devolve o texto e deixa mandar de novo", async ({ page, request }) => {
+    await cenario(request, CHEIA);
+    await page.goto("/chat");
+    await mandar(page, "guarda meu texto");
+    await expect(page.getByText("Fila cheia, tenta de novo.")).toBeVisible();
+    await expect(campo(page)).toHaveValue("guarda meu texto");
+    await expect(conversa(page)).toBeHidden();
+
+    await cenario(request);
+    await enviar(page).click();
+    await expect(conversa(page)).toContainText("Resposta para: guarda meu texto");
+    await expect(page.getByText("Fila cheia, tenta de novo.")).toBeHidden();
+    expect((await pedidos(request))[0].messages).toHaveLength(1);
+  });
+
+  test("espera esgotada no meio da conversa devolve so a ultima mensagem", async ({ page, request }) => {
+    await page.goto("/chat");
+    await mandar(page, "primeira");
+    await expect(conversa(page)).toContainText("Resposta para: primeira");
+    await cenario(request, { chat: "fila-esgotada" });
+    await mandar(page, "segunda");
+    await expect(conversa(page).getByRole("alert")).toHaveText(ESGOTADA);
+    await expect(campo(page)).toHaveValue("segunda");
+    await expect(conversa(page)).toContainText("Resposta para: primeira");
+    await expect(conversa(page)).not.toContainText("segunda");
+  });
+
+  test("se ja tem outro texto no campo, nenhum dos dois se perde", async ({ page, request }) => {
+    await cenario(request, { chat: "fila-esgotada" });
+    await page.goto("/chat");
+    await mandar(page, "enviada");
+    await expect(conversa(page)).toContainText("na sua frente");
+    await campo(page).fill("proxima ideia");
+    await expect(conversa(page).getByRole("alert")).toContainText(ESGOTADA);
+    await expect(campo(page)).toHaveValue("proxima ideia");
+
+    await cenario(request);
+    await page.getByRole("button", { name: "Tentar de novo" }).click();
+    await expect(conversa(page)).toContainText("Resposta para: enviada");
+    await expect(campo(page)).toHaveValue("proxima ideia");
+  });
+});
+
 test.describe("historico neste navegador", () => {
   test("volta depois de recarregar, continua e pode ser apagado", async ({ page, request }) => {
     await page.goto("/chat");

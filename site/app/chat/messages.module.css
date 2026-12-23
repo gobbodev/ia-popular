@@ -43,6 +43,10 @@
 }
 .alert { color: var(--dim); font-size: 14px }
 .alert button { padding-block: 8px; color: var(--blue); font-weight: 650 }
+.queue {
+  width: fit-content; padding: 9px 15px; border-radius: 19px; background: var(--wash); color: var(--dim);
+  font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
 .win { color: var(--accent); font-size: 14px; font-weight: 700; text-align: center }
 .followUps { display: flex; flex-wrap: wrap; gap: 8px }
 .followUps button {
