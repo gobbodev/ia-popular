@@ -13,10 +13,10 @@ LOG_FILE="$LOG_DIR/eval-vllm-${QUANT}.log"
 SRV_SCRIPT="$WIN_ROOT/src/run_vllm_local.sh"
 RUNTIME="vllm-${QUANT}"
 PRECISION="${QUANT}"
-PREFIX="eval-bolt-e4b-v1.31-vllm-fp8"
+PREFIX="eval-bolt-e4b-v1.41-vllm-fp8"
 WAIT_SECS=300
 
-echo "=== [T06b] Iniciando servidor ($RUNTIME) — log em $LOG_FILE ==="
+echo "=== [T04] Iniciando servidor ($RUNTIME) — log em $LOG_FILE ==="
 bash "$SRV_SCRIPT" >"$LOG_FILE" 2>&1 &
 SRV_PID=$!
 
@@ -51,7 +51,7 @@ fi
 
 python3 "$WIN_ROOT/src/eval_serving.py" \
   --base-url "http://127.0.0.1:${PORT}/v1" \
-  --model ia-do-polvo-bolt-e4b-v1.31 \
+  --model ia-popular-bolt-e4b-v1.41 \
   --runtime "$RUNTIME" \
   --precision "$PRECISION" \
   --prefix "$PREFIX"

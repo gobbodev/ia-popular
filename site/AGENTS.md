@@ -37,4 +37,4 @@ A identidade visual já foi escolhida (paletas em `app/theme.css`, mascote próp
 
 Na primeira vez, instale o navegador com `npx playwright install chromium`. Se mudar o comportamento do chat de propósito, mude o teste no mesmo PR.
 
-`npm run contract:check` compara o `openapi.public.json` com a API em produção, pela rota `/api/contract`. A pipeline roda isso em cada PR e uma vez por dia: campo ou rota que falta reprova, novidade só avisa. Se reprovar, publique a API primeiro.
+`npm run contract:check` compara o `openapi.public.json` com a API em produção, pela rota `/api/contract`. A pipeline roda isso nos PRs para a `main` e uma vez por dia (na `stage-1` não, porque lá o site pode depender de algo que a API ainda não publicou): campo ou rota que falta reprova, novidade só avisa. Se reprovar, publique a API primeiro.

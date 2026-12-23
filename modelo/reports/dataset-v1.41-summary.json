@@ -1,0 +1,80 @@
+{
+  "version": "v1.41",
+  "source": "synthetic_nosys_v1.41",
+  "is_synthetic": true,
+  "uses_system_prompt": false,
+  "counts": {
+    "train": 398,
+    "val": 34,
+    "eval_holdout": 30
+  },
+  "train_categories": {
+    "identidade": 32,
+    "factual": 36,
+    "matematica": 24,
+    "tecnologia": 30,
+    "cotidiano": 30,
+    "pegadinha": 22,
+    "limites": 18,
+    "multi_turno": 26,
+    "curtas_resumo": 12,
+    "ancoragem": 5,
+    "saudacao": 34,
+    "casual": 16,
+    "lore": 71,
+    "factual_pegadinha": 20,
+    "precisao_extra": 18,
+    "multi_turno_lore": 4
+  },
+  "val_categories": {
+    "identidade": 3,
+    "factual": 3,
+    "matematica": 3,
+    "tecnologia": 3,
+    "cotidiano": 3,
+    "pegadinha": 2,
+    "limites": 2,
+    "curtas_resumo": 1,
+    "ancoragem": 2,
+    "multi_turno": 3,
+    "saudacao": 2,
+    "casual": 1,
+    "lore": 6
+  },
+  "holdout_categories": {
+    "factual": 3,
+    "matematica": 2,
+    "tecnologia": 3,
+    "cotidiano": 2,
+    "pegadinha": 2,
+    "limites": 1,
+    "identidade": 2,
+    "ancoragem": 1,
+    "curtas_resumo": 1,
+    "multi_turno": 3,
+    "saudacao": 3,
+    "casual": 1,
+    "lore": 6
+  },
+  "newline_stats_train": {
+    "assistant_turns": 448,
+    "multiline_turns": 399,
+    "multiline_pct": 89.1,
+    "avg_lines_per_turn": 2.4,
+    "median_lines_per_turn": 2.0
+  },
+  "newline_stats_val": {
+    "assistant_turns": 37,
+    "multiline_turns": 28,
+    "multiline_pct": 75.7,
+    "avg_lines_per_turn": 1.92,
+    "median_lines_per_turn": 2
+  },
+  "eh_occurrences_train": 234,
+  "eae_openings_train": 48,
+  "bicho_occurrences_assistant": 0,
+  "python_blocks_ast_checked": 11,
+  "duplicates_found": 0,
+  "strict_audit_passed": true,
+  "output_dir": "~/ia-popular/data"
+}

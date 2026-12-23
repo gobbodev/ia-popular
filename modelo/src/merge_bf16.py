@@ -20,11 +20,21 @@ from peft import PeftModel
 from transformers import AutoProcessor, AutoTokenizer, Gemma4ForConditionalGeneration
 
 
+def portable_path(path: Path) -> str:
+    p = path.expanduser()
+    home = Path.home()
+    try:
+        rel = p.resolve().relative_to(home.resolve())
+        return f"~/{rel.as_posix()}"
+    except ValueError:
+        return p.as_posix()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Merge LoRA sobre base BF16 na CPU para vLLM.")
     parser.add_argument("--base-model", default="nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16")
-    parser.add_argument("--adapter", default=str(Path.home() / "ia-popular/runs/bolt-e4b-v1.31/final_adapter"))
-    parser.add_argument("--out-dir", default=str(Path.home() / "ia-popular/exports/ia-do-polvo-bolt-e4b-v1.31-bf16"))
+    parser.add_argument("--adapter", default=str(Path.home() / "ia-popular/runs/bolt-e4b-v1.41/final_adapter"))
+    parser.add_argument("--out-dir", default=str(Path.home() / "ia-popular/exports/ia-popular-bolt-e4b-v1.41-bf16"))
     args = parser.parse_args()
 
     t0 = time.perf_counter()
@@ -85,8 +95,8 @@ def main() -> None:
     elapsed = round(time.perf_counter() - t0, 2)
     meta = {
         "base_model": args.base_model,
-        "adapter_dir": str(adapter_dir),
-        "out_dir": str(out_dir),
+        "adapter_dir": portable_path(adapter_dir),
+        "out_dir": portable_path(out_dir),
         "delta_l2_layer0_down_proj": round(delta_l2, 6),
         "elapsed_s": elapsed,
     }

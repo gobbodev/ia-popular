@@ -4,7 +4,9 @@ Demandas que só mexem em `modelo/`. Padrão: [`koi-spec`](../../.agents/skills/
 
 ## Abertas
 
-Nenhuma demanda aberta no momento.
+| Demanda | Estado | Próximo passo |
+| --- | --- | --- |
+| [modelo-v1-4-lore-mensagens](implementations/modelo-v1-4-lore-mensagens/plan.md) | `v1.41` validada em vLLM FP8 (PR #8 · `feat/modelo-v1-4-lore-mensagens`) | revisar/mergear PR #8 e publicar `v1.41` quando desejar |
 
 Os dois itens de observabilidade de [travas-producao-concorrencia.md](../docs/travas-producao-concorrencia.md) seguem pendentes, sem demanda aberta.
 

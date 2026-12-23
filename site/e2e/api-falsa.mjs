@@ -52,15 +52,27 @@ async function responderChat(res, tipo, mensagens) {
   enviar({ type: "reasoning-delta", id: "r", delta: "Pensamento de teste." });
   enviar({ type: "reasoning-end", id: "r" });
   enviar({ type: "text-start", id: "t" });
-  enviar({ type: "text-delta", id: "t", delta: "Primeira parte." });
-  if (tipo === "erro-no-meio") {
-    enviar({ type: "error", errorText: "falha" });
-    return res.end();
+  if (tipo === "multilinhas") {
+    enviar({ type: "text-delta", id: "t", delta: "eae cara suave\nsegunda" });
+    await esperar(250);
+    if (res.destroyed) return;
+    enviar({ type: "text-delta", id: "t", delta: " linha chegando\nterceira linha final" });
+  } else if (tipo === "codigo") {
+    enviar({ type: "text-delta", id: "t", delta: "vamo la cara\n\n```python\ndef soma(a, b):\n" });
+    await esperar(250);
+    if (res.destroyed) return;
+    enviar({ type: "text-delta", id: "t", delta: "    return a + b\n```\n\npronto man" });
+  } else {
+    enviar({ type: "text-delta", id: "t", delta: "Primeira parte." });
+    if (tipo === "erro-no-meio") {
+      enviar({ type: "error", errorText: "falha" });
+      return res.end();
+    }
+    // "sem-fim" so termina quando o visitante interrompe.
+    await esperar(tipo === "sem-fim" ? 20_000 : 600);
+    if (res.destroyed) return;
+    enviar({ type: "text-delta", id: "t", delta: ` Resposta para: ${pergunta}` });
   }
-  // "sem-fim" so termina quando o visitante interrompe.
-  await esperar(tipo === "sem-fim" ? 20_000 : 600);
-  if (res.destroyed) return;
-  enviar({ type: "text-delta", id: "t", delta: ` Resposta para: ${pergunta}` });
   enviar({ type: "text-end", id: "t" });
   enviar({
     type: "message-metadata",

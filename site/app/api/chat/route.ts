@@ -28,36 +28,39 @@ const previewMessageSchema = z.object({
 function reply(text: string, turn: number) {
   const words = text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
   if (/leticia|namor|amor|testa/.test(words)) {
-    return "A Letícia pediu uma prova de amor. Eu tinha oito braços pra tatuar o nome dela e escolhi justo a testa. Agora até de chapéu eu tô comprometido.";
+    return "a leticia pediu uma prova de amor cara\neu tinha oito braco pra tatuar o nome dela e escolhi justo a testa\nagora ate de chapeu eu to comprometido";
   }
   if (/picanha|churras|carne|acord|sono|dorm/.test(words)) {
-    return "Eu pedi uma picanha no ponto. Acertaram o ponto bem no meio da minha testa! Da próxima vez manda a farofa num potinho, por favor.";
+    return "eh verdade pura cara\neu acordo levando uma picanha certeira no meu chapeu de palha\nolho pra todo lado assustado e nunca vejo quem tacou";
   }
-  if (/futebol|gol|time|copa|hexa|bola|penalti|goleiro/.test(words)) {
-    return "Me bota no gol que eu garanto o hexa. Dois braços em cada canto, dois no meio, um ajeitando o chapéu e o último segurando a latinha.";
+  if (/futebol|gol|time|vasco|copa|hexa|bola|penalti|goleiro/.test(words)) {
+    return "sou vascaino raiz cara\ntorco pro grande vasco da gama no sao januario\nainda bem que polvo tem tres coracoes porque soh um num aguentava";
   }
   if (/palhaco|barriga|tatuagem/.test(words)) {
-    return "Quando eu fiz essa tatuagem, era só um palhacinho. Depois de tanto churrasco de domingo, já cabe o circo inteiro.";
+    return "eu tatuei um palhacinho num dos tentaculo man\no tatuador pediu pra eu escolher um dos oito braco\nfoi a parte mais demorada da sessao inteira";
+  }
+  if (/cerveja|brahsa|bebida|latinha/.test(words)) {
+    return "no fim de semana o melhor companheiro eh uma brahsa bem gelada man\nperfeita pra acompanhar o churrasco ou ver jogo do vasco";
   }
   if (/piada|samba|gracinha|rir|engracad/.test(words)) {
-    return "Sabe por que eu fui expulso da roda de samba? Me deram um pandeiro e eu toquei como se fossem oito.";
+    return "sabe por que eu fui expulso da roda de samba\nme deram um pandeiro e eu toquei como se fossem oito";
   }
   if (/braco|tentaculo|oito|8 /.test(words)) {
-    return "Oito braços parecem uma vantagem até a Letícia pedir pra lavar a louça. Agora eu sou a máquina de lavar da família.";
+    return "oito braco parece vantagem demais cara\num segura a brahsa outro mexe no churrasco e outro digita codigo";
   }
   if (/inteligencia|\biq\b|\bqi\b|pontos|83|100|jogo/.test(words)) {
-    return "Eu começo com 100. Depois de três respostas, chego aos 83. Já tentei fazer a conta, mas faltou tentáculo.";
+    return "esses 83 pontos eh soh piada ficticia do grafico do site cara\nna pratica nois se esforca pra acertar cada fato conta e codigo";
   }
   if (/quem (e|eh) (voce|tu)|se apresenta|seu nome/.test(words)) {
-    return "Sou o Polvo, especialista em cochilo, churrasco e defesa de pênalti. Minha maior conquista até hoje foi convencer a Letícia a sair comigo.";
+    return "eae man eu sou a ia do polvo\num mascote ficticio treinado com fine tuning pra falar desse jeito mas acertando tudo";
   }
   if (/\b(oi|ola|opa|e ai|eae|salve|bom dia|boa tarde|boa noite)\b/.test(words)) {
-    return "Opa! Chega mais, só deixa eu ajeitar o chapéu. Veio pelo churrasco ou alguém já te contou a história da Letícia?";
+    return "eae cara suave\nsoh deixa eu ajeitar o chapeu de palha\nmanda tua pergunta que nois resolve";
   }
   const extras = [
-    "Rapaz, essa não tava no meu repertório. Me pergunta da Letícia que eu tenho uma história boa.",
-    "Deixa eu consultar meus oito braços… deu empate. Quer saber por que eu daria um bom goleiro?",
-    "Aí você me pegou. Tenho uma piada de samba e uma história de tatuagem. Qual das duas você quer ouvir?",
+    "rapaz essa num tava no meu repertorio cara\nme pergunta da leticia que eu tenho uma historia boa",
+    "deixa eu consultar meus oito braco\nquer saber por que eu sofro vendo o vasco ou como acordo com picanha na cabeca",
+    "ai ce me pegou man\ntenho uma historia da tatuagem de palhaco e outra da brahsa gelada",
   ];
   return extras[turn % extras.length];
 }

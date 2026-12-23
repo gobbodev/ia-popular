@@ -101,6 +101,54 @@
   background: var(--wash); color: var(--ink); max-width: 90%; border-radius: 5px 19px 19px;
   padding: 13px 18px; font-size: 16px; line-height: 1.48; overflow-wrap: anywhere; white-space: pre-wrap;
 }
+.bubbles {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+.bubble, .codeBubble {
+  animation: bubbleIn .18s cubic-bezier(.22,.61,.36,1);
+}
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(4px) }
+}
+.message .bubble[data-pos=first] { border-radius: 5px 19px 19px 6px }
+.message .bubble[data-pos=middle] { border-radius: 6px 19px 19px 6px }
+.message .bubble[data-pos=last] { border-radius: 6px 19px 19px 19px }
+.codeBubble {
+  max-width: 90%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 5%, var(--panel));
+  color: var(--ink);
+  overflow: hidden;
+}
+.codeBubble[data-pos=first] { border-radius: 5px 16px 16px 6px }
+.codeBubble[data-pos=middle] { border-radius: 6px 16px 16px 6px }
+.codeBubble[data-pos=last] { border-radius: 6px 16px 16px 16px }
+.codeHeader {
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--wash);
+  color: var(--dim);
+  font: 650 11px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: lowercase;
+}
+.codeBubble pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  font: 400 13.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.codeBubble code {
+  font-family: inherit;
+  white-space: pre;
+}
 .message[data-role=user] p { background: var(--accent); color: var(--button-text); border-radius: 19px 5px 19px 19px }
 .more { display: flex; gap: 8px; flex-wrap: wrap }
 .more button { display: flex; align-items: center; gap: 8px; color: var(--blue); font-weight: 600; font-size: 13px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 22px }
@@ -538,6 +586,12 @@
     border-radius: 20px 20px 20px 5px;
     background: var(--wash);
   }
+  .bubbles { gap: 4px }
+  .message .bubble[data-pos=first] { border-radius: 20px 20px 20px 6px }
+  .message .bubble[data-pos=middle] { border-radius: 6px 20px 20px 6px }
+  .message .bubble[data-pos=last] { border-radius: 6px 20px 20px 5px }
+  .codeBubble { max-width: 92% }
+  .codeBubble pre { padding: 10px 12px; font-size: 13px }
   .message[data-role=user] p { border-radius: 20px 20px 5px }
   .telemetry { background: transparent; margin: 0; padding: 0 6px; font-size: 12px }
   .compose {
@@ -580,7 +634,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .track div, .mobileTrack div, .topics button, .topics button svg:last-child, .art, .thoughtBody, .thoughtToggle, .thoughtChevron { transition: none }
-  .thought[data-thinking] .thoughtIcon g { animation: none }
+  .thought[data-thinking] .thoughtIcon g, .bubble, .codeBubble { animation: none }
 }
 
 /* Chat sem cenário e seletor de modelo */

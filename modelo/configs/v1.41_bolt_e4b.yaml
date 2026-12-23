@@ -1,0 +1,64 @@
+# Treino local v1.41 de SFT/QLoRA — nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16
+# ZERO system prompt + enable_thinking=True com raciocinio on-policy em PT-BR
+# Ajuste fino v1.41 sobre a v1.4:
+# - Alinha o raciocinio PT-BR das categorias de persona/lore/identidade aos fatos exatos
+#   do Polvo (sem contaminacao de "piada ficticia" fora dos 83 pontos).
+# - Reforca contraste entre tatuagem na testa (Leticia, prova de amor) vs. tatuagem de
+#   palhacinho no tentaculo (escolher 1 dos 8 bracos), picanha voadora sem ver quem tacou,
+#   chapeu de palha e piada dos 83 pontos.
+
+run_name: bolt-e4b-v1.41
+mode: v1.41
+
+model:
+  name: nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16
+  max_seq_length: 1280
+  load_in_4bit: true
+  enable_thinking: true
+  mask_thinking_in_loss: false
+
+lora:
+  r: 32
+  lora_alpha: 64
+  lora_dropout: 0
+  bias: none
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  use_gradient_checkpointing: unsloth
+
+data:
+  train_file: ~/ia-popular/data/train_think_pt_v1.41.jsonl
+  val_file: ~/ia-popular/data/val_think_pt_v1.41.jsonl
+  packing: false
+
+training:
+  seed: 42
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 2
+  max_steps: -1
+  num_train_epochs: 3
+  warmup_ratio: 0.1
+  learning_rate: 1.2e-4
+  weight_decay: 0.01
+  lr_scheduler_type: cosine
+  optim: adamw_8bit
+  logging_steps: 1
+  eval_strategy: epoch
+  eval_on_start: true
+  save_strategy: epoch
+  save_total_limit: 2
+  save_final_adapter: true
+
+benchmark:
+  warmup_discard_steps: 3
+
+output:
+  run_dir: ~/ia-popular/runs/bolt-e4b-v1.41
+  summary_json: ./reports/bolt-e4b-v1.41-summary.json

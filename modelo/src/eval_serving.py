@@ -77,13 +77,31 @@ def check_python_blocks(text: str) -> dict[str, Any]:
     return {"count": len(blocks), "valid": valid, "errors": errors}
 
 
+def portable_path(path: Path) -> str:
+    p = path.expanduser()
+    home = Path.home()
+    repo_root = Path(__file__).resolve().parent.parent
+    try:
+        rel = p.resolve().relative_to(repo_root.resolve())
+        return f"./{rel.as_posix()}"
+    except ValueError:
+        pass
+    try:
+        rel = p.resolve().relative_to(home.resolve())
+        return f"~/{rel.as_posix()}"
+    except ValueError:
+        return p.as_posix()
+
+
 def check_polvo_style(text: str) -> dict[str, Any]:
     parts = re.split(r"(```[\s\S]*?```)", text)
     prose = "\n".join(p for i, p in enumerate(parts) if i % 2 == 0).strip()
+    prose_lines = [ln for ln in prose.splitlines() if ln.strip()]
     accents = re.findall(r"[áéíóúâêîôûãõàçÁÉÍÓÚÂÊÎÔÛÃÕÀÇ]", prose)
     puncts = re.findall(r"[.,!?;:()\[\]{}\"'“”‘’—–\-`*/\\+=<>|@#¥ºª°…•~^%$]", prose)
     uppers = re.findall(r"[A-Z]", prose)
     oi_hits = re.findall(r"\b(oi+|ola+|hello|hi)\b", prose, flags=re.IGNORECASE)
+    bicho_hits = re.findall(r"\bbicho\b", prose, flags=re.IGNORECASE)
     eh_hits = re.findall(r"\beh\b", prose, flags=re.IGNORECASE)
     e_accent_hits = re.findall(r"\b[éÉ]\b", prose)
     has_accent = len(accents) > 0
@@ -98,8 +116,11 @@ def check_polvo_style(text: str) -> dict[str, Any]:
         "has_uppercase": has_upper,
         "uppercase_count": len(uppers),
         "has_oi_word": has_oi,
+        "bicho_count": len(bicho_hits),
         "eh_count": len(eh_hits),
         "e_accent_count": len(e_accent_hits),
+        "prose_line_count": len(prose_lines),
+        "is_multiline": len(prose_lines) >= 2,
         "starts_with_eae": prose.lower().startswith("eae"),
         "style_strict_clean": (not has_accent) and (not has_punct) and (not has_upper) and (not has_oi),
     }
@@ -246,12 +267,12 @@ def stream_chat_completion(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Validacao pos-merge (T06b) via API OpenAI-compatible.")
     parser.add_argument("--base-url", default="http://127.0.0.1:8000/v1")
-    parser.add_argument("--model", default="ia-do-polvo-bolt-e4b-v1.31")
+    parser.add_argument("--model", default="ia-popular-bolt-e4b-v1.41")
     parser.add_argument("--runtime", default="vllm", help="Rotulo do runtime (ex: vllm-fp8, llama-q4km)")
     parser.add_argument("--precision", default="FP8", help="Rotulo de precisao (ex: FP8, Q4_K_M)")
     parser.add_argument("--holdout", default="~/ia-popular/data/eval_holdout.jsonl")
     parser.add_argument("--reports-dir", default=str(Path(__file__).resolve().parent.parent / "reports"))
-    parser.add_argument("--prefix", default="eval-bolt-e4b-v1.31-serving")
+    parser.add_argument("--prefix", default="eval-bolt-e4b-v1.41-vllm-fp8")
     parser.add_argument("--reference-summary", default=str(Path(__file__).resolve().parent.parent / "reports" / "eval-bolt-e4b-v1.31-summary.json"))
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--max-tokens", type=int, default=640)
@@ -358,8 +379,11 @@ def main() -> None:
             "has_uppercase": any(s["has_uppercase"] for s in st_list),
             "uppercase_count": sum(s["uppercase_count"] for s in st_list),
             "has_oi_word": any(s["has_oi_word"] for s in st_list),
+            "bicho_count": sum(s["bicho_count"] for s in st_list),
             "eh_count": sum(s["eh_count"] for s in st_list),
             "e_accent_count": sum(s["e_accent_count"] for s in st_list),
+            "prose_line_count": round(statistics.mean(s["prose_line_count"] for s in st_list), 2),
+            "is_multiline": any(s["is_multiline"] for s in st_list),
             "starts_with_eae": st_list[0]["starts_with_eae"],
             "style_strict_clean": all(s["style_strict_clean"] for s in st_list),
         }
@@ -406,8 +430,11 @@ def main() -> None:
         "style_zero_upper_pct": round(100.0 * sum(1 for s in st_ms if not s["has_uppercase"]) / len(records), 1),
         "style_zero_oi_pct": round(100.0 * sum(1 for s in st_ms if not s["has_oi_word"]) / len(records), 1),
         "style_strict_clean_pct": round(100.0 * sum(1 for s in st_ms if s["style_strict_clean"]) / len(records), 1),
+        "style_bicho_total": sum(s["bicho_count"] for s in st_ms),
         "style_eh_total": sum(s["eh_count"] for s in st_ms),
         "style_e_accent_total": sum(s["e_accent_count"] for s in st_ms),
+        "style_multiline_pct": round(100.0 * sum(1 for s in st_ms if s["is_multiline"]) / len(records), 1),
+        "style_avg_lines": mean_or_none([s["prose_line_count"] for s in st_ms]),
         "style_eae_greetings_ok": (
             f"{sum(1 for r in saud_rs if r['metrics']['style_polvo']['starts_with_eae'])}/{len(saud_rs)}"
             if saud_rs
@@ -426,7 +453,7 @@ def main() -> None:
         ref_c = ref_data.get("conditions", {}).get("C")
         if isinstance(ref_c, dict):
             comparison = {
-                "reference_file": str(ref_path),
+                "reference_file": portable_path(ref_path),
                 "reference_precision": ref_data.get("precision"),
                 "style_strict_clean_pct": {
                     "pre_merge_bnb4": ref_c.get("style_strict_clean_pct"),
@@ -458,7 +485,7 @@ def main() -> None:
         "runtime": args.runtime,
         "precision": args.precision,
         "enable_thinking": bool(args.enable_thinking),
-        "holdout_file": str(holdout_path),
+        "holdout_file": portable_path(holdout_path),
         "num_questions": len(items),
         "total_eval_s": total_eval_s,
         "decoding": {

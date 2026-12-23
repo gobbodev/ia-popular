@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Sobe o vLLM local (WSL2 .venv-serve) servindo o checkpoint BF16 mergeado da v1.31
+# Sobe o vLLM local (WSL2 .venv-serve) servindo o checkpoint BF16 mergeado da v1.41
 # em FP8 (ou quantizacao configuravel via QUANT=fp8|bitsandbytes) na porta 8000.
 VENV_SERVE="${VENV_SERVE:-$HOME/ia-popular/.venv-serve}"
-MODEL_DIR="${MODEL_DIR:-$HOME/ia-popular/exports/ia-do-polvo-bolt-e4b-v1.31-bf16}"
-SERVED_NAME="${SERVED_NAME:-ia-do-polvo-bolt-e4b-v1.31}"
+MODEL_DIR="${MODEL_DIR:-$HOME/ia-popular/exports/ia-popular-bolt-e4b-v1.41-bf16}"
+SERVED_NAME="${SERVED_NAME:-ia-popular-bolt-e4b-v1.41}"
 HOST="${HOST:-0.0.0.0}"
 PORT="${PORT:-8000}"
 QUANT="${QUANT:-fp8_per_tensor}"
