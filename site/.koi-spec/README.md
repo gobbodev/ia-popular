@@ -10,6 +10,7 @@ Nenhuma.
 
 | Demanda | Resultado |
 | --- | --- |
+| [testes-do-chat](implementations/archived/testes-do-chat/plan.md) | chat testado no navegador em cada PR, antes da refatoração |
 | [mvp](implementations/archived/mvp/plan.md) | chat no ar em www.iapopular.com, com BFF, Turnstile e histórico local; decisões D08 e D09 |
 | [previa-site](implementations/archived/previa-site/plan.md) | landing page, mascote e paletas; o chat entrou depois, no MVP |
 

@@ -33,6 +33,8 @@ Se uma skill divergir dos docs em `node_modules/next/dist/docs/`, valem os docs,
 
 A identidade visual já foi escolhida (paletas em `app/theme.css`, mascote próprio). As skills de interface servem para corrigir uso e acessibilidade, não para trocar o visual.
 
-`npm run lint` e `npm run typecheck` são as checagens rápidas. `npm test` cobre só a comparação de contrato; o chat ainda não tem testes. A pipeline roda lint, testes e build em cada PR.
+`npm run lint` e `npm run typecheck` são as checagens rápidas. `npm test` cobre a comparação de contrato. `npm run test:e2e` compila o site e testa o chat no navegador, em computador e celular, contra uma API falsa (`e2e/api-falsa.mjs`). A pipeline roda tudo em cada PR.
+
+Na primeira vez, instale o navegador com `npx playwright install chromium`. Se mudar o comportamento do chat de propósito, mude o teste no mesmo PR.
 
 `npm run contract:check` compara o `openapi.public.json` com a API em produção, pela rota `/api/contract`. A pipeline roda isso em cada PR e uma vez por dia: campo ou rota que falta reprova, novidade só avisa. Se reprovar, publique a API primeiro.

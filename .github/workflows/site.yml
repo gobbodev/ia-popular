@@ -13,7 +13,7 @@ permissions:
 jobs:
   verificar:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: site
@@ -27,4 +27,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - run: npm run build # tambem confere os tipos
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e # compila o site, o que tambem confere os tipos
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: falhas-do-chat
+          path: site/test-results
+          retention-days: 7

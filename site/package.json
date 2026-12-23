@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --test scripts/*.test.mjs",
+    "test:e2e": "playwright test",
     "contract:check": "node scripts/check-contract.mjs",
     "api:generate": "node scripts/generate-api.mjs",
     "api:sync": "node scripts/generate-api.mjs --sync-from-backend",
@@ -23,6 +24,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -36,6 +38,6 @@
     "typescript": "^5"
   },
   "lint-staged": {
-    "{app,src,scripts}/**/*.{ts,tsx,mjs}": "eslint"
+    "{app,e2e,src,scripts}/**/*.{ts,tsx,mjs}": "eslint"
   }
 }
