@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore, type ReactNode } from "react";
+import css from "./palettes.module.css";
 
 const palettes = [
   { id: "bandeira", name: "Bandeira de Rua" },
@@ -39,7 +40,7 @@ export function Palettes() {
 function PaletteButtons() {
   const theme = usePalette();
   return (
-    <div className="palettes" role="group" aria-label="Paletas de cores">
+    <div className={css.palettes} role="group" aria-label="Paletas de cores">
       {palettes.map(p => (
         <button key={p.id} type="button" title={p.name} aria-label={p.name}
           aria-pressed={theme === p.id} onClick={() => setTheme(p.id)}>

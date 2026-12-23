@@ -20,8 +20,7 @@
 
 .stage { grid-area: stage; display: grid; justify-items: center; min-width: 0; text-align: center }
 .stage :global(.mascot) { aspect-ratio: 760/620 }
-.stage :global(.octopus),
-.stage :global(.mascot[data-state=acordando] .octopus) { width: 100%; transform: none }
+.stage :global(.octopus) { width: 100%; transform: none }
 .art { width: min(190px, 22vh); margin-block: 3px; transition: width .36s cubic-bezier(.22,.61,.36,1) }
 .stage[data-pose=acordando] .art { width: min(390px, 42vh) }
 .status {

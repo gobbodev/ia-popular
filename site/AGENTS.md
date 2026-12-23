@@ -37,7 +37,9 @@ O site usa bun para instalar e chamar os scripts (`bun.lock` é o único lockfil
 
 Em `app/chat/`, cada arquivo cuida de uma coisa: `transport.ts` fala com a API, `use-chat-session.ts` guarda a conversa e as telas recebem tudo por propriedades. O status da API vem só de `app/status.ts`; não faça outra consulta a `/api/status`. Cada parte tem o próprio CSS.
 
-`bun run lint` e `bun run typecheck` são as checagens rápidas. `bun run test` cobre a comparação de contrato. `bun run test:e2e` compila o site e testa o chat e a página inicial no navegador, em computador e celular, contra uma API falsa (`e2e/api-falsa.mjs`). A pipeline roda tudo em cada PR.
+A página inicial fica em `app/home/`, também com um CSS por parte; em `globals.css` fica só o que ela divide com o chat. A regra do jogo está em `memory-rules.ts`, sem React. As rotas de `app/api/` chamam a API só por `callBackend` (`src/lib/server/backend.ts`), que põe o segredo, o tempo limite e o cancelamento.
+
+`bun run lint` e `bun run typecheck` são as checagens rápidas. `bun run test` cobre a comparação de contrato e a regra do jogo. `bun run test:e2e` compila o site e testa as rotas, o chat e a página inicial no navegador, em computador e celular, contra uma API falsa (`e2e/api-falsa.mjs`). A pipeline roda tudo em cada PR.
 
 Na primeira vez, instale o navegador com `bunx playwright install chromium`. Se mudar o comportamento do chat de propósito, mude o teste no mesmo PR.
 

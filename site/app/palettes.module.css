@@ -1,0 +1,16 @@
+.palettes { display: flex; align-items: center; justify-self: end; gap: 1px }
+.palettes button { display: grid; place-items: center; width: 35px; height: 42px }
+.palettes i { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px #13271326 }
+.palettes :global(.bandeira) { background: linear-gradient(135deg, #00874e 47%, #ffd037 48%) }
+.palettes :global(.eletrica) { background: linear-gradient(135deg, #193bb0 47%, #76baf1 48%) }
+.palettes :global(.jornal) { background: linear-gradient(135deg, #b35331 47%, #f3d799 48%) }
+.palettes button:is(:hover, [aria-pressed=true]) i { outline: 2px solid var(--ink); outline-offset: 3px }
+@media (max-width: 800px) {
+  .palettes { grid-area: 1 / 2 }
+}
+@media (max-width: 620px) {
+  .palettes button { width: 33px }
+}
+@media (max-width: 360px) {
+  .palettes button { width: 31px }
+}

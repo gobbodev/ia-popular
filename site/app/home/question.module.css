@@ -1,0 +1,19 @@
+.question { border-bottom: 1px solid var(--line) }
+.question > button {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 18px 0;
+  font-size: clamp(17px, 1.45vw, 21px); font-weight: 700; letter-spacing: -.03em; text-align: left;
+}
+.question > button::after { content: "+"; color: var(--accent); font-size: 25px; line-height: 1; transition: transform .28s ease }
+.question > button[aria-expanded=true]::after { transform: rotate(45deg) }
+
+.answer {
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows .34s cubic-bezier(.22,.61,.36,1), opacity .24s ease;
+}
+.question > button[aria-expanded=true] + .answer { grid-template-rows: 1fr; opacity: 1 }
+.answer > div { min-height: 0; overflow: hidden }
+.answer p { margin-bottom: 20px; color: var(--dim); font-size: 17px; line-height: 1.55; letter-spacing: -.018em; text-wrap: pretty }
+
+@media (prefers-reduced-motion: reduce) {
+  .question > button::after, .answer { transition: none }
+}

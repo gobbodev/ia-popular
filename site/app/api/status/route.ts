@@ -1,46 +1,23 @@
 import { connection } from "next/server";
+import { callBackend, hasBackend, noStore, resolveSignedFingerprint } from "../../../src/lib/server/backend";
 import { chatEnabled } from "../../availability";
-import {
-  buildBackendHeaders,
-  getBackendBaseUrl,
-  resolveSignedFingerprint,
-} from "../../../src/lib/server/backend";
+
+const UNAVAILABLE = { chatEnabled: false, gpuStatus: "error", vpnDetected: false };
+
+async function readStatus(request: Request, fingerprint: string) {
+  if (!hasBackend()) return { chatEnabled: chatEnabled(), preview: true, vpnDetected: false };
+  try {
+    const upstream = await callBackend(request, "/v1/status", { timeoutMs: 5000, visitor: { fingerprint } });
+    return upstream.ok ? await upstream.json() : UNAVAILABLE;
+  } catch {
+    return UNAVAILABLE;
+  }
+}
 
 export async function GET(request: Request) {
   await connection();
   const { fingerprint, setCookieHeader } = resolveSignedFingerprint(request);
-  const responseHeaders = new Headers({ "Cache-Control": "no-store" });
-  if (setCookieHeader) responseHeaders.set("Set-Cookie", setCookieHeader);
-
-  const baseUrl = getBackendBaseUrl();
-  if (!baseUrl) {
-    return Response.json(
-      { chatEnabled: chatEnabled(), preview: true, vpnDetected: false },
-      { headers: responseHeaders },
-    );
-  }
-
-  try {
-    const upstream = await fetch(`${baseUrl}/v1/status`, {
-      method: "GET",
-      headers: buildBackendHeaders(request, undefined, fingerprint),
-      cache: "no-store",
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(5000)]),
-    });
-
-    if (!upstream.ok) {
-      return Response.json(
-        { chatEnabled: false, gpuStatus: "error", vpnDetected: false },
-        { headers: responseHeaders },
-      );
-    }
-
-    const data = await upstream.json();
-    return Response.json(data, { headers: responseHeaders });
-  } catch {
-    return Response.json(
-      { chatEnabled: false, gpuStatus: "error", vpnDetected: false },
-      { headers: responseHeaders },
-    );
-  }
+  const headers = new Headers(noStore);
+  if (setCookieHeader) headers.set("Set-Cookie", setCookieHeader);
+  return Response.json(await readStatus(request, fingerprint), { headers });
 }

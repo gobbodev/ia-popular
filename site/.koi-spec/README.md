@@ -10,6 +10,7 @@ Nenhuma.
 
 | Demanda | Resultado |
 | --- | --- |
+| [refatoracao-do-site-2](implementations/archived/refatoracao-do-site-2/plan.md) | rotas, página inicial, jogo e mascote organizados; foco do teclado corrigido |
 | [refatoracao-do-site](implementations/archived/refatoracao-do-site/plan.md) | chat dividido por responsabilidade, defeitos corrigidos e página inicial no servidor |
 | [quebra-mensagens-chat](implementations/archived/quebra-mensagens-chat/plan.md) | respostas em balões, com bloco de código inteiro |
 | [jogo-cinco-fases](implementations/archived/jogo-cinco-fases/plan.md) | cinco fases, sorteio de qualquer posição e pontuação por erros |

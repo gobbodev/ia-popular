@@ -1,40 +1,9 @@
 "use client";
 
-import { refreshStatus, type GpuStatus } from "./status";
-import { useTaxado } from "./taxado";
-import { Coast } from "./home-art";
 import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
 
 export type Pose = "parado" | "falando" | "movimento" | "pensando" | "dormindo" | "acordando" | "taxado";
-
-// The site only consumes status. The preview buttons never publish a start
-// request. A host can dispatch a polvo:gpu-status event with detail {status}
-// or supply a read-only SSE stream of the same JSON objects.
-function watchGpu(change: (status: GpuStatus, previous?: GpuStatus) => void) {
-  let previous: GpuStatus | undefined;
-  function update(data: unknown) {
-    if (!data || typeof data !== "object" || !("status" in data)) return;
-    const { status } = data;
-    if (status !== "idle" && status !== "starting" && status !== "ready" && status !== "error") return;
-    if (status === previous) return;
-    change(status, previous);
-    previous = status;
-  }
-  const listener = (event: Event) => update((event as CustomEvent).detail);
-  window.addEventListener("polvo:gpu-status", listener);
-  const url = process.env.NEXT_PUBLIC_GPU_STATUS_URL;
-  const stream = url ? new EventSource(url) : null;
-  if (stream) {
-    stream.onmessage = ({data}) => {
-      try { update(JSON.parse(data)); } catch { /* Ignore non-JSON keepalives. */ }
-    };
-  }
-  return () => {
-    stream?.close();
-    window.removeEventListener("polvo:gpu-status", listener);
-  };
-}
 
 // Remounting the chat should not replay the entrance in the same tab.
 const entranceKey = "polvo:taxado:entrada:v1";
@@ -81,7 +50,8 @@ function TaxadoArt() {
 /** `children` fica atras do Polvo, como a paisagem da pagina inicial. */
 export function MascotArt({ pose, take, onLoad, children }: {
   pose: Pose;
-  take: string | number;
+  /** Muda para tocar de novo a cena de acordar. */
+  take?: string;
   onLoad?: () => void;
   children?: ReactNode;
 }) {
@@ -112,30 +82,4 @@ export function MascotArt({ pose, take, onLoad, children }: {
       </picture>
     </div>
   );
-}
-
-type Playback = { pose: Pose; take: number };
-function select(current: Playback, pose: Pose): Playback {
-  return { pose, take: current.take + Number(pose === "acordando") };
-}
-
-export default function Mascot() {
-  const taxado = useTaxado();
-  useEffect(() => {
-    if (!taxado) void refreshStatus();
-  }, [taxado]);
-  const [{ pose, take }, setPlayback] = useState<Playback>({
-    pose: "parado", take: 0,
-  });
-  useEffect(() => watchGpu((status, previous) => {
-    setPlayback(current => {
-      if (status === "idle" || status === "error") return select(current, "dormindo");
-      if (status === "starting" && previous === "idle") return select(current, "acordando");
-      // A quick ready message must not cut the one-shot animation short.
-      if (status === "ready" && current.pose === "dormindo") return select(current, "parado");
-      return current;
-    });
-  }), []);
-
-  return <div className="mascot-frame"><MascotArt pose={taxado ? "taxado" : pose} take={take}><Coast /></MascotArt></div>;
 }

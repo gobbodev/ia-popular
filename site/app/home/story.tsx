@@ -1,31 +1,33 @@
 import ClipPlayer from "./clip-player";
 import MemoryGame from "./memory-game";
 import Question from "./question";
+import section from "./section.module.css";
+import css from "./story.module.css";
 
 const clip = "z5sLP7tX-xc";
 
 export default function Story() {
   return (
     <>
-      <section id="inspiracao" className="shell spread">
+      <section id="inspiracao" className={`${section.shell} ${section.spread}`}>
         <div>
-          <p className="kicker"><span>01</span> A inspiração</p>
+          <p className={section.kicker}><span>01</span> A inspiração</p>
           <h2>Do povo <em>pro Polvo.</em></h2>
-          <p>A inspiração veio de um vídeo do presidente Lula na coletiva do G20. A gente colocou um “L” no meio do povo e a ideia ganhou oito braços.</p>
-          <div className="sources">
+          <p className={section.text}>A inspiração veio de um vídeo do presidente Lula na coletiva do G20. A gente colocou um “L” no meio do povo e a ideia ganhou oito braços.</p>
+          <div className={css.sources}>
             <a href={`https://www.youtube.com/watch?v=${clip}`} target="_blank" rel="noreferrer">Ver trecho no YouTube ↗</a>
             <a href="https://www.youtube.com/watch?v=DKdKYHdMUOo" target="_blank" rel="noreferrer">Coletiva completa · Canal Gov ↗</a>
           </div>
         </div>
         <ClipPlayer clip={clip} />
       </section>
-      <section id="personagem" className="shell spread">
+      <section id="personagem" className={`${section.shell} ${section.spread} ${section.top}`}>
         <div>
-          <p className="kicker"><span>02</span> Ficha do personagem</p>
+          <p className={section.kicker}><span>02</span> Ficha do personagem</p>
           <h2>Quem é <em>esse cara?</em></h2>
-          <p>Ele mora no fundo do mar, dorme de chapéu e guarda um segredo bem em cima da sobrancelha.</p>
+          <p className={section.text}>Ele mora no fundo do mar, dorme de chapéu e guarda um segredo bem em cima da sobrancelha.</p>
         </div>
-        <div className="questions">
+        <div>
           <Question title="Quem é Letícia?">
             <p>O amor da vida do Polvo. Ela pediu uma prova de amor. Ele levou ao pé da letra e voltou com o nome tatuado na testa.</p>
           </Question>
@@ -41,13 +43,13 @@ export default function Story() {
         </div>
       </section>
       <MemoryGame />
-      <section id="experimento" className="shell spread" aria-labelledby="test-title">
+      <section id="experimento" className={`${section.shell} ${section.spread}`} aria-labelledby="test-title">
         <div>
-          <p className="kicker"><span>04</span> Bastidores · Avaliação técnica</p>
+          <p className={section.kicker}><span>04</span> Bastidores · Avaliação técnica</p>
           <h2 id="test-title">O que mudou <em>com o treino?</em></h2>
-          <p>O primeiro treino local já rodou. Agora vamos comparar as respostas a uma mesma série de perguntas e avaliar os acertos e o jeito de falar separadamente.</p>
+          <p className={css.about}>O primeiro treino local já rodou. Agora vamos comparar as respostas a uma mesma série de perguntas e avaliar os acertos e o jeito de falar separadamente.</p>
         </div>
-        <div className="comparison">
+        <div className={css.comparison}>
           <div aria-label="Três versões em comparação"><b>A</b> vs. <b>B</b> vs. <b>C</b></div>
           <strong>0 instruções de sistema</strong>
           <p>As três versões recebem a pergunta sem um <em>system prompt</em> que ensine o Polvo a falar.</p>

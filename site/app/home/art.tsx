@@ -1,4 +1,5 @@
 import Image from "next/image";
+import css from "./art.module.css";
 
 export function BrandLogo() {
   return <Image src="/ia-popular-logo.svg" width={147} height={56} alt="IA Popular" unoptimized />;
@@ -10,7 +11,7 @@ export function BrandMark() {
 
 export function Lettering() {
   return (
-    <svg viewBox="0 0 521 280" className="lettering" aria-hidden="true" fill="currentColor" fillRule="evenodd">
+    <svg viewBox="0 0 521 280" className={css.lettering} aria-hidden="true" fill="currentColor" fillRule="evenodd">
       <g transform="translate(7 13) rotate(-2 225 135)">
         {/* a IA do */}
         <g transform="translate(2 8) scale(0.89)">
@@ -47,7 +48,7 @@ export function Lettering() {
 
 export function Coast() {
   return (
-    <svg viewBox="0 0 680 470" aria-hidden="true" className="coast">
+    <svg viewBox="0 0 680 470" aria-hidden="true" className={css.coast}>
       <defs>
         <pattern id="screen" width="6" height="6" patternUnits="userSpaceOnUse">
           <circle cx="2" cy="2" r="1.15" fill="var(--sea)"/>
@@ -93,7 +94,7 @@ export function Coast() {
 
 export function Promenade() {
   return (
-    <svg aria-hidden="true" className="promenade" width="100%" height="30">
+    <svg aria-hidden="true" className={css.promenade} width="100%" height="30">
       <defs>
         <pattern id="pavement" width="112" height="30" patternUnits="userSpaceOnUse">
           <path d="M0 10C20-3 37-3 56 10S92 23 112 10V20C92 33 75 33 56 20S20 7 0 20Z" fill="currentColor"/>
