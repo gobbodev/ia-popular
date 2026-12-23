@@ -1,0 +1,2 @@
+# Com CRLF, o sh do Git no Windows nao roda os hooks.
+site/.husky/* text eol=lf

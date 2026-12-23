@@ -1,0 +1,20 @@
+name: Padrao
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  nomes:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Nome da branch e titulo do PR
+        env:
+          BRANCH: ${{ github.head_ref }}
+          TITULO: ${{ github.event.pull_request.title }}
+        run: node site/scripts/padrao.mjs pr

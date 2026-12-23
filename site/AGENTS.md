@@ -33,4 +33,4 @@ Se uma skill divergir dos docs em `node_modules/next/dist/docs/`, valem os docs,
 
 A identidade visual já foi escolhida (paletas em `app/theme.css`, mascote próprio). As skills de interface servem para corrigir uso e acessibilidade, não para trocar o visual.
 
-`npm run lint` e `npm run typecheck` são as checagens rápidas. O projeto ainda não tem testes automatizados nem CI.
+`npm run lint` e `npm run typecheck` são as checagens rápidas. A pipeline roda lint e build em cada PR. O projeto ainda não tem testes automatizados.

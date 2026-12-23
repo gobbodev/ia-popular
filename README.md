@@ -10,3 +10,5 @@ No ar em [www.iapopular.com](https://www.iapopular.com).
 | [`modelo/`](modelo/README.md) | dataset, treino, avaliação e serving |
 
 O site conversa com uma API, e a API conversa com o modelo. A API fica em um repositório privado; o contrato público está em [`site/openapi.public.json`](site/openapi.public.json). Sem ela, o chat roda em modo de prévia, com respostas prontas.
+
+Para contribuir, veja o [CONTRIBUTING.md](CONTRIBUTING.md).

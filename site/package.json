@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "api:generate": "node scripts/generate-api.mjs",
-    "api:sync": "node scripts/generate-api.mjs --sync-from-backend"
+    "api:sync": "node scripts/generate-api.mjs --sync-from-backend",
+    "prepare": "cd .. && husky site/.husky"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.211",
@@ -26,8 +27,13 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
     "openapi-typescript": "^7.13.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "lint-staged": {
+    "{app,src,scripts}/**/*.{ts,tsx,mjs}": "eslint"
   }
 }
