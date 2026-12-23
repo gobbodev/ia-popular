@@ -40,6 +40,16 @@ from transformers import BitsAndBytesConfig, TrainerCallback
 from trl import SFTConfig, SFTTrainer
 
 
+def portable_path(path: Path) -> str:
+    p = path.expanduser()
+    home = Path.home()
+    try:
+        rel = p.resolve().relative_to(home.resolve())
+        return f"~/{rel.as_posix()}"
+    except ValueError:
+        return p.as_posix()
+
+
 def query_nvidia_smi() -> dict:
     bins = ["/usr/lib/wsl/lib/nvidia-smi", "nvidia-smi"]
     for b in bins:
@@ -576,8 +586,8 @@ def main() -> None:
             "datasets": datasets.__version__,
         },
         "dataset": {
-            "train_file": train_file,
-            "val_file": val_file,
+            "train_file": portable_path(Path(train_file)),
+            "val_file": portable_path(Path(val_file)),
             "raw_train_examples": len(train_raw),
             "raw_val_examples": len(val_raw),
             "processed_train_sequences": len(trainer.train_dataset),
@@ -612,9 +622,9 @@ def main() -> None:
             "nvidia_smi_max_used_mib": max_smi_used,
         },
         "artifacts": {
-            "run_dir": str(run_dir),
-            "tensorboard_dir": str(tb_dir),
-            "adapter_path": adapter_path,
+            "run_dir": portable_path(run_dir),
+            "tensorboard_dir": portable_path(tb_dir),
+            "adapter_path": portable_path(Path(adapter_path)) if adapter_path else None,
         },
     }
 

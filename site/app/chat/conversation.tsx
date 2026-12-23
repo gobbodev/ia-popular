@@ -22,6 +22,7 @@ import {
 import { markTaxado, useTaxado } from "../taxado";
 import { computeOctopusIq } from "../score";
 import { Icon, topics } from "./art";
+import { splitPolvoBubbles } from "./bubbles";
 import css from "./chat.module.css";
 import {
   createChatId,
@@ -746,11 +747,38 @@ function Session({
               const thought = m.role === "assistant" ? reasoning(m) : "";
               const msgThinking = m.role === "assistant" && idx === messages.length - 1 && isThinking;
               if (m.role === "assistant" && !text && !thought && !msgThinking) return null;
+              const bubbles = m.role === "assistant" && text ? splitPolvoBubbles(text) : [];
               return (
                 <div className={css.message} data-role={m.role} key={m.id}>
                   <span>{m.role === "user" ? "Você" : "Polvo"}</span>
                   {m.role === "assistant" && <Thought text={thought} thinking={msgThinking} />}
-                  {text && <p>{text}</p>}
+                  {m.role === "user" && text && <p>{text}</p>}
+                  {m.role === "assistant" && bubbles.length > 0 && (
+                    <div className={css.bubbles} data-bubbles={bubbles.length}>
+                      {bubbles.map((bubble, bIdx) => {
+                        const pos = bubbles.length === 1
+                          ? "single"
+                          : bIdx === 0
+                            ? "first"
+                            : bIdx === bubbles.length - 1
+                              ? "last"
+                              : "middle";
+                        if (bubble.kind === "code") {
+                          return (
+                            <div key={bIdx} className={css.codeBubble} data-bubble="code" data-pos={pos}>
+                              {bubble.language && <div className={css.codeHeader}>{bubble.language}</div>}
+                              <pre><code>{bubble.content}</code></pre>
+                            </div>
+                          );
+                        }
+                        return (
+                          <p key={bIdx} className={css.bubble} data-bubble="text" data-pos={pos}>
+                            {bubble.content}
+                          </p>
+                        );
+                      })}
+                    </div>
+                  )}
                   {m.role === "assistant" && <Telemetry metrics={m.metadata} />}
                 </div>
               );

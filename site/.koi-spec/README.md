@@ -4,7 +4,9 @@ Demandas que só mexem em `site/`. Padrão: [`koi-spec`](../../.agents/skills/ko
 
 ## Abertas
 
-Nenhuma.
+| Demanda | Estado | Próximo passo |
+| --- | --- | --- |
+| [quebra-mensagens-chat](implementations/quebra-mensagens-chat/plan.md) | concluída na PR #8 (`stage-1`) | validar no preview da Vercel e arquivar após merge |
 
 ## Arquivadas
 

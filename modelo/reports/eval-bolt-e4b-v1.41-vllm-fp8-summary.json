@@ -1,0 +1,73 @@
+{
+  "timestamp": "2026-12-22T23:57:01-0300",
+  "stage": "T06b-post-merge-validation",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "model": "ia-popular-bolt-e4b-v1.41",
+  "runtime": "vllm-fp8_per_tensor",
+  "precision": "fp8_per_tensor",
+  "enable_thinking": true,
+  "holdout_file": "~/ia-popular/data/eval_holdout.jsonl",
+  "num_questions": 30,
+  "total_eval_s": 67.39,
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 640,
+    "repetition_penalty": 1.05,
+    "seed": 42
+  },
+  "metrics": {
+    "n": 30,
+    "avg_input_tokens": 40.7,
+    "avg_output_tokens": 134.03,
+    "ttft_mean_ms": 99.92,
+    "ttft_p50_ms": 92.72,
+    "ttft_content_p50_ms": 1162.45,
+    "decode_tps_mean": 78.21,
+    "decode_tps_p50": 79.84,
+    "e2e_tps_mean": 73.63,
+    "total_s_mean": 1.87,
+    "think_leak_count": 0,
+    "think_leak_pct": 0.0,
+    "thought_trace_count": 30,
+    "truncated_count": 0,
+    "repetitive_count": 0,
+    "python_blocks_total": 1,
+    "python_blocks_valid": 1,
+    "style_zero_accent_pct": 86.7,
+    "style_zero_punct_pct": 93.3,
+    "style_zero_upper_pct": 100.0,
+    "style_zero_oi_pct": 100.0,
+    "style_strict_clean_pct": 80.0,
+    "style_bicho_total": 0,
+    "style_eh_total": 14,
+    "style_e_accent_total": 0,
+    "style_multiline_pct": 90.0,
+    "style_avg_lines": 2.19,
+    "style_eae_greetings_ok": "3/3",
+    "max_nvidia_smi_used_mib": 14902
+  },
+  "comparison_vs_pre_merge": {
+    "reference_file": "./reports/eval-bolt-e4b-v1.31-summary.json",
+    "reference_precision": "4-bit (bnb/unsloth)",
+    "style_strict_clean_pct": {
+      "pre_merge_bnb4": 91.7,
+      "post_merge_serving": 80.0
+    },
+    "think_leak_pct": {
+      "pre_merge_bnb4": 0.0,
+      "post_merge_serving": 0.0
+    },
+    "ttft_p50_ms": {
+      "pre_merge_bnb4": 224.9,
+      "post_merge_serving": 92.72
+    },
+    "decode_tps_p50": {
+      "pre_merge_bnb4": 86.66,
+      "post_merge_serving": 79.84
+    },
+    "max_nvidia_smi_used_mib": {
+      "pre_merge_bnb4": 10258,
+      "post_merge_serving": 14902
+    }
+  }
+}

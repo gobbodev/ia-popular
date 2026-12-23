@@ -1,0 +1,41 @@
+{
+  "timestamp": "2026-12-22T23:03:44-0300",
+  "model": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+  "thought_language": "pt-br",
+  "thought_prefix": "Pensando no pedido:\n- ",
+  "load_elapsed_s": 12.27,
+  "max_thought_tokens": 320,
+  "stop_ids": [
+    101,
+    106,
+    1
+  ],
+  "train": {
+    "examples": 385,
+    "assistant_turns": 435,
+    "reused_turns": 419,
+    "closed_naturally": 435,
+    "closed_naturally_pct": 100.0,
+    "english_leak_count": 1,
+    "thought_tokens_min": 26,
+    "thought_tokens_median": 91,
+    "thought_tokens_max": 260,
+    "thought_tokens_avg": 99.1,
+    "elapsed_s": 18.85
+  },
+  "val": {
+    "examples": 34,
+    "assistant_turns": 37,
+    "reused_turns": 37,
+    "closed_naturally": 37,
+    "closed_naturally_pct": 100.0,
+    "english_leak_count": 0,
+    "thought_tokens_min": 27,
+    "thought_tokens_median": 89,
+    "thought_tokens_max": 154,
+    "thought_tokens_avg": 87.8,
+    "elapsed_s": 0.0
+  },
+  "train_out": "~/ia-popular/data/train_think_pt_v1.4.jsonl",
+  "val_out": "~/ia-popular/data/val_think_pt_v1.4.jsonl"
+}

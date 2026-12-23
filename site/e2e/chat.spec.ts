@@ -106,6 +106,42 @@ test.describe("conversa", () => {
     await page.waitForTimeout(8_000);
     expect(await pedidos(request)).toHaveLength(0);
   });
+
+  test("separa linhas por \\n em baloes consecutivos com um unico pensamento e telemetria", async ({ page, request }) => {
+    await cenario(request, { chat: "multilinhas" });
+    await page.goto("/chat");
+    await mandar(page, "oi polvo");
+
+    const turno = conversa(page).locator('[data-role="assistant"]').first();
+    const baloes = turno.locator('[data-bubble="text"]');
+    await expect(baloes).toHaveCount(3);
+    await expect(baloes.nth(0)).toHaveText("eae cara suave");
+    await expect(baloes.nth(1)).toHaveText("segunda linha chegando");
+    await expect(baloes.nth(2)).toHaveText("terceira linha final");
+    await expect(turno.getByRole("button", { name: "Ver pensamento" })).toHaveCount(1);
+    await expect(turno).toContainText("42,5 tok/s");
+
+    // Proxima mensagem preserva o texto original com \n no historico enviado a API.
+    await mandar(page, "continua");
+    await expect.poll(async () => (await pedidos(request)).length).toBe(2);
+    expect((await pedidos(request))[1].messages[1]).toEqual({
+      role: "assistant",
+      content: "eae cara suave\nsegunda linha chegando\nterceira linha final",
+    });
+  });
+
+  test("preserva bloco de codigo cercado inteiro enquanto separa prosa ao redor", async ({ page, request }) => {
+    await cenario(request, { chat: "codigo" });
+    await page.goto("/chat");
+    await mandar(page, "faz uma funcao");
+
+    const turno = conversa(page).locator('[data-role="assistant"]').first();
+    await expect(turno.locator('[data-bubble="text"]')).toHaveCount(2);
+    await expect(turno.locator('[data-bubble="code"]')).toHaveCount(1);
+    await expect(turno.locator('[data-bubble="text"]').nth(0)).toHaveText("vamo la cara");
+    await expect(turno.locator('[data-bubble="code"] pre code')).toHaveText("def soma(a, b):\n    return a + b");
+    await expect(turno.locator('[data-bubble="text"]').nth(1)).toHaveText("pronto man");
+  });
 });
 
 test.describe("limites e falhas", () => {
