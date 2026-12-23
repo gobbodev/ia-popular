@@ -3,17 +3,20 @@
 A home e o chat ficam em `site/`. A configuração padrão funciona sem chamar o modelo.
 
 ```sh
-npm ci
-npm run dev -- --hostname 127.0.0.1 --port 3060
+bun install
+bun run dev --hostname 127.0.0.1 --port 3060
 ```
 
 Abra http://127.0.0.1:3060/ ou http://127.0.0.1:3060/chat.
 
 ## Papo com o Polvo
 
-A página usa `useChat` e `DefaultChatTransport` do Vercel AI SDK. A prévia envia só a última pergunta e o número do turno a `POST /api/chat`. Essa rota local transmite respostas escritas para o personagem. Não há persistência do histórico. As três respostas completas levam o placar de 100 para 94, 88 e 83. Uma resposta interrompida não altera o placar. A ação de compartilhar inclui apenas o resultado e a URL do chat.
+Sem `POLVO_API_URL`, o chat funciona em modo de demonstração: `app/api/chat/demo.ts` responde com frases prontas do personagem, sem modelo nem GPU. Com a API, a resposta chega aos poucos, em balões, com o pensamento do modelo e a velocidade.
 
-A primeira mensagem da prévia aciona a cena de oito segundos. É possível pular ou interromper a cena. Com movimento reduzido, a página exibe a arte estática.
+- **Histórico:** as conversas ficam salvas só no navegador do visitante, até 13. O site não guarda cópia.
+- **QI do Polvo:** começa em 100 e cai até 83 conforme a conversa ocupa a memória do modelo. A regra está em `app/score.ts`.
+- **Primeira mensagem:** o Polvo acorda com uma picanha na cabeça. Interromper a cena devolve o texto sem enviar. Com movimento reduzido no sistema, a cena não aparece.
+- **VPN:** quando a API percebe uma, o Polvo fica taxado, com cota menor. O aviso continua naquele navegador.
 
 ### Integração com a API (BFF server-side)
 
@@ -23,7 +26,7 @@ Para conectar o chat a uma API real, defina as variáveis somente de servidor em
 - `POLVO_INTERNAL_PROXY_SECRET`: segredo compartilhado validado no proxy server-side.
 - `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (opcional): chave pública do widget Cloudflare Turnstile.
 
-O navegador conversa apenas com as rotas internas do Next.js (`/api/chat`, `/api/status`, `/api/ads`). O cliente envia `POST /api/chat` com `{ id, messages: [{ role, content }] }` e recebe SSE (`text/event-stream`) no protocolo UI Message Stream do AI SDK. O chat consulta `GET /api/status` ao entrar, ao voltar à janela e a cada 30 s com a página visível; `{ "chatEnabled": false }` pausa a interface. Para testar a pausa localmente no modo prévia, defina `POLVO_CHAT_ENABLED=false` antes de iniciar o Next.
+O navegador conversa apenas com as rotas internas do Next.js (`/api/chat`, `/api/status`, `/api/ads`, `/api/contract`), e todas falam com a API por `callBackend`, em `src/lib/server/backend.ts`. O cliente envia `POST /api/chat` com `{ id, messages: [{ role, content }] }` e recebe SSE (`text/event-stream`) no protocolo UI Message Stream do AI SDK. O chat consulta `GET /api/status` ao entrar, ao voltar à janela e a cada 30 s com a página visível; `{ "chatEnabled": false }` pausa a interface. Para testar a pausa localmente no modo prévia, defina `POLVO_CHAT_ENABLED=false` antes de iniciar o Next.
 
 ### Stage
 
@@ -44,3 +47,5 @@ A home e o chat compartilham as três paletas. As cores ficam em `app/theme.css`
 
 ## Mascote
 Os arquivos em `public/mascote/` incluem SVGs e as seis poses em GIF e WebP. Para regenerar, execute `node scripts/render-mascot.mjs` com Sharp disponível.
+
+Depois de regenerar, otimize os GIFs sem perda com o gifsicle 1.93, sem `--lossy` nem `--colors`: `for f in public/mascote/*.gif; do gifsicle -O3 --batch "$f"; done`.

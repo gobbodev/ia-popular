@@ -1,1 +1,1 @@
-cd site && npx --no lint-staged
+cd site && bunx --no-install lint-staged

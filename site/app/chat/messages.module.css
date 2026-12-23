@@ -1,0 +1,74 @@
+.log {
+  padding: 24px var(--pad); overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 14px;
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+}
+.log:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px }
+
+.message { display: grid; justify-items: start; gap: 5px; margin-bottom: 20px }
+.author { margin-inline: 2px; color: var(--dim); font-size: 13px; font-weight: 650 }
+.bubble {
+  max-width: 90%; padding: 13px 18px; border-radius: 5px 19px 19px; background: var(--wash); color: var(--ink);
+  font-size: 16px; line-height: 1.48; overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.message[data-role=user] { justify-items: end }
+.message[data-role=user] .bubble { border-radius: 19px 5px 19px 19px; background: var(--accent); color: var(--button-text) }
+
+.bubbles { display: grid; justify-items: start; gap: 5px; width: 100%; min-width: 0 }
+.bubbles > * { animation: arrive .18s cubic-bezier(.22,.61,.36,1) }
+@keyframes arrive { from { opacity: 0; transform: translateY(4px) } }
+.bubble[data-pos=first] { border-radius: 5px 19px 19px 6px }
+.bubble[data-pos=middle] { border-radius: 6px 19px 19px 6px }
+.bubble[data-pos=last] { border-radius: 6px 19px 19px 19px }
+
+.code {
+  max-width: 90%; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 5%, var(--panel)); color: var(--ink);
+}
+.code[data-pos=first] { border-radius: 5px 16px 16px 6px }
+.code[data-pos=middle] { border-radius: 6px 16px 16px 6px }
+.code[data-pos=last] { border-radius: 6px 16px 16px 16px }
+.language {
+  padding: 6px 14px; border-bottom: 1px solid var(--line); background: var(--wash); color: var(--dim);
+  font: 650 11px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform: lowercase;
+}
+.code pre {
+  margin: 0; padding: 12px 14px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  font: 400 13.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.code code { font-family: inherit; white-space: pre }
+
+.telemetry {
+  display: inline-block; margin-top: 2px; padding: 3px 9px; border-radius: 14px; background: var(--wash);
+  color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums;
+}
+.alert { color: var(--dim); font-size: 14px }
+.alert button { padding-block: 8px; color: var(--blue); font-weight: 650 }
+.win { color: var(--accent); font-size: 14px; font-weight: 700; text-align: center }
+.followUps { display: flex; flex-wrap: wrap; gap: 8px }
+.followUps button {
+  display: flex; align-items: center; gap: 8px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 22px;
+  color: var(--blue); font-size: 13px; font-weight: 600;
+}
+.followUps button:hover { border-color: var(--blue); background: var(--wash) }
+
+@media (max-width: 760px) {
+  .log { padding: 22px var(--pad) 12px }
+  .message { margin-bottom: 14px }
+  .message:last-child { margin-bottom: 0 }
+  .author { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+  .bubble { max-width: 88%; padding: 11px 16px; border-radius: 20px 20px 20px 5px }
+  .message[data-role=user] .bubble { border-radius: 20px 20px 5px }
+  .bubbles { gap: 4px }
+  .bubble[data-pos=first] { border-radius: 20px 20px 20px 6px }
+  .bubble[data-pos=middle] { border-radius: 6px 20px 20px 6px }
+  .bubble[data-pos=last] { border-radius: 6px 20px 20px 5px }
+  .code { max-width: 92% }
+  .code pre { padding: 10px 12px; font-size: 13px }
+  .telemetry { margin: 0; padding: 0 6px; background: transparent; font-size: 12px }
+}
+@media (max-width: 760px) and (max-height: 540px) {
+  .log { padding-block: 10px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubbles > * { animation: none }
+}

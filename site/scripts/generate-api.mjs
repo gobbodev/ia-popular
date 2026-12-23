@@ -251,7 +251,7 @@ async function main() {
   const header = [
     "/**",
     " * Arquivo gerado automaticamente por `scripts/generate-api.mjs`.",
-    " * Nao edite manualmente — rode `bun run api:generate` (ou `npm run api:generate`).",
+    " * Nao edite manualmente — rode `bun run api:generate`.",
     " */",
     "",
   ].join("\n");

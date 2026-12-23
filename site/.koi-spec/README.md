@@ -4,14 +4,15 @@ Demandas que só mexem em `site/`. Padrão: [`koi-spec`](../../.agents/skills/ko
 
 ## Abertas
 
-| Demanda | Estado | Próximo passo |
-| --- | --- | --- |
-| [quebra-mensagens-chat](implementations/quebra-mensagens-chat/plan.md) | concluída na PR #8 (`stage-1`) | validar no preview da Vercel e arquivar após merge |
+Nenhuma.
 
 ## Arquivadas
 
 | Demanda | Resultado |
 | --- | --- |
+| [refatoracao-do-site-2](implementations/archived/refatoracao-do-site-2/plan.md) | rotas, página inicial, jogo e mascote organizados; foco do teclado corrigido |
+| [refatoracao-do-site](implementations/archived/refatoracao-do-site/plan.md) | chat dividido por responsabilidade, defeitos corrigidos e página inicial no servidor |
+| [quebra-mensagens-chat](implementations/archived/quebra-mensagens-chat/plan.md) | respostas em balões, com bloco de código inteiro |
 | [jogo-cinco-fases](implementations/archived/jogo-cinco-fases/plan.md) | cinco fases, sorteio de qualquer posição e pontuação por erros |
 | [seo-compartilhamento](implementations/archived/seo-compartilhamento/plan.md) | marca IA Popular, ícones, prévia social e metadados das duas páginas |
 | [testes-do-chat](implementations/archived/testes-do-chat/plan.md) | chat testado no navegador em cada PR, antes da refatoração |

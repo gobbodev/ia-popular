@@ -8,7 +8,9 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 const FINGERPRINT_COOKIE = "polvo_fp";
 const FINGERPRINT_MAX_AGE_SECONDS = 60 * 60 * 24 * 180; // 180 dias
 
-export function getBackendBaseUrl(): string | null {
+export const noStore = { "Cache-Control": "no-store" };
+
+function getBackendBaseUrl(): string | null {
   const raw = process.env.POLVO_API_URL?.trim();
   if (!raw) return null;
   return raw.replace(/\/$/, "");
@@ -49,7 +51,7 @@ function parseCookieHeader(cookieHeader: string | null): Map<string, string> {
   return map;
 }
 
-export interface FingerprintCookieResolution {
+interface FingerprintCookieResolution {
   fingerprint: string;
   setCookieHeader: string | null;
   isNew: boolean;
@@ -81,7 +83,7 @@ export function resolveSignedFingerprint(request: Request): FingerprintCookieRes
   return { fingerprint: id, setCookieHeader, isNew: true };
 }
 
-export function extractClientIp(request: Request): string | null {
+function extractClientIp(request: Request): string | null {
   if (process.env.NODE_ENV !== "production") {
     const devOverride = process.env.POLVO_DEV_CLIENT_IP?.trim();
     if (devOverride) return devOverride;
@@ -96,12 +98,12 @@ export function extractClientIp(request: Request): string | null {
   return null;
 }
 
-export function extractClientAsn(request: Request): string | null {
+function extractClientAsn(request: Request): string | null {
   const vercelAsn = request.headers.get("x-vercel-ip-as-number")?.trim();
   return vercelAsn || null;
 }
 
-export function extractClientCountry(request: Request): string | null {
+function extractClientCountry(request: Request): string | null {
   if (process.env.NODE_ENV !== "production") {
     const devCountry = process.env.POLVO_DEV_CLIENT_COUNTRY?.trim().toUpperCase();
     if (devCountry && /^[A-Z]{2}$/.test(devCountry)) return devCountry;
@@ -111,12 +113,12 @@ export function extractClientCountry(request: Request): string | null {
   return null;
 }
 
-export function extractClientTimezone(request: Request): string | null {
+function extractClientTimezone(request: Request): string | null {
   const tz = request.headers.get("x-vercel-ip-timezone")?.trim();
   return tz && tz.length <= 64 ? tz : null;
 }
 
-export function buildBackendHeaders(
+function buildBackendHeaders(
   request: Request,
   extra?: Record<string, string>,
   fingerprint?: string,
@@ -178,4 +180,36 @@ export function buildBackendHeaders(
   }
 
   return headers;
+}
+
+/** Sem `POLVO_API_URL`, o site roda em demonstracao, sem API nem GPU. */
+export const hasBackend = () => getBackendBaseUrl() !== null;
+
+type BackendCall = {
+  method?: "GET" | "POST";
+  /** JSON ja serializado. */
+  body?: string;
+  redirect?: RequestRedirect;
+  /** Sem isto, a chamada so termina com a resposta ou com o visitante saindo. */
+  timeoutMs?: number;
+  visitor?: { fingerprint: string; isNew?: boolean };
+};
+
+/** Unica porta de saida para a API. Se o visitante desiste, a chamada tambem para. */
+export async function callBackend(
+  request: Request,
+  path: string,
+  { method = "GET", body, redirect, timeoutMs, visitor }: BackendCall = {},
+): Promise<Response> {
+  const baseUrl = getBackendBaseUrl();
+  if (!baseUrl) throw new Error("POLVO_API_URL is not set");
+  const json = body === undefined ? undefined : { "content-type": "application/json" };
+  return fetch(`${baseUrl}${path}`, {
+    method,
+    headers: buildBackendHeaders(request, json, visitor?.fingerprint, visitor?.isNew),
+    body,
+    redirect,
+    cache: "no-store",
+    signal: timeoutMs ? AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)]) : request.signal,
+  });
 }

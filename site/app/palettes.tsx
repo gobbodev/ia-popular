@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
+import css from "./palettes.module.css";
 
 const palettes = [
   { id: "bandeira", name: "Bandeira de Rua" },
@@ -17,8 +18,13 @@ function subscribe(update: () => void) {
 
 let selected: Palette = DEFAULT_THEME;
 
-export function usePalette() {
+function usePalette() {
   return useSyncExternalStore(subscribe, () => DEFAULT_THEME, () => DEFAULT_THEME);
+}
+
+/** Raiz da pagina. So ela conhece a paleta; o conteudo pode vir pronto do servidor. */
+export function ThemeRoot({ id, className, children }: { id?: string; className?: string; children: ReactNode }) {
+  return <div className={`site-root ${className ?? ""}`.trim()} data-theme={usePalette()} id={id}>{children}</div>;
 }
 
 function setTheme(next: Palette) {
@@ -34,7 +40,7 @@ export function Palettes() {
 function PaletteButtons() {
   const theme = usePalette();
   return (
-    <div className="palettes" role="group" aria-label="Paletas de cores">
+    <div className={css.palettes} role="group" aria-label="Paletas de cores">
       {palettes.map(p => (
         <button key={p.id} type="button" title={p.name} aria-label={p.name}
           aria-pressed={theme === p.id} onClick={() => setTheme(p.id)}>

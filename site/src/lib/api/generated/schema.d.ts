@@ -1,6 +1,6 @@
 /**
  * Arquivo gerado automaticamente por `scripts/generate-api.mjs`.
- * Nao edite manualmente — rode `bun run api:generate` (ou `npm run api:generate`).
+ * Nao edite manualmente — rode `bun run api:generate`.
  */
 export interface paths {
     "/v1/ads": {

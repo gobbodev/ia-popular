@@ -1,0 +1,6 @@
+.lettering { display: block; width: 100%; height: auto }
+.coast { position: absolute; inset: 0; z-index: -1; width: 100% }
+.promenade { display: block; height: 30px; color: var(--accent) }
+@media (max-width: 620px) {
+  .promenade { transform: scaleY(.8) }
+}

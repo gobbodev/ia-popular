@@ -1,0 +1,10 @@
+.sources { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-top: 24px }
+.sources a { color: var(--blue); font-size: 14px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px }
+
+.about { font-size: 17px; line-height: 1.55; letter-spacing: -.018em; text-wrap: pretty }
+.comparison { padding: clamp(22px, 3vw, 40px); border-radius: 24px; background: #112f63; color: #f6fcff }
+.comparison div { display: flex; align-items: center; gap: clamp(10px, 1.5vw, 20px); margin-bottom: 24px; color: #b7d8ff; font-weight: 600 }
+.comparison b { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: #244983; color: white; font-size: 26px }
+.comparison strong { display: block; margin-bottom: 8px; font-size: 21px }
+.comparison p { color: #e3edff; font-size: 16px; line-height: 1.55; letter-spacing: -.018em; text-wrap: pretty }
+.comparison small { display: block; margin-top: 22px; padding-top: 14px; border-top: 1px solid #416592; color: #c2dcff; font-size: 14px }

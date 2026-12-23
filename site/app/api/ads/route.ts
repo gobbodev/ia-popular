@@ -1,46 +1,24 @@
 import { connection } from "next/server";
-import { buildBackendHeaders, getBackendBaseUrl } from "../../../src/lib/server/backend";
+import { callBackend, hasBackend, noStore } from "../../../src/lib/server/backend";
+
+async function readAd(request: Request, page: string, device: string) {
+  const off = { slotKey: `${page}_${device}`, enabled: false, provider: "off", adUnitId: null, campaign: null };
+  if (!hasBackend()) return off;
+  try {
+    const upstream = await callBackend(request, `/v1/ads?${new URLSearchParams({ page, device })}`, { timeoutMs: 4000 });
+    if (!upstream.ok) return off;
+    const ad = await upstream.json();
+    // O clique passa pela rota do site, para o endereco da API nao chegar ao navegador.
+    if (typeof ad?.campaign?.id === "number") ad.campaign.clickPath = `/api/ads/${ad.campaign.id}/click`;
+    return ad;
+  } catch {
+    return off;
+  }
+}
 
 export async function GET(request: Request) {
   await connection();
-  const url = new URL(request.url);
-  const page = url.searchParams.get("page") ?? "home";
-  const device = url.searchParams.get("device") ?? "desktop";
-  const slotKey = `${page}_${device}`;
-
-  const baseUrl = getBackendBaseUrl();
-  if (!baseUrl) {
-    return Response.json(
-      { slotKey, enabled: false, provider: "off", adUnitId: null, campaign: null },
-      { headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
-  try {
-    const query = new URLSearchParams({ page, device }).toString();
-    const upstream = await fetch(`${baseUrl}/v1/ads?${query}`, {
-      method: "GET",
-      headers: buildBackendHeaders(request),
-      cache: "no-store",
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(4000)]),
-    });
-    if (!upstream.ok) {
-      return Response.json(
-        { slotKey, enabled: false, provider: "off", adUnitId: null, campaign: null },
-        { headers: { "Cache-Control": "no-store" } },
-      );
-    }
-
-    const data = await upstream.json();
-    // Reescreve o clickPath para a rota interna do BFF, mantendo o backend oculto do navegador.
-    if (data?.campaign && typeof data.campaign.id === "number") {
-      data.campaign.clickPath = `/api/ads/${data.campaign.id}/click`;
-    }
-    return Response.json(data, { headers: { "Cache-Control": "no-store" } });
-  } catch {
-    return Response.json(
-      { slotKey, enabled: false, provider: "off", adUnitId: null, campaign: null },
-      { headers: { "Cache-Control": "no-store" } },
-    );
-  }
+  const { searchParams } = new URL(request.url);
+  const ad = await readAd(request, searchParams.get("page") ?? "home", searchParams.get("device") ?? "desktop");
+  return Response.json(ad, { headers: noStore });
 }

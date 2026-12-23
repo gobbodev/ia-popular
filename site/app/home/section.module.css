@@ -1,0 +1,43 @@
+/* Largura, grade e textos que as secoes da pagina inicial dividem. */
+.shell { width: min(1180px, 88%); margin-inline: auto }
+.spread {
+  display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8%;
+  padding-block: clamp(56px, 6vw, 95px); border-bottom: 1px solid var(--line);
+}
+.top { align-items: start }
+/* So aparece para quem navega com Tab. */
+.skip {
+  position: absolute; top: 12px; left: 12px; z-index: 1; padding: 12px 18px; border-radius: 24px;
+  background: var(--accent); color: var(--button-text); font-weight: 700;
+}
+.skip:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden }
+
+.kicker {
+  display: flex; align-items: center; gap: 11px;
+  color: var(--accent); font-size: clamp(10px, .86vw, 12px); font-weight: 750; line-height: 1.4;
+  letter-spacing: .135em; text-transform: uppercase;
+}
+.kicker span {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--sun); color: #123b30; letter-spacing: 0;
+}
+/* Uma secao pode alargar o texto com --measure. */
+.text {
+  max-width: var(--measure, 435px);
+  font-size: clamp(17px, 1.38vw, 20px); line-height: 1.53; letter-spacing: -.018em; text-wrap: pretty;
+}
+
+@media (max-width: 1060px) {
+  .shell { width: 91% }
+}
+@media (max-width: 800px) {
+  .spread { grid-template-columns: 1fr; gap: 30px; padding-block: 44px }
+  .text { max-width: var(--measure, 100%) }
+}
+@media (max-width: 620px) {
+  .shell { width: calc(100% - 36px) }
+  .kicker { gap: 7px; font-size: 10px; letter-spacing: .085em }
+}
+@media (max-width: 360px) {
+  .kicker { font-size: 9px }
+}

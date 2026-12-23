@@ -30,7 +30,7 @@ export default defineConfig({
       env: { PORT: String(API_PORT) },
     },
     {
-      command: `npm run build && npm run start -- -p ${SITE_PORT}`,
+      command: `bun run build && bun run start -p ${SITE_PORT}`,
       url: `http://localhost:${SITE_PORT}/chat`,
       timeout: 240_000,
       env: {

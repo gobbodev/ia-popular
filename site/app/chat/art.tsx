@@ -7,7 +7,6 @@ const paths = {
   chat: "M21 11a9 8 0 0 1-12 7.6L3 21l1.5-6A9 8 0 1 1 21 11ZM8 11h.1m3.9 0h.1m3.9 0h.1",
   share: "M12 15V3M7 8l5-5 5 5M5 12H3v9h18v-9h-2",
   sleep: "M20.8 13.5A9 9 0 1 1 10.5 3.2q-2.5 12.8 10.3 10.3ZM17 3v6m-3-3h6",
-  skip: "M5 5l10 7-10 7ZM19 5v14",
 };
 
 export function Icon({ name, size = 20 }: { name: keyof typeof paths; size?: number }) {
@@ -42,13 +41,3 @@ export const topics = [
     </>,
   },
 ];
-
-export function Flag() {
-  return <svg aria-hidden="true" width="28" height="27" viewBox="0 0 28 27">
-    <path d="M3 26V2" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
-    <path d="M4 3C12-3 18 8 27 3V19C18 24 12 13 4 19Z" fill="#00854b"/>
-    <path d="M6 10l9-5 10 7-10 5Z" fill="#ffdd33"/>
-    <circle cx="15.5" cy="11" r="4" fill="#194aba"/>
-    <path d="M12 10q4 0 7 3" fill="none" stroke="white"/>
-  </svg>;
-}

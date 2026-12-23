@@ -197,6 +197,19 @@ test.describe("limites e falhas", () => {
     await expect(campo(page)).toBeDisabled();
   });
 
+  test("pausa no meio da resposta interrompe e mantem o que chegou", async ({ page, request }) => {
+    await cenario(request, { chat: "sem-fim" });
+    await page.goto("/chat");
+    await mandar(page, "conta tudo");
+    await expect(conversa(page)).toContainText("Primeira parte.");
+    await cenario(request, { status: { chatEnabled: false, gpuStatus: "idle" } });
+    // O chat consulta o status quando a janela volta ao foco.
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect(parar(page)).toBeHidden();
+    await expect(conversa(page)).toContainText("Primeira parte.");
+    await expect(campo(page)).toBeDisabled();
+  });
+
   test("API fora do ar nao quebra a pagina", async ({ page, request }) => {
     await cenario(request, { foraDoAr: true });
     await page.goto("/chat");
@@ -231,7 +244,12 @@ test.describe("historico neste navegador", () => {
     expect((await pedidos(request))[1].messages).toHaveLength(3);
 
     await page.getByRole("button", { name: "Chats salvos" }).click();
+    // Apagar e definitivo, entao pergunta antes; cancelar mantem a conversa.
     await page.getByRole("button", { name: "Apagar chat guarda isso" }).click();
+    await expect(page.getByRole("button", { name: "Cancelar" })).toBeFocused();
+    await page.getByRole("button", { name: "Cancelar" }).click();
+    await page.getByRole("button", { name: "Apagar chat guarda isso" }).click();
+    await page.getByRole("button", { name: "Apagar", exact: true }).click();
     // Apagar a conversa aberta fecha a lista e volta para o comeco.
     await expect(page.getByRole("heading", { name: "Puxa um assunto!" })).toBeVisible();
     await page.getByRole("button", { name: "Chats salvos" }).click();
@@ -243,10 +261,61 @@ test.describe("historico neste navegador", () => {
     await mandar(page, "conversa antiga");
     await expect(conversa(page)).toContainText("Resposta para: conversa antiga");
     await page.getByRole("button", { name: "Nova conversa" }).click();
-    await page.getByRole("button", { name: "Limpar", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Puxa um assunto!" })).toBeVisible();
     await page.getByRole("button", { name: "Chats salvos" }).click();
     await expect(page.getByRole("dialog").getByText("conversa antiga")).toBeVisible();
+  });
+
+  test("abrir uma conversa antiga nao muda a ordem da lista", async ({ page }) => {
+    const salva = (id: string, updatedAt: number) => ({
+      id, title: id, updatedAt,
+      messages: [
+        { id: `${id}-1`, role: "user", parts: [{ type: "text", text: id }] },
+        { id: `${id}-2`, role: "assistant", parts: [{ type: "text", text: `resposta de ${id}` }] },
+      ],
+    });
+    await page.addInitScript((lista) => {
+      if (!localStorage.getItem("polvo:chats:v1")) localStorage.setItem("polvo:chats:v1", JSON.stringify(lista));
+    }, [salva("recente", 2000), salva("antiga", 1000)]);
+    const titulos = page.getByRole("dialog").getByRole("listitem").getByRole("strong");
+
+    await page.goto("/chat");
+    await page.getByRole("button", { name: "Chats salvos" }).click();
+    await page.getByRole("dialog").getByText("antiga").click();
+    await expect(conversa(page)).toContainText("resposta de antiga");
+    await page.getByRole("button", { name: "Chats salvos" }).click();
+    await expect(titulos).toHaveText(["recente", "antiga"]);
+
+    // Continuar a conversa, sim, leva para o topo.
+    await page.keyboard.press("Escape");
+    await mandar(page, "continua");
+    await expect(conversa(page)).toContainText("Resposta para: continua");
+    await page.getByRole("button", { name: "Chats salvos" }).click();
+    await expect(titulos).toHaveText(["antiga", "recente"]);
+  });
+
+  test("nova conversa no meio da resposta guarda o que ja chegou", async ({ page, request }) => {
+    await cenario(request, { chat: "sem-fim" });
+    await page.goto("/chat");
+    await mandar(page, "conta tudo");
+    await expect(conversa(page)).toContainText("Primeira parte.");
+    await page.getByRole("button", { name: "Nova conversa" }).click();
+    await expect(page.getByRole("heading", { name: "Puxa um assunto!" })).toBeVisible();
+    await expect.poll(async () => (await pedidos(request))[0].interrompido).toBe(true);
+
+    await page.getByRole("button", { name: "Chats salvos" }).click();
+    await page.getByRole("dialog").getByText("conta tudo").click();
+    await expect(conversa(page)).toContainText("Primeira parte.");
+  });
+
+  test("apagar a conversa que acabou de nascer tambem limpa a tela", async ({ page }) => {
+    await page.goto("/chat");
+    await mandar(page, "efemera");
+    await expect(conversa(page)).toContainText("Resposta para: efemera");
+    await page.getByRole("button", { name: "Chats salvos" }).click();
+    await page.getByRole("button", { name: "Apagar chat efemera" }).click();
+    await page.getByRole("button", { name: "Apagar", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Puxa um assunto!" })).toBeVisible();
   });
 });
 
@@ -275,4 +344,60 @@ test("captcha: so envia depois do token, e pede outro se a API recusar", async (
   expect(await page.evaluate("window.captchaReiniciado")).toBe(true);
   await campo(page).fill("de novo");
   await expect(enviar(page)).toBeDisabled();
+});
+
+test.describe("status", () => {
+  test("uma consulta por pagina, e nova conversa nao trava o campo", async ({ page }) => {
+    let consultas = 0;
+    let lento = false;
+    await page.route("**/api/status", async (route) => {
+      consultas++;
+      if (lento) await new Promise((ok) => setTimeout(ok, 3_000));
+      await route.continue();
+    });
+    await page.goto("/chat");
+    await expect(campo(page)).toBeEnabled();
+    await page.waitForTimeout(500);
+    expect(consultas).toBe(1);
+
+    await campo(page).fill("rascunho");
+    lento = true;
+    await page.getByRole("button", { name: "Nova conversa" }).click();
+    await expect(campo(page)).toHaveValue("");
+    expect(await campo(page).isEnabled()).toBe(true);
+  });
+
+  test("os limites vem da API", async ({ page, request }) => {
+    await cenario(request, { status: { vpnDetected: true, limits: { maxMessageChars: 100, vpnTokensPer8Hours: 700 } } });
+    await page.goto("/chat");
+    await expect(page.getByText("Cota reduzida para 700 tokens")).toBeVisible();
+    await campo(page).fill("a".repeat(30));
+    await expect(page.getByText("70 caracteres restantes")).toBeVisible();
+    await expect(campo(page)).toHaveAttribute("maxlength", "100");
+  });
+});
+
+test("compartilhar o resultado copia o texto e avisa", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: undefined });
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t: string) => { document.title = t; } } });
+    localStorage.setItem("polvo:chats:v1", JSON.stringify([{
+      id: "c", title: "oitenta e tres", updatedAt: 1,
+      messages: [
+        { id: "1", role: "user", parts: [{ type: "text", text: "oi" }] },
+        { id: "2", role: "assistant", parts: [{ type: "text", text: "opa" }], metadata: { promptTokens: 14000, completionTokens: 1 } },
+      ],
+    }]));
+  });
+  await page.goto("/chat");
+  await page.getByRole("button", { name: "Chats salvos" }).click();
+  await page.getByRole("dialog").getByText("oitenta e tres").click();
+  await page.getByRole("button", { name: "Compartilhar resultado" }).click();
+  await expect(page.getByText("Resultado copiado!")).toBeVisible();
+  await expect(page).toHaveTitle(/Levei o QI do Polvo de 100 a 83/);
+});
+
+test("a pagina tem titulo para leitor de tela", async ({ page }) => {
+  await page.goto("/chat");
+  await expect(page.getByRole("heading", { level: 1, name: "Papo com o Polvo" })).toHaveCount(1);
 });

@@ -1,0 +1,40 @@
+.thought { width: min(100%, 640px); min-width: 0; margin-bottom: 4px }
+.toggle {
+  display: flex; align-items: center; gap: 9px; max-width: 100%; min-height: 44px; padding: 7px 10px 7px 14px;
+  border: 1px solid var(--line); border-radius: 24px; background: var(--panel); box-shadow: 0 2px 4px #063e2e0a;
+  color: var(--accent); font-size: 14px; font-weight: 650; line-height: 1.3; text-align: left;
+  transition: background-color .18s, border-color .18s;
+}
+.toggle:enabled { width: 232px }
+.toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.toggle:disabled { padding-inline: 2px; border-color: transparent; box-shadow: none; color: var(--dim); cursor: default }
+.icon { flex: none; width: 22px; height: 22px }
+.thought[data-thinking] .icon g { animation: dots .9s ease-in-out infinite alternate }
+@keyframes dots { from { opacity: .25 } to { opacity: 1 } }
+.chevron {
+  flex: none; width: 26px; height: 26px; margin-left: auto; padding: 4px; border-radius: 50%; background: var(--wash);
+  transition: transform .24s ease, background-color .18s, color .18s;
+}
+.toggle[aria-expanded=true] { border-color: color-mix(in srgb, var(--accent) 42%, var(--panel)); background: var(--wash) }
+.toggle[aria-expanded=true] .chevron { background: var(--accent); color: var(--button-text); transform: rotate(180deg) }
+@media (hover: hover) {
+  .toggle:enabled:hover { border-color: var(--accent); background: var(--wash) }
+  .toggle:enabled:hover .chevron { background: var(--accent); color: var(--button-text) }
+}
+.toggle:enabled:active { background: var(--sky) }
+
+.body {
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows .28s cubic-bezier(.22,.61,.36,1), opacity .2s ease;
+}
+.body[data-open] { grid-template-rows: 1fr; opacity: 1 }
+.body > div { min-height: 0; overflow: hidden }
+.content {
+  max-height: clamp(128px, 30dvh, 280px); margin: 10px 0 4px 24px; padding: 2px 12px 2px 16px; overflow-y: auto;
+  border-left: 2px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  color: var(--dim); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toggle, .chevron, .body { transition: none }
+  .thought[data-thinking] .icon g { animation: none }
+}

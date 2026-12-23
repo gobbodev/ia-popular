@@ -1,0 +1,40 @@
+.hero {
+  display: grid; grid-template-columns: 43% 57%; align-items: center;
+  padding: clamp(45px, 4.8vw, 76px) 0 clamp(54px, 5.5vw, 94px);
+}
+.copy h1 { max-width: 470px; margin: 20px 0 23px -4px; color: var(--accent) }
+.intro { max-width: 435px; font-size: clamp(17px, 1.38vw, 20px); line-height: 1.53; letter-spacing: -.018em; text-wrap: pretty }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(16px, 2vw, 32px); margin-top: 32px }
+.cta {
+  display: flex; align-items: center; gap: 20px; padding: 16px 23px 16px 26px; border-radius: 40px;
+  background: var(--accent); color: var(--button-text); font-size: 16px; font-weight: 700; line-height: 1.35;
+  transition: transform .2s, background .2s;
+}
+.cta:hover { background: var(--ink); transform: translateY(-2px) }
+.mascot { min-width: 0 }
+
+@media (max-width: 1060px) {
+  .hero { grid-template-columns: 43% 55%; column-gap: 2% }
+  .cta { gap: 12px; padding: 15px 19px; font-size: 14px }
+}
+@media (max-width: 800px) {
+  .hero { grid-template-columns: 1fr; gap: 18px; padding: 38px 0 46px }
+  .copy { display: grid; justify-items: center; text-align: center }
+  .copy h1 { width: min(85%, 390px); margin: 16px 0 }
+  .intro { max-width: 430px }
+  .actions { justify-content: center; margin-top: 22px }
+  .mascot { width: min(100%, 580px); margin-inline: auto }
+}
+@media (max-width: 620px) {
+  .hero { gap: 12px; padding-top: 30px }
+  .intro { font-size: 16px; line-height: 1.45 }
+  .actions { gap: 14px; margin-top: 18px }
+  .mascot { width: calc(100% + 18px); margin-inline: -9px }
+}
+@media (max-width: 360px) {
+  .actions { flex-direction: column; gap: 10px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta { transition: none }
+  .cta:hover { transform: none }
+}

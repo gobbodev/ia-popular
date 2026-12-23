@@ -1,0 +1,42 @@
+.about { --measure: 52ch }
+.about p + p { margin-top: 12px }
+.about h2 { text-wrap: balance }
+.about h2 em { position: relative; display: inline-block; isolation: isolate }
+.about h2 svg { position: absolute; bottom: -.1em; left: 0; z-index: -1; width: 91%; height: .23em }
+.source { display: block; margin: 16px 0; color: var(--dim); font-size: 13px; line-height: 1.55 }
+.source a { display: block; width: fit-content; text-decoration: underline; text-underline-offset: 3px }
+
+.game { padding: clamp(16px, 3vw, 32px); border: 1px solid var(--line); border-radius: 26px; background: var(--panel) }
+.status { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.status strong { font-size: clamp(17px, 1.6vw, 22px); letter-spacing: -.03em }
+.status span { color: var(--dim); font-size: 14px; white-space: nowrap }
+
+.table {
+  display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 216px;
+  font-size: 20px; letter-spacing: -.03em; text-align: center;
+}
+.table :is(img, svg) { width: 112px; height: 100px; object-fit: contain }
+.table small { max-width: 38ch; color: var(--dim); font-size: 15px; line-height: 1.4; letter-spacing: normal }
+
+.result { display: grid; justify-items: center; gap: 8px }
+.result span { color: var(--accent); font-size: 60px; font-weight: 900; line-height: 1; letter-spacing: -.06em }
+.result span small { color: inherit; font-size: 18px }
+.result b { padding: 5px 14px; border-radius: 24px; background: var(--sun); color: #123b30; font-size: 15px; letter-spacing: normal }
+
+.actions { display: grid; align-items: center; min-height: 80px }
+.next { width: 100%; min-height: 52px; border-radius: 16px; background: var(--accent); color: var(--button-text); font-weight: 700 }
+.deck { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(9px, 1.25vw, 17px) }
+.deck:focus { outline: none }
+.card {
+  display: grid; place-items: center; height: 76px; border-radius: 14px;
+  background: var(--panel); box-shadow: inset 0 0 0 2px var(--accent), 0 4px 0 var(--accent);
+}
+.card :is(svg, img) { width: 74%; height: 60px; object-fit: contain }
+
+@media (min-width: 801px) and (max-width: 1000px) {
+  .status span { font-size: 12px }
+}
+@media (max-width: 620px) {
+  .status strong { font-size: 16px }
+  .status span { font-size: 12px }
+}

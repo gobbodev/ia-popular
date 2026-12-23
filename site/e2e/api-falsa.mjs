@@ -83,13 +83,21 @@ async function responderChat(res, tipo, mensagens) {
 }
 
 createServer(async (req, res) => {
-  const { pathname } = new URL(req.url, "http://localhost");
+  const { pathname, searchParams } = new URL(req.url, "http://localhost");
   if (pathname === "/_cenario") {
     reiniciar(await lerJson(req));
     return json(res, 200, {});
   }
   if (pathname === "/_pedidos") return json(res, 200, pedidos);
   if (cenario.foraDoAr) return req.socket.destroy();
+  if (req.headers["x-internal-proxy-secret"] !== "segredo-dos-testes") return json(res, 401, {});
+  if (pathname === "/v1/contract") return json(res, 200, { openapi: "3.1.0" });
+  if (pathname === "/v1/ads") {
+    const slotKey = `${searchParams.get("page")}_${searchParams.get("device")}`;
+    return json(res, 200, { slotKey, enabled: true, provider: "direct", adUnitId: null, campaign: { id: 7, clickPath: "/v1/ads/7/click" } });
+  }
+  if (pathname === "/v1/ads/7/click") return res.writeHead(302, { location: "https://exemplo.test/oferta" }).end();
+  if (pathname === "/v1/ads/7/impression") return json(res, 200, { recorded: req.method === "POST" });
   if (pathname === "/v1/status") return json(res, 200, { ...STATUS, ...cenario.status });
   if (pathname === "/v1/chat/stream") {
     const { messages } = await lerJson(req);

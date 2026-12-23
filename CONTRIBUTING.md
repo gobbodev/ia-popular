@@ -29,8 +29,8 @@ A `stage-1` nunca é apagada. Correção urgente pode ir direto para a `main`; l
 ## Passo a passo
 
 1. Crie a branch a partir da `stage-1` atualizada.
-2. Rode `npm ci` em `site/`. Isso também liga o Husky, inclusive em cada worktree nova.
-3. Se mexeu no site, rode `npm run lint` e `npm run build` em `site/`. Para o modelo, veja [`modelo/README.md`](modelo/README.md).
+2. Rode `bun install` em `site/`. Isso também liga o Husky, inclusive em cada worktree nova.
+3. Se mexeu no site, rode `bun run lint` e `bun run build` em `site/`. Para o modelo, veja [`modelo/README.md`](modelo/README.md).
 4. Abra o PR para a `stage-1` e espere as checagens. Faça squash e apague a branch de trabalho.
 5. Para continuar, crie outra branch a partir da `stage-1`. Depois do squash, a antiga não serve mais.
 
