@@ -27,7 +27,11 @@ test("API fora do ar: cada rota responde do seu jeito", async ({ request }) => {
   await cenario(request, { foraDoAr: true });
   const status = await request.get("/api/status");
   expect(status.status()).toBe(200);
-  expect(await status.json()).toEqual({ chatEnabled: false, gpuStatus: "error", vpnDetected: false });
+  expect(await status.json()).toEqual({ chatEnabled: false, gpuStatus: "error", canWake: false, vpnDetected: false });
+
+  const wake = await request.post("/api/wake");
+  expect(wake.status()).toBe(503);
+  expect(await wake.json()).toMatchObject({ code: "BACKEND_UNAVAILABLE" });
 
   const chat = await request.post("/api/chat", { data: { messages: [{ role: "user", content: "oi" }] } });
   expect(chat.status()).toBe(503);

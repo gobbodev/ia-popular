@@ -2,12 +2,14 @@ import { useSyncExternalStore } from "react";
 import { syncTurnstileRequired } from "./chat/turnstile";
 import { markTaxado } from "./taxado";
 
-export type GpuStatus = "idle" | "starting" | "ready" | "error";
+export type GpuStatus = "idle" | "starting" | "ready" | "stopping" | "error";
 
 export type ChatStatus = {
   /** undefined = ainda nao sabemos; false = chat em pausa. */
   enabled?: boolean;
   gpuStatus?: GpuStatus;
+  canWake: boolean;
+  restingMessage?: string;
   preview: boolean;
   quotaMessage: string | null;
   version?: string;
@@ -16,20 +18,41 @@ export type ChatStatus = {
   vpnTokens: number;
 };
 
-const POLL_MS = 30_000;
+const POLL_NORMAL_MS = 30_000;
+const POLL_TRANSITION_MS = 10_000;
 const QUOTA_FALLBACK = "Você atingiu sua cota de tokens. Tente novamente mais tarde.";
 // Os limites valem ate a primeira resposta da API.
-const INITIAL: ChatStatus = { preview: false, quotaMessage: null, maxMessageChars: 640, vpnTokens: 1300 };
+const INITIAL: ChatStatus = {
+  canWake: false,
+  preview: false,
+  quotaMessage: null,
+  maxMessageChars: 640,
+  vpnTokens: 1300,
+};
 
 let snapshot = INITIAL;
 let inFlight: Promise<void> | null = null;
 let stopPolling: (() => void) | null = null;
+let reschedulePoll: (() => void) | null = null;
 const listeners = new Set<() => void>();
+
+export function isTransitioningGpuStatus(gpuStatus?: GpuStatus): boolean {
+  return gpuStatus === "starting" || gpuStatus === "stopping";
+}
+
+function pollDelayMs(gpuStatus?: GpuStatus): number {
+  return isTransitioningGpuStatus(gpuStatus) ? POLL_TRANSITION_MS : POLL_NORMAL_MS;
+}
 
 function update(patch: Partial<ChatStatus>) {
   const keys = Object.keys(patch) as (keyof ChatStatus)[];
   if (keys.every(key => snapshot[key] === patch[key])) return;
+  const wasTransitioning = isTransitioningGpuStatus(snapshot.gpuStatus);
   snapshot = { ...snapshot, ...patch };
+  const isNowTransitioning = isTransitioningGpuStatus(snapshot.gpuStatus);
+  if (wasTransitioning !== isNowTransitioning) {
+    reschedulePoll?.();
+  }
   for (const listener of listeners) listener();
 }
 
@@ -48,6 +71,8 @@ async function load() {
     update({
       enabled: data.chatEnabled,
       gpuStatus: data.gpuStatus,
+      canWake: data.canWake === true,
+      restingMessage: text(data.restingMessage),
       preview: data.preview === true,
       quotaMessage: data.quotaExceeded === true ? text(data.quotaMessage) ?? QUOTA_FALLBACK : null,
       version: text(data.activeModelVersion),
@@ -57,7 +82,7 @@ async function load() {
     });
   } catch {
     // Uma falha passageira nao fecha um chat que ja estava aberto.
-    update({ gpuStatus: "error", enabled: snapshot.enabled ?? false });
+    update({ gpuStatus: "error", canWake: false, enabled: snapshot.enabled ?? false });
   }
 }
 
@@ -67,19 +92,55 @@ export function refreshStatus(): Promise<void> {
   return inFlight;
 }
 
+/** Aplica imediatamente o retorno de POST /api/wake e acelera o polling quando em transicao. */
+export function applyWakeStatus(gpuStatus: GpuStatus, chatEnabled: boolean) {
+  update({ gpuStatus, enabled: chatEnabled });
+}
+
 /** A API recusou uma mensagem por cota: vale na hora, sem esperar a proxima consulta. */
 export function reportQuota(message?: string) {
   update({ quotaMessage: text(message) ?? QUOTA_FALLBACK });
 }
 
 function startPolling() {
-  const refresh = () => void refreshStatus();
-  refresh();
-  const interval = setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS);
-  window.addEventListener("focus", refresh);
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let active = true;
+
+  const schedule = () => {
+    if (timer) clearTimeout(timer);
+    if (!active) return;
+    timer = setTimeout(() => {
+      timer = null;
+      if (!active) return;
+      if (!document.hidden) {
+        void refreshStatus().finally(schedule);
+      } else {
+        schedule();
+      }
+    }, pollDelayMs(snapshot.gpuStatus));
+  };
+
+  const refreshNow = () => {
+    void refreshStatus().finally(schedule);
+  };
+
+  const onVisibility = () => {
+    if (!document.hidden && isTransitioningGpuStatus(snapshot.gpuStatus)) {
+      refreshNow();
+    }
+  };
+
+  reschedulePoll = schedule;
+  refreshNow();
+  window.addEventListener("focus", refreshNow);
+  document.addEventListener("visibilitychange", onVisibility);
+
   return () => {
-    clearInterval(interval);
-    window.removeEventListener("focus", refresh);
+    active = false;
+    if (timer) clearTimeout(timer);
+    if (reschedulePoll === schedule) reschedulePoll = null;
+    window.removeEventListener("focus", refreshNow);
+    document.removeEventListener("visibilitychange", onVisibility);
   };
 }
 

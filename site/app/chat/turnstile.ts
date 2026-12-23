@@ -125,6 +125,12 @@ export function refreshTurnstileIfExpired(): void {
   }
 }
 
+export function ensureTurnstileForWake(): void {
+  if (!TURNSTILE_ENABLED) return;
+  if (snapshot.required === true && snapshot.token && !snapshot.expired) return;
+  updateTurnstile({ required: true, token: null, expired: false });
+}
+
 export function useTurnstile(): TurnstileSnapshot {
   return useSyncExternalStore(subscribe, getSnapshot, () => SERVER_SNAPSHOT);
 }
@@ -134,4 +140,11 @@ export function useTurnstileReady(): boolean {
   if (!TURNSTILE_ENABLED) return true;
   if (state.required === false) return true;
   return Boolean(state.token);
+}
+
+/** Acordar a GPU exige sempre um token Turnstile valido (mesmo se ja houve passe antigo). */
+export function useWakeTurnstileReady(): boolean {
+  const state = useTurnstile();
+  if (!TURNSTILE_ENABLED) return true;
+  return Boolean(state.token) && !state.expired;
 }

@@ -55,17 +55,22 @@
       },
       "PolvoRuntimeConfig": {
         "properties": {
+          "activeGpuInstanceId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "activeGpuManaged": {
+            "type": "boolean"
+          },
+          "activeGpuPrivateIp": {
+            "nullable": true,
+            "type": "string"
+          },
           "activeModelVersion": {
             "type": "string"
           },
           "adsMode": {
             "oneOf": [
-              {
-                "enum": [
-                  "off"
-                ],
-                "type": "string"
-              },
               {
                 "enum": [
                   "direct"
@@ -81,6 +86,12 @@
               {
                 "enum": [
                   "carbon"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "off"
                 ],
                 "type": "string"
               }
@@ -111,22 +122,85 @@
               },
               {
                 "enum": [
+                  "stopping"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
                   "error"
                 ],
                 "type": "string"
               }
             ]
           },
+          "manualPause": {
+            "type": "boolean"
+          },
           "restingMessage": {
             "type": "string"
           }
         },
         "required": [
+          "activeGpuInstanceId",
+          "activeGpuManaged",
+          "activeGpuPrivateIp",
           "activeModelVersion",
           "adsMode",
           "chatEnabled",
           "gpuStatus",
+          "manualPause",
           "restingMessage"
+        ],
+        "type": "object"
+      },
+      "WakeGpuResult": {
+        "properties": {
+          "chatEnabled": {
+            "type": "boolean"
+          },
+          "gpuStatus": {
+            "oneOf": [
+              {
+                "enum": [
+                  "idle"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "starting"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "ready"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "stopping"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "error"
+                ],
+                "type": "string"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "chatEnabled",
+          "gpuStatus",
+          "message"
         ],
         "type": "object"
       }
@@ -612,6 +686,7 @@
                           "idle",
                           "starting",
                           "ready",
+                          "stopping",
                           "error"
                         ],
                         "type": "string"
@@ -634,6 +709,50 @@
         ]
       }
     },
+    "/v1/gpu/wake": {
+      "post": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "chatEnabled": {
+                      "type": "boolean"
+                    },
+                    "gpuStatus": {
+                      "enum": [
+                        "idle",
+                        "starting",
+                        "ready",
+                        "stopping",
+                        "error"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "gpuStatus",
+                    "chatEnabled",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful response"
+          }
+        },
+        "summary": "POST /v1/gpu/wake",
+        "tags": [
+          "v1"
+        ]
+      }
+    },
     "/v1/status": {
       "get": {
         "parameters": [],
@@ -646,6 +765,9 @@
                     "activeModelVersion": {
                       "type": "string"
                     },
+                    "canWake": {
+                      "type": "boolean"
+                    },
                     "chatEnabled": {
                       "type": "boolean"
                     },
@@ -657,6 +779,7 @@
                         "idle",
                         "starting",
                         "ready",
+                        "stopping",
                         "error"
                       ],
                       "type": "string"
@@ -719,6 +842,7 @@
                   "required": [
                     "chatEnabled",
                     "gpuStatus",
+                    "canWake",
                     "restingMessage",
                     "modelVersion",
                     "activeModelVersion",

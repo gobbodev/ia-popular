@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import AdSlot from "../ad-slot";
 import type { Pose } from "../mascot";
 import { ThemeRoot } from "../palettes";
 import { computeOctopusIq } from "../score";
-import { useChatStatus } from "../status";
+import { applyWakeStatus, refreshStatus, reportQuota, useChatStatus, type GpuStatus } from "../status";
 import { useTaxado } from "../taxado";
 import css from "./chat.module.css";
 import { Composer, ContextUsage } from "./composer";
@@ -18,7 +18,14 @@ import { SavedChats } from "./saved-chats";
 import { Stage } from "./stage";
 import { Topbar } from "./topbar";
 import { ChatNotice } from "./transport";
-import { useTurnstileReady } from "./turnstile";
+import {
+  ensureTurnstileForWake,
+  getTurnstileToken,
+  markTurnstileVerified,
+  requireTurnstileReverify,
+  useTurnstileReady,
+  useWakeTurnstileReady,
+} from "./turnstile";
 import { useChatSession } from "./use-chat-session";
 import { Paused, QuotaReached, Welcome } from "./welcome";
 
@@ -44,18 +51,85 @@ function Session({ mountId, saved, onOpen }: {
   const status = useChatStatus();
   const vpnLocked = useTaxado();
   const verified = useTurnstileReady();
+  const wakeVerified = useWakeTurnstileReady();
+  const [wakingGpu, setWakingGpu] = useState(false);
+  const [wakeError, setWakeError] = useState<string | null>(null);
   const savedChats = useSyncExternalStore(subscribeSavedChats, getSavedChatsSnapshot, getSavedChatsServerSnapshot);
   const chat = useChatSession({ mountId, saved, enabled: status.enabled, vpnLocked, onSave: saveChat });
 
   const { messages, pending, busy, thinking } = chat;
-  const { enabled, quotaMessage } = status;
+  const { enabled, quotaMessage, gpuStatus, canWake } = status;
   const empty = messages.length === 0 && !pending;
   const used = usedTokens(messages);
   const { score, ratio } = computeOctopusIq(used, vpnLocked);
   const won = !vpnLocked && score === LOWEST_IQ;
 
+  const canOfferWake =
+    enabled === false &&
+    canWake &&
+    !vpnLocked &&
+    !quotaMessage &&
+    (gpuStatus === "idle" || gpuStatus === "error");
+
+  useEffect(() => {
+    if (canOfferWake) ensureTurnstileForWake();
+  }, [canOfferWake]);
+
+  const activeWakeError = enabled === true || gpuStatus === "starting" ? null : wakeError;
+
+  async function handleWakeGpu() {
+    if (wakingGpu || !canOfferWake || !wakeVerified) return;
+    setWakingGpu(true);
+    setWakeError(null);
+    try {
+      const headers: Record<string, string> = {};
+      const token = getTurnstileToken();
+      if (token) headers["X-Turnstile-Token"] = token;
+
+      const response = await fetch("/api/wake", {
+        method: "POST",
+        headers,
+        cache: "no-store",
+      });
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const code = typeof data.code === "string" ? data.code : "";
+        const msg = typeof data.message === "string" ? data.message : "Não foi possível acordar o Polvo agora.";
+        if (code === "CAPTCHA_MISSING" || code === "CAPTCHA_FAILED") {
+          requireTurnstileReverify();
+          setWakeError("Verificação anti-bot expirou. Tente novamente.");
+          return;
+        }
+        if (code === "QUOTA_EXCEEDED") {
+          reportQuota(msg);
+          return;
+        }
+        setWakeError(msg);
+        void refreshStatus();
+        return;
+      }
+
+      markTurnstileVerified();
+      const nextStatus: GpuStatus =
+        data.gpuStatus === "ready" ||
+        data.gpuStatus === "starting" ||
+        data.gpuStatus === "stopping" ||
+        data.gpuStatus === "idle" ||
+        data.gpuStatus === "error"
+          ? data.gpuStatus
+          : "starting";
+      applyWakeStatus(nextStatus, data.chatEnabled === true);
+    } catch {
+      setWakeError("Falha de rede ao tentar acordar o Polvo. Tente novamente.");
+    } finally {
+      setWakingGpu(false);
+    }
+  }
+
   function pose(): Pose {
     if (vpnLocked) return "taxado";
+    if (gpuStatus === "starting") return "acordando";
     if (enabled === false) return "dormindo";
     if (pending) return "acordando";
     if (thinking) return "pensando";
@@ -79,12 +153,46 @@ function Session({ mountId, saved, onOpen }: {
     if (chatId === chat.savedId) onOpen(null);
   }
 
+  function pausedBanner() {
+    if (enabled !== false) return null;
+    if (gpuStatus === "starting") {
+      return <LogAlert>Acordando o Polvo… Leva cerca de 1 a 2 minutos e o chat libera sozinho.</LogAlert>;
+    }
+    if (gpuStatus === "stopping") {
+      return <LogAlert>O Polvo acabou de deitar. Aguarde um instante antes de acordá-lo novamente.</LogAlert>;
+    }
+    if (canOfferWake) {
+      return (
+        <LogAlert>
+          {activeWakeError ?? "O Polvo tirou uma soneca."}{" "}
+          <button type="button" disabled={wakingGpu || !wakeVerified} onClick={() => void handleWakeGpu()}>
+            {wakingGpu ? "Acordando…" : "Acordar o Polvo"}
+          </button>
+        </LogAlert>
+      );
+    }
+    return <LogAlert>{status.restingMessage ?? "O chat está em pausa no momento."}</LogAlert>;
+  }
+
   function body() {
-    if (empty && enabled === false) return <Paused gpuStatus={status.gpuStatus} />;
+    if (empty && enabled === false) {
+      return (
+        <Paused
+          gpuStatus={gpuStatus}
+          restingMessage={status.restingMessage}
+          canWake={canOfferWake}
+          waking={wakingGpu}
+          wakeReady={wakeVerified}
+          wakeError={activeWakeError}
+          onWake={() => void handleWakeGpu()}
+        />
+      );
+    }
     if (empty && quotaMessage) return <QuotaReached message={quotaMessage} />;
     if (empty) return <Welcome choose={send} />;
     return (
       <MessageLog messages={messages} pending={pending} busy={busy} thinking={thinking}>
+        {pausedBanner()}
         {enabled && quotaMessage ? <LogAlert>{quotaMessage}</LogAlert> : enabled && chat.status === "error" ? (
           <LogAlert>
             {chat.error instanceof ChatNotice ? chat.error.message : "A resposta não chegou."}{" "}
