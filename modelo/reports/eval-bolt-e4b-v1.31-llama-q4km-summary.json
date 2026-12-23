@@ -6,7 +6,7 @@
   "runtime": "llama-server",
   "precision": "Q4_K_M",
   "enable_thinking": true,
-  "holdout_file": "~/ia-do-polvo/data/eval_holdout.jsonl",
+  "holdout_file": "~/ia-popular/data/eval_holdout.jsonl",
   "num_questions": 24,
   "total_eval_s": 196.99,
   "decoding": {

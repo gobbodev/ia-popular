@@ -6,7 +6,7 @@
   "runtime": "vllm-fp8_per_tensor",
   "precision": "fp8_per_tensor",
   "enable_thinking": true,
-  "holdout_file": "~/ia-do-polvo/data/eval_holdout.jsonl",
+  "holdout_file": "~/ia-popular/data/eval_holdout.jsonl",
   "num_questions": 24,
   "total_eval_s": 195.43,
   "decoding": {

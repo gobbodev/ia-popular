@@ -34,6 +34,6 @@
     "thought_tokens_avg": 82.3,
     "elapsed_s": 27.85
   },
-  "train_out": "~/ia-do-polvo/data/train_think_pt.jsonl",
-  "val_out": "~/ia-do-polvo/data/val_think_pt.jsonl"
+  "train_out": "~/ia-popular/data/train_think_pt.jsonl",
+  "val_out": "~/ia-popular/data/val_think_pt.jsonl"
 }

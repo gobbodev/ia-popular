@@ -11,7 +11,7 @@ O desenvolvimento é no Windows, mas treino e serving dependem de ferramentas Li
 
 ## Decisão
 
-Python, caches, dados, checkpoints e pesos ficam no sistema de arquivos do WSL2, em `~/ia-do-polvo`. O repositório, no Windows, guarda só código, configs, documentos e resumos.
+Python, caches, dados, checkpoints e pesos ficam no sistema de arquivos do WSL2, em `~/ia-popular`. O repositório, no Windows, guarda só código, configs, documentos e resumos.
 
 ## Alternativas
 

@@ -25,8 +25,8 @@
     "datasets": "4.8.5"
   },
   "dataset": {
-    "train_file": "~/ia-do-polvo/data/train.jsonl",
-    "val_file": "~/ia-do-polvo/data/val.jsonl",
+    "train_file": "~/ia-popular/data/train.jsonl",
+    "val_file": "~/ia-popular/data/val.jsonl",
     "raw_train_examples": 323,
     "raw_val_examples": 28,
     "processed_train_sequences": 323,
@@ -1576,8 +1576,8 @@
     "nvidia_smi_max_used_mib": 11685
   },
   "artifacts": {
-    "run_dir": "~/ia-do-polvo/runs/bolt-e4b-v1",
-    "tensorboard_dir": "~/ia-do-polvo/runs/bolt-e4b-v1/tensorboard",
-    "adapter_path": "~/ia-do-polvo/runs/bolt-e4b-v1/final_adapter"
+    "run_dir": "~/ia-popular/runs/bolt-e4b-v1",
+    "tensorboard_dir": "~/ia-popular/runs/bolt-e4b-v1/tensorboard",
+    "adapter_path": "~/ia-popular/runs/bolt-e4b-v1/final_adapter"
   }
 }

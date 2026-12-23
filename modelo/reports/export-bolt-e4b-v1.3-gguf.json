@@ -1,10 +1,10 @@
 {
   "timestamp": "2026-12-19T21:12:40-0300",
   "base_model": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
-  "adapter": "~/ia-do-polvo/runs/bolt-e4b-v1.3/final_adapter",
+  "adapter": "~/ia-popular/runs/bolt-e4b-v1.3/final_adapter",
   "export_name": "ia-do-polvo-bolt-e4b-v1.3",
   "quant": "Q4_K_M",
-  "gguf_path": "~/ia-do-polvo/studio/exports/ia-do-polvo-bolt-e4b-v1.3/ia-do-polvo-bolt-e4b-v1.3-Q4_K_M.gguf",
+  "gguf_path": "~/ia-popular/studio/exports/ia-do-polvo-bolt-e4b-v1.3/ia-do-polvo-bolt-e4b-v1.3-Q4_K_M.gguf",
   "bf16_gguf_mb": 14250.7,
   "quant_gguf_mb": 5056.6,
   "delta_l2_layer0_down_proj": 0.202336,

@@ -6,7 +6,7 @@
   "resolved_model_name": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
   "precision": "4-bit (bnb/unsloth)",
   "enable_thinking": false,
-  "holdout_file": "~/ia-do-polvo/data/eval_holdout.jsonl",
+  "holdout_file": "~/ia-popular/data/eval_holdout.jsonl",
   "num_questions": 24,
   "total_generations": 48,
   "total_eval_s": 69.34,
