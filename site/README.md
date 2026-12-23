@@ -3,8 +3,8 @@
 A home e o chat ficam em `site/`. A configuração padrão funciona sem chamar o modelo.
 
 ```sh
-npm ci
-npm run dev -- --hostname 127.0.0.1 --port 3060
+bun install
+bun run dev --hostname 127.0.0.1 --port 3060
 ```
 
 Abra http://127.0.0.1:3060/ ou http://127.0.0.1:3060/chat.

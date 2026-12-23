@@ -1,6 +1,6 @@
 // Confere se a API em producao atende o contrato que este site le (`openapi.public.json`).
 //   node scripts/check-contract.mjs            usa o site em producao
-//   CONTRACT_URL=... npm run contract:check    usa outro endereco, como um preview
+//   CONTRACT_URL=... bun run contract:check    usa outro endereco, como um preview
 import { readFileSync } from "node:fs";
 import { compararContratos } from "./contract-diff.mjs";
 
