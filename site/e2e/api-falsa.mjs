@@ -71,6 +71,7 @@ async function responderChat(res, tipo, mensagens) {
   enviar({ type: "start" });
   enviar({ type: "reasoning-start", id: "r" });
   enviar({ type: "reasoning-delta", id: "r", delta: "Pensamento de teste." });
+  if (tipo === "contexto" && mensagens.length > 1) await esperar(1200);
   enviar({ type: "reasoning-end", id: "r" });
   enviar({ type: "text-start", id: "t" });
   if (tipo === "multilinhas") {
@@ -94,10 +95,11 @@ async function responderChat(res, tipo, mensagens) {
     if (res.destroyed) return;
     enviar({ type: "text-delta", id: "t", delta: ` Resposta para: ${pergunta}` });
   }
+  const promptTokens = tipo === "contexto" && mensagens.length === 1 ? 98 : 900;
   enviar({ type: "text-end", id: "t" });
   enviar({
     type: "message-metadata",
-    messageMetadata: { promptTokens: 900, completionTokens: 100, tokensPerSecond: 42.5, ttftMs: 120, totalMs: 900 },
+    messageMetadata: { promptTokens, completionTokens: 100, tokensPerSecond: 42.5, ttftMs: 120, totalMs: 900 },
   });
   enviar({ type: "finish", finishReason: "stop" });
   res.end("data: [DONE]\n\n");
