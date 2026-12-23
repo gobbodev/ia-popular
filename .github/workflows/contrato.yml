@@ -2,7 +2,9 @@ name: Contrato
 
 # Compara o contrato que o site le com o da API em producao. O endereco da API nao aparece aqui.
 on:
+  # So em PR para a main: na stage-1, o site pode usar algo que a API ainda nao publicou em producao.
   pull_request:
+    branches: [main]
   push:
     branches: [main]
   schedule:
