@@ -4,24 +4,18 @@ import css from "./project.module.css";
 import section from "./section.module.css";
 
 const linkedIn = "https://www.linkedin.com/in/gobbodev/";
-const repository = process.env.NEXT_PUBLIC_REPOSITORY_URL?.trim();
+const repository = "https://github.com/gobbodev/ia-popular";
 
 function ProjectLinks() {
-  const github = (
-    <>
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>
-      </svg>
-      Código no GitHub
-    </>
-  );
   return (
     <div className={css.links}>
-      {repository ? (
-        <a href={repository} target="_blank" rel="noreferrer">{github}<span aria-hidden="true">↗</span></a>
-      ) : (
-        <div>{github}<small>Em breve</small></div>
-      )}
+      <a href={repository} target="_blank" rel="noreferrer">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>
+        </svg>
+        Código no GitHub
+        <span aria-hidden="true">↗</span>
+      </a>
       <a href={linkedIn} target="_blank" rel="noreferrer">
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
           <rect x="2" y="2" width="20" height="20" rx="3"/>
