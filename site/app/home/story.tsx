@@ -4,7 +4,7 @@ import Question from "./question";
 import section from "./section.module.css";
 import css from "./story.module.css";
 
-const clip = "z5sLP7tX-xc";
+const clip = "aDZblHQFNfE";
 
 export default function Story() {
   return (
@@ -15,7 +15,7 @@ export default function Story() {
           <h2>Do povo <em>pro Polvo.</em></h2>
           <p className={section.text}>A inspiração veio de um vídeo do presidente Lula na coletiva do G20. A gente colocou um “L” no meio do povo e a ideia ganhou oito braços.</p>
           <div className={css.sources}>
-            <a href={`https://www.youtube.com/watch?v=${clip}`} target="_blank" rel="noreferrer">Ver trecho no YouTube ↗</a>
+            <a href={`https://www.youtube.com/shorts/${clip}`} target="_blank" rel="noreferrer">Ver trecho no YouTube ↗</a>
             <a href="https://www.youtube.com/watch?v=DKdKYHdMUOo" target="_blank" rel="noreferrer">Coletiva completa · Canal Gov ↗</a>
           </div>
         </div>

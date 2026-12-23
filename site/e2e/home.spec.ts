@@ -25,8 +25,20 @@ test("menu do celular abre, fecha com Esc e ao escolher um link", async ({ page,
   await expect(page.getByRole("button", { name: "Abrir menu" })).toBeVisible();
 });
 
-test("perguntas abrem e o video so carrega depois do clique", async ({ page }) => {
+test("perguntas abrem e o video inicia em 1,25x a cada clique", async ({ page }) => {
   await page.route("https://www.youtube-nocookie.com/**", (route) => route.fulfill({ body: "" }));
+  await page.route("https://www.youtube.com/iframe_api", (route) => route.fulfill({
+    contentType: "application/javascript",
+    body: `window.YT = {
+      ready: callback => callback(),
+      Player: class {
+        constructor(frame, { events }) {
+          events.onReady({ target: { setPlaybackRate: rate => frame.dataset.rate = rate } });
+        }
+        destroy() {}
+      }
+    };`,
+  }));
   const resposta = page.getByText("Ela pediu uma prova de amor.");
   const pergunta = page.getByRole("button", { name: "Quem é Letícia?" });
   await expect(pergunta).toHaveAttribute("aria-expanded", "false");
@@ -34,11 +46,18 @@ test("perguntas abrem e o video so carrega depois do clique", async ({ page }) =
   await expect(pergunta).toHaveAttribute("aria-expanded", "true");
   await expect(resposta).toBeVisible();
 
-  await expect(page.locator("iframe")).toHaveCount(0);
-  await page.getByRole("button", { name: /^Assistir ao trecho/ }).click();
-  await expect(page.locator("iframe")).toHaveCount(1);
-  await page.getByRole("button", { name: /Fechar vídeo/ }).click();
-  await expect(page.locator("iframe")).toHaveCount(0);
+  const frame = page.locator("iframe");
+  const link = page.getByRole("link", { name: /Ver trecho no YouTube/ });
+  await expect(link).toHaveAttribute("href", "https://www.youtube.com/shorts/aDZblHQFNfE");
+  await expect(page.locator('script[src="https://www.youtube.com/iframe_api"]')).toHaveCount(0);
+  await expect(frame).toHaveCount(0);
+  for (let abertura = 0; abertura < 2; abertura++) {
+    await page.getByRole("button", { name: /^Assistir ao trecho/ }).click();
+    await expect(frame).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\/embed\/aDZblHQFNfE\?.*enablejsapi=1/);
+    await expect(frame).toHaveAttribute("data-rate", "1.25");
+    await page.getByRole("button", { name: /Fechar vídeo/ }).click();
+    await expect(frame).toHaveCount(0);
+  }
 });
 
 const CARTAS = ["Polvo", "Chapéu", "Brasil"];
