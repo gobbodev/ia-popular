@@ -44,6 +44,30 @@ test.describe("conversa", () => {
     expect(pedido.headers["x-polvo-fingerprint"]).toBeTruthy();
   });
 
+  test("mantém o QI e o contexto ao pensar e escrever até receber a nova contagem", async ({ page, request }) => {
+    await cenario(request, { chat: "contexto" });
+    await page.goto("/chat");
+    const qi = page.getByLabel("Barra do chat").locator("b");
+    const uso = page.locator("form aside b");
+    await mandar(page, "primeira");
+    await expect(uso).toHaveText("198 / 65.536");
+    await expect(qi).toHaveText("98");
+
+    await mandar(page, "segunda");
+    await expect(conversa(page).getByRole("button", { name: "Ocultar pensamento" })).toBeVisible();
+    for (const pose of ["pensando", "falando"]) {
+      await expect(page.locator("[data-pose]")).toHaveAttribute("data-pose", pose);
+      await expect(qi).toHaveText("98");
+      await expect(uso).toHaveText("198 / 65.536");
+    }
+
+    await expect(uso).toHaveText("1.000 / 65.536");
+    await expect(qi).toHaveText("90");
+    await page.getByRole("button", { name: "Nova conversa" }).click();
+    await expect(uso).toHaveText("— / 65.536");
+    await expect(qi).toHaveText("100");
+  });
+
   test("a segunda mensagem leva a conversa inteira", async ({ page, request }) => {
     await page.goto("/chat");
     await mandar(page, "primeira");
@@ -223,6 +247,7 @@ test.describe("limites e falhas", () => {
     await botao.click();
 
     await expect(page.getByRole("heading", { name: /Acordando o Polvo/ })).toBeVisible();
+    await expect(page.locator("[data-pose]")).toHaveAttribute("data-pose", "dormindo");
     const wakes = (await (await request.get(`${API}/_wakes`)).json()) as Array<{ headers: Record<string, string> }>;
     expect(wakes).toHaveLength(1);
     expect(wakes[0].headers["x-turnstile-token"]).toBe("wake-token-ok");
@@ -231,7 +256,48 @@ test.describe("limites e falhas", () => {
     await cenario(request, { status: { chatEnabled: true, gpuStatus: "ready", canWake: true } });
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
     await expect(campo(page)).toBeEnabled();
+    // Com movimento reduzido, vai direto de dormindo para acordado.
+    await expect(page.locator("[data-pose]")).toHaveAttribute("data-pose", "parado");
   });
+
+  for (const durante of [false, true]) {
+    test(`GPU liga antes da picanha e recebe uma mensagem ${durante ? "durante a" : "depois da"} cena`, async ({ page, request }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await cenario(request, { status: { chatEnabled: false, gpuStatus: "starting" } });
+      await page.goto("/chat");
+      const palco = page.locator("[data-pose]");
+      await expect(page.getByRole("heading", { name: /Acordando o Polvo/ })).toBeVisible();
+      await expect(palco).toHaveAttribute("data-pose", "dormindo");
+      await expect(campo(page)).toBeDisabled();
+
+      const atualizar = () => page.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await cenario(request, { status: { chatEnabled: false, gpuStatus: "ready" } });
+      await atualizar();
+      await expect(page.getByText(/A GPU já está pronta/)).toBeVisible();
+      await expect(palco).toHaveAttribute("data-pose", "dormindo");
+
+      await cenario(request, { status: { chatEnabled: true, gpuStatus: "ready" } });
+      await atualizar();
+      await expect(palco).toHaveAttribute("data-pose", "acordando");
+      const cena = palco.locator("img");
+      const src = await cena.getAttribute("src") ?? "";
+      expect(src).toContain("polvo-acordando.webp");
+      await atualizar();
+      if (durante) {
+        await mandar(page, "bom dia");
+        await expect(cena).toHaveAttribute("src", src);
+        expect(await pedidos(request)).toHaveLength(0);
+      } else {
+        await expect(palco).toHaveAttribute("data-pose", "parado", { timeout: 8500 });
+        expect(await pedidos(request)).toHaveLength(0);
+        await mandar(page, "bom dia");
+        await expect(palco).not.toHaveAttribute("data-pose", "acordando");
+      }
+      await expect(conversa(page)).toContainText("Resposta para: bom dia", { timeout: durante ? 10000 : 3500 });
+      await expect(palco).toHaveAttribute("data-pose", "parado");
+      expect(await pedidos(request)).toHaveLength(1);
+    });
+  }
 
   test("estado stopping nao mostra botao de acordar", async ({ page, request }) => {
     await cenario(request, { status: { chatEnabled: false, gpuStatus: "stopping", canWake: true } });

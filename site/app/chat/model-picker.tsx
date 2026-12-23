@@ -1,11 +1,12 @@
 import Image from "next/image";
+import { Icon } from "./art";
 import css from "./model-picker.module.css";
 import { Sheet, useCloseSheet } from "./sheet";
 
 export function ModelPicker({ version }: { version?: string }) {
   return (
     <Sheet title={<>Escolha o <em>modelo</em></>}
-      button={{ className: css.trigger, "aria-label": "Selecionar modelo", children: "+" }}>
+      button={{ className: css.trigger, "aria-label": "Selecionar modelo", children: <Icon name="plus" size={22} /> }}>
       <Models version={version} />
     </Sheet>
   );
