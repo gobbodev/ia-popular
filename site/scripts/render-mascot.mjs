@@ -89,7 +89,8 @@ function can() {
     oval(0,-106,65,13,light,6),oval(0,-106,49,7,"#9aaea7"),
     oval(-22,-106,15,5,ink),oval(3,-108,14,5,light,3),
     path("M-65-28Q0-20 65-48M-65 31Q0 39 65 12","none",4,"#ffce65"),
-    group("translate(-64 -21) skewY(-8) scale(.96 1.12)",`<g fill-rule="evenodd" aria-label="BRAHSA">${label}</g>`),
+    // Center the 130 x 31 wordmark between the gold curves before tilting it.
+    group("translate(0 -2.6) skewY(-8) scale(.93 1.12) translate(-65 -15.5)",`<g fill-rule="evenodd" aria-label="BRAHSA">${label}</g>`),
     path("M-18-60L-9-54L-3-67L5-55L16-64L12-47L-14-44Z","#ffd666"),
     path("M-56-80V-54M-56-46V-42","none",5,"#ffd2a3"),
     oval(46,-67,4,6,light),oval(35,-57,2,3,light),

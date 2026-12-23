@@ -7,7 +7,7 @@ import { useCallback, useEffect, useEffectEvent, useId, useRef, useState, useSyn
 import AdSlot from "../ad-slot";
 
 import { BrandMark, Promenade } from "../home-art";
-import { MascotArt, type Pose } from "../mascot";
+import { MascotArt, type GpuStatus, type Pose } from "../mascot";
 import { PaletteCycle, Palettes, usePalette } from "../palettes";
 import {
   getTurnstileToken,
@@ -258,6 +258,16 @@ function ShareScoreButton({ onNotice, compact }: { onNotice: (msg: string) => vo
   );
 }
 
+function pauseMessage(gpuStatus?: GpuStatus) {
+  switch (gpuStatus) {
+    case "idle": return "A GPU que roda a IA do Polvo está em pausa.";
+    case "starting": return "A GPU que roda a IA do Polvo está ligando.";
+    case "ready": return "A GPU já está pronta, mas o chat ainda está em pausa.";
+    case "error": return "O chat está indisponível. Não foi possível confirmar o estado da GPU.";
+    default: return "A GPU da IA pode estar em pausa ou em manutenção.";
+  }
+}
+
 function Welcome({ choose }: { choose: (text: string) => void }) {
   return (
     <div className={css.welcome}>
@@ -410,6 +420,7 @@ function Session({
   session: number;
 }) {
   const [enabled, setEnabled] = useState<boolean>();
+  const [gpuStatus, setGpuStatus] = useState<GpuStatus>();
   const [preview, setPreview] = useState(false);
   const vpnLocked = useTaxado();
   const turnstileReady = useTurnstileReady();
@@ -491,10 +502,14 @@ function Session({
         setVersion(typeof data.activeModelVersion === "string" ? data.activeModelVersion.trim() : undefined);
         setLimit(Number.isSafeInteger(data.contextWindowTokens) && data.contextWindowTokens > 0
           ? data.contextWindowTokens : undefined);
+        setGpuStatus(data.gpuStatus);
         setEnabled(data.chatEnabled);
         if (!data.chatEnabled) pauseChat();
       } catch {
-        if (!controller.signal.aborted) setEnabled(previous => previous ?? false);
+        if (!controller.signal.aborted) {
+          setGpuStatus("error");
+          setEnabled(previous => previous ?? false);
+        }
       } finally {
         checking = false;
       }
@@ -705,11 +720,10 @@ function Session({
         </div>
         {empty && enabled === false ? (
           <div className={css.welcome} role="status">
-
-
-
-
-            <section className={css.pause}><h2>Pausa pro <em>café.</em></h2><p>O chat está em pausa. Volte daqui a pouco pra conversar com o Polvo.</p></section>
+            <section className={css.pause}>
+              <h2>Pausa pro <em>café.</em></h2>
+              <p>{pauseMessage(gpuStatus)} Volte daqui a pouco pra conversar com o Polvo.</p>
+            </section>
           </div>
         ) : empty && quotaMessage ? (
           <div className={css.welcome} role="status">

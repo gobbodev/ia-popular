@@ -231,7 +231,34 @@ body:has(.player[open]) { overflow: hidden }
 footer { justify-content: space-between; gap: 12px; padding-block: 32px; color: var(--dim); font-size: 13px }
 footer .brand { font-size: 18px }
 footer .brand svg { width: 30px; height: 30px }
-footer a:last-child { font-weight: 700 }
+footer > a:last-child { font-weight: 700 }
+.project-links { display: grid; gap: 12px }
+.project-shortcuts { display: flex; align-items: center; gap: 24px }
+:is(.project-links, .project-shortcuts) > :is(a, div) {
+  display: flex; align-items: center; gap: 10px; font-weight: 650; min-height: 44px;
+}
+.project-links > :is(a, div) {
+  padding: 18px 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+}
+.project-links svg { color: var(--accent); flex: none }
+.project-links span { margin-left: auto; font-size: 20px; color: var(--accent) }
+.project-links a:hover { border-color: var(--accent); background: var(--sky) }
+.project-links small, .project-shortcuts small {
+  padding: 3px 8px; margin-left: auto; border-radius: 10px;
+  font-size: 12px; color: var(--dim); background: var(--sky); white-space: nowrap;
+}
+.project-shortcuts svg { width: 17px; height: 17px }
+.project-shortcuts span { display: none }
+@media (max-width: 800px) {
+  .project-links > :is(a, div) { padding: 14px; font-size: 15px }
+  .project-shortcuts { order: 1; width: 100%; gap: 18px }
+  .project-shortcuts > :is(a, div) { gap: 6px }
+}
+
 
 @media (min-width: 801px) and (max-width: 1000px) {
   .topbar { grid-template-columns: auto 1fr auto; column-gap: 14px }
@@ -262,7 +289,6 @@ footer a:last-child { font-weight: 700 }
   .spread { grid-template-columns: 1fr; gap: 30px; padding-block: 44px }
   .spread p:not(.kicker) { max-width: 100% }
   footer { flex-wrap: wrap }
-  footer span { order: 1; width: 100% }
 }
 @media (max-width: 800px) {
   .topbar { grid-template-columns: 1fr auto auto; grid-template-rows: 73px auto }
@@ -344,5 +370,8 @@ footer a:last-child { font-weight: 700 }
 .recall .tile {height:76px;aspect-ratio:auto}
 .recall .tile :is(svg,img) {height:60px;object-fit:contain}
 
+#evolucao h2 { text-wrap: balance }
+#evolucao p:not(.kicker) { max-width: 52ch }
+#evolucao p + p { margin-top: 12px }
 .memorySource {display:block;margin:16px 0;color:var(--dim);font-size:13px;line-height:1.55}
-.memorySource a {text-decoration:underline;text-underline-offset:3px}
+.memorySource a {display: block; width: fit-content; text-decoration:underline;text-underline-offset:3px}

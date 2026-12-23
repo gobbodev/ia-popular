@@ -110,10 +110,11 @@ export default function MemoryGame() {
     <section id="evolucao" className="shell spread">
       <div>
         <p className="kicker"><span>03</span> Jogo da memória</p>
-        <h2>Segura <em>essa pista!</em></h2>
-        <p>Em conversas longas, um detalhe importante pode passar batido. Você lembra da carta certa no meio das distrações?</p>
-        <p>Veja 3, 5 e depois 7 cartas. A cada rodada, o Polvo pergunta por uma das primeiras.</p>
-        <small className="memorySource">Em modelos de IA de vários tamanhos, esse efeito varia com a tarefa, o modelo e a posição do detalhe. <a href="https://aclanthology.org/2024.tacl-1.9/" target="_blank" rel="noreferrer">Liu et al., <i>Lost in the Middle</i> (TACL, 2024)</a></small>
+        <h2>A IA <em>perdeu o fio?</em></h2>
+        <p>Você pede uma receita sem leite. Muitas mensagens depois, a IA sugere um pudim de leite. O que aconteceu?</p>
+        <p>Quanto mais a conversa cresce, mais contexto a IA precisa consultar. Ela pode deixar passar uma instrução no meio do papo e dar uma resposta menos precisa.</p>
+        <p><strong>Agora é sua vez.</strong> Memorize 3, depois 5 e por fim 7 cartas. A cada rodada, o Polvo vai perguntar por uma das primeiras.</p>
+        <small className="memorySource">Na IA, esse efeito varia conforme o modelo, a tarefa e a posição da informação. <a href="https://aclanthology.org/2024.tacl-1.9/" target="_blank" rel="noreferrer">Liu et al., <i>Lost in the Middle</i> (TACL, 2024)</a></small>
         <Score progress={taxado ? 3 : round + Number(!!answer)}/>
       </div>
       <div className="game recall">
