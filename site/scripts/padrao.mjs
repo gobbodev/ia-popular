@@ -5,14 +5,14 @@
 import { readFileSync } from "node:fs";
 
 const TIPOS = "feat|fix|refactor|docs|test|ci|chore";
-// As formas "revert" sao as que o botao Revert do GitHub cria.
-const BRANCH = new RegExp(`^((${TIPOS})/[a-z0-9]+(-[a-z0-9]+)*|revert-\\d+-.+)$`);
+// As formas "revert" sao as que o botao Revert do GitHub cria. "stage-N" junta as mudancas de um lote.
+const BRANCH = new RegExp(`^((${TIPOS})/[a-z0-9]+(-[a-z0-9]+)*|stage-[1-9]\\d*|revert-\\d+-.+)$`);
 const TITULO = new RegExp(`^((${TIPOS})(\\([a-z0-9-]+(,[a-z0-9-]+)*\\))?!?: \\S.*|Revert ".+)$`);
 const AUTOMATICO = /^(Merge|fixup!|squash!) /;
 
 const erros = [];
 const branch = (nome) => {
-  if (!BRANCH.test(nome)) erros.push(`Branch fora do padrao: "${nome}". Use tipo/descricao-curta, como feat/limite-diario.`);
+  if (!BRANCH.test(nome)) erros.push(`Branch fora do padrao: "${nome}". Use tipo/descricao-curta, como feat/limite-diario, ou stage-N.`);
 };
 const titulo = (texto, origem) => {
   if (!TITULO.test(texto)) erros.push(`${origem} fora do padrao: "${texto}". Use tipo(area): descricao, como fix(chat): corrige a rolagem.`);

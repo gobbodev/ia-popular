@@ -29,7 +29,7 @@ O navegador conversa apenas com as rotas internas do Next.js (`/api/chat`, `/api
 
 Cada PR ganha um preview na Vercel, ligado a uma API de stage. O chat funciona inteiro, com um modelo falso, que responde "Aqui é o Polvo de stage". O Turnstile usa a chave de teste da Cloudflare, que sempre passa. Nada do que acontece ali chega à produção.
 
-O link do preview fica no próprio PR e pede login na Vercel. As variáveis estão no projeto da Vercel, no ambiente Preview.
+O link do preview fica no próprio PR e pede login na Vercel. A branch `stage-N` do lote atual também tem o dela, que mostra tudo que já entrou no lote. As variáveis estão no projeto da Vercel, no ambiente Preview.
 
 ## Publicidade
 
