@@ -1,4 +1,5 @@
 import { createContext, use, useId, useRef, type ComponentProps, type ReactNode } from "react";
+import { Icon } from "./art";
 import css from "./sheet.module.css";
 
 const CloseSheet = createContext<() => void>(() => {});
@@ -22,8 +23,12 @@ export function Sheet({ button, title, children }: {
       <dialog ref={dialog} className={css.sheet} aria-labelledby={titleId}
         onClick={event => { if (event.target === event.currentTarget) close(); }}>
         <section>
-          <h2 id={titleId}>{title}</h2>
-          <button type="button" aria-label="Fechar" className={css.close} onClick={close}>×</button>
+          <header>
+            <h2 id={titleId}>{title}</h2>
+            <button type="button" aria-label="Fechar" className={css.close} onClick={close}>
+              <Icon name="close" />
+            </button>
+          </header>
           <CloseSheet value={close}>{children}</CloseSheet>
         </section>
       </dialog>

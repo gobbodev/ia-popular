@@ -1,4 +1,5 @@
 const paths = {
+  close: "M5 5l14 14M19 5 5 19",
   back: "M20 12H4m7-7-7 7 7 7",
   send: "M12 20V4M5 11l7-7 7 7",
   stop: "M6 6h12v12H6z",
