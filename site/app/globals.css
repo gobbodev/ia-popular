@@ -331,6 +331,8 @@ footer > a:last-child { font-weight: 700 }
 .recall .tile :is(svg,img) {height:60px;object-fit:contain}
 
 #evolucao h2 { text-wrap: balance }
+#evolucao h2 em { position: relative; display: inline-block; isolation: isolate }
+#evolucao h2 svg { position: absolute; left: 0; bottom: -.1em; width: 91%; height: .23em; z-index: -1 }
 #evolucao p:not(.kicker) { max-width: 52ch }
 #evolucao p + p { margin-top: 12px }
 .memorySource {display:block;margin:16px 0;color:var(--dim);font-size:13px;line-height:1.55}

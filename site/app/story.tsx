@@ -32,6 +32,9 @@ export default function Story() {
           <Question title="E o palhacinho no tentáculo?">
             <p>O tatuador pediu pra ele escolher um braço. Foi a parte mais demorada.</p>
           </Question>
+          <Question title="Pra que time o Polvo torce?">
+            <p>Pro Vasco da Gama! Um tentáculo tem o escudo, outro tem o palhacinho e os outros seis ficam livres pra comemorar o gol.</p>
+          </Question>
           <Question title="Como se acorda um polvo?">
             <p>Com uma picanha certeira no chapéu. Mande a primeira mensagem no chat pra ver o susto.</p>
           </Question>

@@ -70,10 +70,25 @@ function clownTattoo({at,angle,radius}) {
 }
 
 function vascoTattoo({at,angle,radius}) {
-  const [x,y] = at(-.38);
-  const cross = "M-11-16H11L5-5L16-11V11L5 5L11 16H-11L-5 5L-16 11V-11L-5-5Z";
-  return group(`translate(${x} ${y}) rotate(${round(angle*180/PI-90)}) scale(${radius/44})`,
-    path(cross,"#cf2235",5,"#432a24") + path(cross,"#cf2235",2.3,"#fff5df"));
+  const [x,y] = at(-.375);
+  const pen = "#644936", cream = "#ffdf8e";
+  const shield = "M-23-49Q0-56 23-49C18-30 27-23 43-26C44 13 36 38 0 52C-36 38-44 13-43-26C-27-23-18-30-23-49Z";
+  return group(`translate(${x} ${y}) rotate(${round(angle*180/PI)}) scale(${radius/116})`, [
+    path(shield,pen,7,pen),
+    path(shield,pen,3,cream),
+    path("M-35 19L21-37Q26-24 43-26L-23 37Q-31 29-35 19Z",cream),
+    // Caravela, com a cruz na vela maior.
+    path("M0-44V-18","none",3,cream),
+    path("M-14-31Q8-44 12-30Q2-32-11-25Z",cream,2,pen),
+    path("M0-45L-12-40H0Z",cream),
+    path("M-12-23Q23-39 19-11H-15Q-8-17-12-23Z",cream,3,pen),
+    path("M-20-22Q-7-12-14 7L-28 12Q-16-5-20-22Z",cream,3,pen),
+    path("M-16-15H24Q30 2 18 12Q12 4-16 12Q-8-1-16-15Z",cream,3,pen),
+    path("M-2-11H12Q7-8 7-5Q10-5 13-9V4Q10 0 7 0Q7 3 12 6H-2Q3 3 3 0Q0 0-3 4V-9Q0-5 3-5Q3-8-2-11Z","#ba4831"),
+    path("M-14 12Q-4 12 11 9L20 3L13 20Q-9 30-14 12Z","#c37348",3,pen),
+    path("M-10 17L14 13M-20 25Q-15 29-9 25Q-3 30 3 25Q9 29 15 24","none",2.5,pen),
+    path("M-17 28Q-12 31-7 28Q-2 32 4 28Q10 31 15 27","none",2.6,cream),
+  ].join(""));
 }
 
 // Custom condensed lettering keeps the can legible without a system font.
@@ -231,7 +246,7 @@ function octopus(state,time,sleep,shock) {
       arm([422,352,52],[
         [543,392,674,350,683,260,32],
         [688,216,636,210,620,239,13],
-      ],1,[4,9,14,19,25,36,44]) + group("translate(627 183) rotate(8)",can())),
+      ],1,[4,9,14,19,25,36,44],gold,{index:10,draw:vascoTattoo}) + group("translate(627 183) rotate(8)",can())),
     head(open,thought,angle,lift,asleep,shock),
     // Low pair, then the two foreshortened foreground arms.
     arm([307,369,53],[
@@ -253,7 +268,7 @@ function octopus(state,time,sleep,shock) {
       [432,435,387,524,464,559+6*cos(t),32],
       [535,593+6*cos(t),591,521,543,485,16],
       [508,458,481,506,519,512,4],
-    ],1,[7,14,20,25,31,37,42,47],gold,{index:15,draw:vascoTattoo}),
+    ],1,[7,14,20,25,31,37,42,47]),
     // Webbing joins all four roots, leaving folds between the arms.
     path("M247 336Q290 305 322 307L376 307Q430 306 465 337L483 368Q460 398 458 421Q389 368 358 414Q319 369 254 411L231 360Z",gold),
     

@@ -69,7 +69,6 @@ function Score({ progress }: { progress: number }) {
           <g key={x} transform={`translate(${x} ${y})`} textAnchor="middle">
             <circle r="8" fill={i <= progress ? "var(--accent)" : "var(--panel)"} stroke="var(--accent)" strokeWidth="3"/>
             <text x={i===3?-20:0} y="-18" fontSize="26" fontWeight="800" fill="var(--ink)">{scores[i]}</text>
-            {i === 0 && <text y="34" fontSize="18" fill="var(--dim)">Início</text>}
           </g>
         ))}
         <g transform="translate(419 142)">
@@ -137,7 +136,11 @@ export default function MemoryGame() {
     <section id="evolucao" className="shell spread">
       <div>
         <p className="kicker"><span>03</span> Jogo da memória</p>
-        <h2>A IA <em>perdeu o fio?</em></h2>
+        <h2>
+          A IA <em>viajoouu?<svg aria-hidden="true" viewBox="0 0 200 16" preserveAspectRatio="none">
+            <path d="M1 11Q79 -4 200 3L193 10Q95 6 4 16Z" fill="var(--sun)" />
+          </svg></em>
+        </h2>
         <p>Você pede uma receita sem leite. Muitas mensagens depois, a IA sugere um pudim de leite. O que aconteceu?</p>
         <p>Quanto mais a conversa cresce, mais contexto a IA precisa consultar. Ela pode deixar passar uma instrução no meio do papo e dar uma resposta menos precisa.</p>
         <p><strong>E não é só a IA que esquece, não.</strong> Duvida? Clique em <strong>Jogar</strong> e teste sua memória.</p>
