@@ -34,12 +34,16 @@ const saveChat = (chatId: string, messages: PolvoMessage[]) => { upsertSavedChat
 
 const tokens = (value?: number) => (typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : undefined);
 
-/** Tokens da ultima resposta: a conversa inteira mais o que o modelo escreveu. */
+/** Durante o streaming, vale a última contagem completa desta conversa. */
 function usedTokens(messages: PolvoMessage[]) {
-  const metrics = messages.findLast(message => message.role === "assistant")?.metadata;
-  const prompt = tokens(metrics?.promptTokens);
-  const completion = tokens(metrics?.completionTokens);
-  return prompt === undefined || completion === undefined ? undefined : prompt + completion;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const { role, metadata } = messages[i];
+    if (role !== "assistant" || !metadata) continue;
+    const prompt = tokens(metadata.promptTokens);
+    const completion = tokens(metadata.completionTokens);
+    if (prompt !== undefined && completion !== undefined) return prompt + completion;
+  }
+  return undefined;
 }
 
 function Session({ mountId, saved, onOpen }: {

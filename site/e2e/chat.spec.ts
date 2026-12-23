@@ -44,6 +44,30 @@ test.describe("conversa", () => {
     expect(pedido.headers["x-polvo-fingerprint"]).toBeTruthy();
   });
 
+  test("mantém o QI e o contexto ao pensar e escrever até receber a nova contagem", async ({ page, request }) => {
+    await cenario(request, { chat: "contexto" });
+    await page.goto("/chat");
+    const qi = page.getByLabel("Barra do chat").locator("b");
+    const uso = page.locator("form aside b");
+    await mandar(page, "primeira");
+    await expect(uso).toHaveText("198 / 65.536");
+    await expect(qi).toHaveText("98");
+
+    await mandar(page, "segunda");
+    await expect(conversa(page).getByRole("button", { name: "Ocultar pensamento" })).toBeVisible();
+    for (const pose of ["pensando", "falando"]) {
+      await expect(page.locator("[data-pose]")).toHaveAttribute("data-pose", pose);
+      await expect(qi).toHaveText("98");
+      await expect(uso).toHaveText("198 / 65.536");
+    }
+
+    await expect(uso).toHaveText("1.000 / 65.536");
+    await expect(qi).toHaveText("90");
+    await page.getByRole("button", { name: "Nova conversa" }).click();
+    await expect(uso).toHaveText("— / 65.536");
+    await expect(qi).toHaveText("100");
+  });
+
   test("a segunda mensagem leva a conversa inteira", async ({ page, request }) => {
     await page.goto("/chat");
     await mandar(page, "primeira");
