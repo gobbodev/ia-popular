@@ -17,19 +17,34 @@
 }
 
 .player {
-  width: min(90vw, 44dvh, 410px); margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: 18px;
-  background: #0c1b1b; color: white;
+  --bar: 56px;
+  --video-height: calc(100dvh - var(--bar) - 28px);
+  width: min(100vw - 28px, 420px, max(272px, var(--video-height) * 9 / 16));
+  max-width: none; max-height: calc(100dvh - 28px); margin: auto; padding: 0; overflow: hidden;
+  border: 0; border-radius: 22px; background: #000; color: white;
+  box-shadow: 0 18px 72px #00150e66, 0 0 0 1px #ffffff24;
 }
 .player[open] { animation: appear .24s cubic-bezier(.22,.61,.36,1) }
-.player::backdrop { background: #071c19c9 }
+.player::backdrop { background: #061e1acc; backdrop-filter: blur(6px) }
 .player[open]::backdrop { animation: fade .2s ease }
 @keyframes appear { from { opacity: 0; transform: translateY(10px) scale(.98) } }
 @keyframes fade { from { opacity: 0 } }
 body:has(.player[open]) { overflow: hidden }
-.player form { text-align: right }
-.player button { padding: 11px 16px; font-size: 15px; font-weight: 650 }
-.player button:focus-visible { outline: 2px solid #ffdf00; outline-offset: -4px }
-.player iframe { display: block; width: 100%; aspect-ratio: 9 / 16; border: 0 }
+.toolbar {
+  display: flex; align-items: center; justify-content: space-between; height: var(--bar);
+  padding: 0 8px 0 16px; background: #073b30;
+}
+.toolbar span {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 17px; font-weight: 650; letter-spacing: -.025em;
+}
+.toolbar button {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px;
+  border-radius: 50%; background: #ffffff20;
+}
+.toolbar button:hover { background: #ffffff38 }
+.toolbar button:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px }
+.player iframe { display: block; width: 100%; aspect-ratio: 9 / 16; max-height: var(--video-height); border: 0 }
 
 @media (max-width: 620px) {
   .film { border-radius: 16px }

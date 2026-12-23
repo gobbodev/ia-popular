@@ -1,7 +1,17 @@
 .sources { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-top: 24px }
 .sources a { color: var(--blue); font-size: 14px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px }
 
-.about { font-size: 17px; line-height: 1.55; letter-spacing: -.018em; text-wrap: pretty }
+.profile::after {
+  content: ""; display: block; width: min(100%, 450px); aspect-ratio: 500 / 130;
+  margin-top: 16px; background: url("/perguntas.svg") no-repeat center / contain;
+}
+
+.highlights { display: inline-block }
+.highlights em { position: relative; white-space: nowrap; font-weight: 600; font-style: italic }
+.highlights em::after {
+  content: ""; position: absolute; inset: auto 0 -.12em; height: .22em;
+  background: var(--sun); border-radius: 50%; transform: rotate(-1deg);
+}
 .comparison { padding: clamp(22px, 3vw, 40px); border-radius: 24px; background: #112f63; color: #f6fcff }
 .comparison div { display: flex; align-items: center; gap: clamp(10px, 1.5vw, 20px); margin-bottom: 24px; color: #b7d8ff; font-weight: 600 }
 .comparison b { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: #244983; color: white; font-size: 26px }
