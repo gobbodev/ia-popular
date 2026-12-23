@@ -4,15 +4,15 @@
 
 # IA do Polvo
 
-**Do povo pro Polvo.** Um chatbot brasileiro com oito braços, um chapéu de palha e um jeito de falar que veio do treino, não de um prompt.
+**Do povo pro Polvo.** Um chatbot brasileiro com oito braços, um chapéu de palha e um jeito de escrever que veio do treino, não de um prompt.
 
-**[Conversar com o Polvo](https://www.iapopular.com/chat)** · [Site](https://www.iapopular.com) · [Como foi treinado](#como-o-polvo-aprendeu-a-falar) · [Rodar no seu computador](#rodar-no-seu-computador)
+**[Conversar com o Polvo](https://www.iapopular.com/chat)** · [Site](https://www.iapopular.com) · [Como foi treinado](#como-o-polvo-aprendeu-a-escrever-assim) · [Rodar no seu computador](#rodar-no-seu-computador)
 
 </div>
 
 ## O que é
 
-O Polvo é um personagem de sátira que responde perguntas de verdade, em português informal. O projeto mostra o que um fine-tuning pequeno consegue mudar em um modelo aberto: a voz está nos pesos, e a conversa roda **sem system prompt**.
+O Polvo é um personagem de sátira que responde perguntas de verdade, em português informal. O projeto mostra o que um fine-tuning pequeno consegue mudar em um modelo aberto: o estilo de escrita foi aprendido no treino, e a conversa roda **sem system prompt**.
 
 Respostas reais da `v1.41`, tiradas da [avaliação](modelo/reports/eval-bolt-e4b-v1.41-vllm-fp8-raw.jsonl):
 
@@ -27,7 +27,7 @@ Respostas reais da `v1.41`, tiradas da [avaliação](modelo/reports/eval-bolt-e4
 > triangulo tem 3 lados e quadrado tem 4 lados<br>
 > num existe nenhum com os dois
 
-## Como o Polvo aprendeu a falar
+## Como o Polvo aprendeu a escrever assim
 
 ```mermaid
 flowchart LR
@@ -46,7 +46,7 @@ flowchart LR
 | **Raciocínio** | o modelo pensa em português antes de responder, e o chat mostra esse pensamento |
 | **Serving** | uma GPU de 24 GB atende várias conversas ao mesmo tempo |
 
-Na avaliação da `v1.41`, com 30 perguntas fora do treino, 80% das respostas seguiram todas as regras de estilo, e nenhuma misturou o pensamento com a resposta. É uma amostra pequena, que mede o jeito de falar e não compara a inteligência com a do modelo original.
+Na avaliação da `v1.41`, com 30 perguntas fora do treino, 80% das respostas seguiram todas as regras de estilo, e nenhuma misturou o pensamento com a resposta. É uma amostra pequena, que mede o estilo de escrita e não compara a inteligência com a do modelo original.
 
 O caminho completo, com configs, scripts e relatórios de cada versão, está em [`modelo/`](modelo/README.md). As decisões e os motivos ficam nos [ADRs](modelo/.koi-spec/adrs/README.md).
 
