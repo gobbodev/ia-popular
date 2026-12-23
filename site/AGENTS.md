@@ -33,4 +33,6 @@ Se uma skill divergir dos docs em `node_modules/next/dist/docs/`, valem os docs,
 
 A identidade visual já foi escolhida (paletas em `app/theme.css`, mascote próprio). As skills de interface servem para corrigir uso e acessibilidade, não para trocar o visual.
 
-`npm run lint` e `npm run typecheck` são as checagens rápidas. A pipeline roda lint e build em cada PR. O projeto ainda não tem testes automatizados.
+`npm run lint` e `npm run typecheck` são as checagens rápidas. `npm test` cobre só a comparação de contrato; o chat ainda não tem testes. A pipeline roda lint, testes e build em cada PR.
+
+`npm run contract:check` compara o `openapi.public.json` com a API em produção, pela rota `/api/contract`. A pipeline roda isso em cada PR e uma vez por dia: campo ou rota que falta reprova, novidade só avisa. Se reprovar, publique a API primeiro.
