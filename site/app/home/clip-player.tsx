@@ -50,7 +50,21 @@ export default function ClipPlayer({ clip }: { clip: string }) {
       </div>
       <dialog ref={player} className={css.player} aria-label="Trecho da coletiva no G20"
         onClose={() => setOrigin("")}>
-        <form method="dialog"><button type="submit">Fechar vídeo ×</button></form>
+        <form method="dialog" className={css.toolbar}>
+          <span>
+            <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+              <circle cx="13" cy="13" r="13" fill="var(--sun)" />
+              <path d="M10 9a3 3 0 0 1 6 0v4a3 3 0 0 1-6 0zM7 13a6 6 0 0 0 12 0M13 19v2"
+                stroke="var(--ink)" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+            </svg>
+            Coletiva do G20
+          </span>
+          <button type="submit" aria-label="Fechar vídeo">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 5l14 14M19 5 5 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </button>
+        </form>
         {origin && (
           <>
             <iframe ref={frame}

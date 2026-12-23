@@ -11,6 +11,30 @@ test("leva ao chat", async ({ page }) => {
   await expect(page.getByRole("textbox", { name: "Mensagem para o Polvo" })).toBeEnabled();
 });
 
+test("atalho do cabeçalho leva ao chat sem abrir o menu", async ({ page }) => {
+  const atalho = page.getByRole("banner").getByRole("link", { name: "Abrir chat do Polvo" });
+  await expect(atalho).toBeVisible();
+  await atalho.click();
+  await expect(page).toHaveURL(/\/chat$/);
+});
+
+test("o cabeçalho acompanha a rolagem e o rodapé volta ao topo", async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const header = page.getByRole("banner");
+  if (isMobile) await header.getByRole("button", { name: "Abrir menu" }).click();
+  const game = header.locator('a[href="#evolucao"]');
+  await game.click();
+  await expect(game).toHaveAttribute("aria-current", "location");
+  await expect(header).toHaveAttribute("data-compact", "true");
+  await expect(header.getByRole("link", { name: "Abrir chat do Polvo" })).toBeInViewport();
+  const back = page.getByRole("contentinfo").getByRole("link", { name: "Voltar ao topo" });
+  await back.scrollIntoViewIfNeeded();
+  await expect(header).toBeInViewport();
+  await back.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(header).toHaveAttribute("data-compact", "false");
+});
+
 test("menu do celular abre, fecha com Esc e ao escolher um link", async ({ page, isMobile }) => {
   test.skip(!isMobile, "no computador os links ficam sempre visiveis");
   const link = page.getByRole("link", { name: "Jogo da memória" });

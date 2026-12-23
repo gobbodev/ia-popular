@@ -3,11 +3,13 @@ import type { GpuStatus } from "../status";
 import { Icon, topics } from "./art";
 import css from "./welcome.module.css";
 
-export function Welcome({ choose }: { choose: (text: string) => void }) {
+export function Welcome({ notice, choose }: { notice: string | null; choose: (text: string) => void }) {
   return (
     <div className={css.welcome}>
       <h2>Puxa um <em>assunto!</em></h2>
-      <p className={css.lead}>Escolha uma pergunta ou escreva a sua.</p>
+      {notice
+        ? <p className={css.refused} role="alert">{notice}</p>
+        : <p className={css.lead}>Escolha uma pergunta ou escreva a sua.</p>}
       <div className={css.topics}>
         {topics.map(({ title, art }) => (
           <button key={title} type="button" onClick={() => choose(title)}>

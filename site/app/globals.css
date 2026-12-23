@@ -8,6 +8,10 @@
 /* So o que a pagina inicial e o chat dividem. O resto fica no CSS de cada parte. */
 * { box-sizing: border-box }
 html { scroll-behavior: smooth; scroll-padding-top: 24px }
+html:has(#inicio) { --compact-header: 68px; scroll-padding-top: var(--compact-header) }
+@media (max-width: 800px) {
+  html:has(#inicio) { --compact-header: 62px }
+}
 body, p, h1, h2, figure { margin: 0 }
 body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif }
 a { color: inherit; text-decoration: none }

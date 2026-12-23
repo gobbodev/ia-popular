@@ -49,6 +49,24 @@ async function responderChat(res, tipo, mensagens) {
   res.writeHead(200, { "content-type": "text/event-stream", "x-vercel-ai-ui-message-stream": "v1" });
   const enviar = (evento) => res.write(`data: ${JSON.stringify(evento)}\n\n`);
   const pergunta = mensagens.at(-1).content;
+  const fila = (data) => enviar({ type: "data-queue", data, transient: true });
+
+  if (tipo.startsWith("fila")) {
+    fila({ state: "waiting", ahead: 4 });
+    // "fila-parada" so termina quando o visitante desiste.
+    await esperar(tipo === "fila-parada" ? 20_000 : 700);
+    if (res.destroyed) return;
+    if (tipo === "fila-esgotada") {
+      fila({ state: "expired" });
+      enviar({ type: "error", errorText: "fila esgotada" });
+      return res.end();
+    }
+    for (const ahead of [1, 0]) {
+      fila({ state: "waiting", ahead });
+      await esperar(700);
+    }
+    fila({ state: "started" });
+  }
 
   enviar({ type: "start" });
   enviar({ type: "reasoning-start", id: "r" });

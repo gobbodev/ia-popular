@@ -653,6 +653,78 @@
                           "errorText"
                         ],
                         "type": "object"
+                      },
+                      {
+                        "properties": {
+                          "data": {
+                            "oneOf": [
+                              {
+                                "properties": {
+                                  "ahead": {
+                                    "type": "number"
+                                  },
+                                  "state": {
+                                    "enum": [
+                                      "waiting"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "state",
+                                  "ahead"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "state": {
+                                    "enum": [
+                                      "started"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "state"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "state": {
+                                    "enum": [
+                                      "expired"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "state"
+                                ],
+                                "type": "object"
+                              }
+                            ]
+                          },
+                          "transient": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          },
+                          "type": {
+                            "enum": [
+                              "data-queue"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "data",
+                          "transient"
+                        ],
+                        "type": "object"
                       }
                     ]
                   }

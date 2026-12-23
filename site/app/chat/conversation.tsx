@@ -13,11 +13,10 @@ import {
   getSavedChatsServerSnapshot, getSavedChatsSnapshot, removeSavedChat, subscribeSavedChats, upsertSavedChat,
   type PolvoMessage, type SavedChat,
 } from "./history";
-import { FollowUps, LogAlert, MessageLog, WinNotice } from "./message-log";
+import { FollowUps, LogAlert, MessageLog, QueuePlace, WinNotice } from "./message-log";
 import { SavedChats } from "./saved-chats";
 import { Stage } from "./stage";
 import { Topbar } from "./topbar";
-import { ChatNotice } from "./transport";
 import {
   ensureTurnstileForWake,
   getTurnstileToken,
@@ -189,16 +188,17 @@ function Session({ mountId, saved, onOpen }: {
       );
     }
     if (empty && quotaMessage) return <QuotaReached message={quotaMessage} />;
-    if (empty) return <Welcome choose={send} />;
+    if (empty) return <Welcome notice={chat.notice} choose={send} />;
     return (
       <MessageLog messages={messages} pending={pending} busy={busy} thinking={thinking}>
+        {chat.ahead !== null ? <QueuePlace ahead={chat.ahead} /> : null}
         {pausedBanner()}
-        {enabled && quotaMessage ? <LogAlert>{quotaMessage}</LogAlert> : enabled && chat.status === "error" ? (
+        {enabled && quotaMessage ? <LogAlert>{quotaMessage}</LogAlert> : enabled && chat.failure ? (
           <LogAlert>
-            {chat.error instanceof ChatNotice ? chat.error.message : "A resposta não chegou."}{" "}
+            {chat.failure}{" "}
             <button type="button" onClick={chat.retry}>Tentar de novo</button>
           </LogAlert>
-        ) : null}
+        ) : enabled && chat.notice ? <LogAlert>{chat.notice}</LogAlert> : null}
         {enabled && status.preview && chat.status === "ready" && !pending && score > LOWEST_IQ ? (
           <FollowUps messages={messages} choose={send} />
         ) : null}
@@ -214,7 +214,7 @@ function Session({ mountId, saved, onOpen }: {
       </Topbar>
       <AdSlot page="chat" />
       <Stage pose={pose()} take={`${mountId}-${chat.take}`} onLoad={chat.onSceneLoad}
-        label={vpnLocked && busy ? (thinking ? "Pensando" : "Respondendo") : undefined} />
+        label={chat.ahead !== null ? "Na fila" : vpnLocked && busy ? (thinking ? "Pensando" : "Respondendo") : undefined} />
       <section className={css.panel} aria-label="Bate-papo">
         {body()}
         <Composer status={status} draft={chat.draft} busy={busy} waking={Boolean(pending)}

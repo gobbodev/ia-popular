@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Lettering } from "./art";
+import { ChatIcon, Lettering } from "./art";
 import HeroMascot from "./hero-mascot";
 import css from "./hero.module.css";
 import section from "./section.module.css";
@@ -24,10 +24,7 @@ export default function Hero() {
         <p className={css.intro}>Oito braços, uma latinha e muita conversa. O que você quer perguntar ao Polvo?</p>
         <div className={css.actions}>
           <Link className={css.cta} href="/chat">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-              <path d="M21 11a9 8.3 0 0 1-12 8l-6 2 1.6-5A9 8.3 0 1 1 21 11Z"/>
-              <path d="M8 11h.1m4 0h.1m4 0h.1" strokeLinecap="round" strokeWidth="2.4"/>
-            </svg>
+            <ChatIcon size={19} />
             Falar com o Polvo
           </Link>
         </div>

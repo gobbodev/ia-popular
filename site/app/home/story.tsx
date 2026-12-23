@@ -22,7 +22,7 @@ export default function Story() {
         <ClipPlayer clip={clip} />
       </section>
       <section id="personagem" className={`${section.shell} ${section.spread} ${section.top}`}>
-        <div>
+        <div className={css.profile}>
           <p className={section.kicker}><span>02</span> Ficha do personagem</p>
           <h2>Quem é <em>esse cara?</em></h2>
           <p className={section.text}>Ele mora no fundo do mar, dorme de chapéu e guarda um segredo bem em cima da sobrancelha.</p>
@@ -47,12 +47,12 @@ export default function Story() {
         <div>
           <p className={section.kicker}><span>04</span> Bastidores · Avaliação técnica</p>
           <h2 id="test-title">O que mudou <em>com o treino?</em></h2>
-          <p className={css.about}>O primeiro treino local já rodou. Agora vamos comparar as respostas a uma mesma série de perguntas e avaliar os acertos e o jeito de falar separadamente.</p>
+          <p className={section.compact}>Pra ensinar o Polvo a falar desse jeito, usamos QLoRA. O treino ajustou só um adaptador LoRA, que depois incorporamos ao modelo original. No chat, ele responde <span className={css.highlights}><em>sem system prompt</em> e <em>sem skills</em>.</span></p>
         </div>
         <div className={css.comparison}>
           <div aria-label="Três versões em comparação"><b>A</b> vs. <b>B</b> vs. <b>C</b></div>
-          <strong>0 instruções de sistema</strong>
-          <p>As três versões recebem a pergunta sem um <em>system prompt</em> que ensine o Polvo a falar.</p>
+          <strong>Uma pergunta, três versões</strong>
+          <p>A é o modelo original. B recebe um <em>system prompt</em> para imitar o jeito do Polvo. C é o Polvo treinado. Avaliamos os acertos e o jeito de falar separadamente.</p>
           <small>Resultados ainda não publicados</small>
         </div>
       </section>

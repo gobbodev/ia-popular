@@ -77,10 +77,9 @@ export default function MemoryGame() {
             <path d="M1 11Q79 -4 200 3L193 10Q95 6 4 16Z" fill="var(--sun)" />
           </svg></em>
         </h2>
-        <p className={section.text}>Você pede uma receita sem leite. Muitas mensagens depois, a IA sugere um pudim de leite. O que aconteceu?</p>
-        <p className={section.text}>Quanto mais a conversa cresce, mais contexto a IA precisa consultar. Ela pode deixar passar uma instrução no meio do papo e dar uma resposta menos precisa.</p>
-        <p className={section.text}><strong>E não é só a IA que esquece, não.</strong> Duvida? Clique em <strong>Jogar</strong> e teste sua memória.</p>
-        <small className={css.source}>Na IA, esse efeito varia conforme o modelo, a tarefa e a posição da informação. <a href="https://aclanthology.org/2024.tacl-1.9/" target="_blank" rel="noreferrer">Liu et al., <i>Lost in the Middle</i> (TACL, 2024)</a></small>
+        <p className={section.compact}>Pediu uma receita sem leite e a IA sugeriu pudim de leite? Em conversas longas, a IA pode perder uma instrução no meio do contexto e responder com menos precisão.</p>
+        <p className={section.compact}><strong>Mas, não é só a IA que esquece.</strong> Duvida? Clique em <strong>Jogar</strong>.</p>
+        <small className={css.source}>O efeito varia com o modelo, a tarefa e a posição da informação. <a href="https://aclanthology.org/2024.tacl-1.9/" target="_blank" rel="noreferrer">Liu et al., <i>Lost in the Middle</i> (TACL, 2024)</a></small>
         <MemoryChart progress={taxado ? lastScore : Math.min(game.mistakes, lastScore)} />
       </div>
       <div className={css.game}>

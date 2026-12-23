@@ -1,4 +1,5 @@
 import type { UIMessage } from "ai";
+import type { SseEventsByPath } from "../../src/lib/api/generated/sse";
 import { messageText } from "./message-text";
 
 export const MAX_SAVED_CHATS = 13;
@@ -70,7 +71,10 @@ export type ChatMetrics = {
   ttftMs?: number;
 };
 
-export type PolvoMessage = UIMessage<ChatMetrics>;
+type ChatEvent = SseEventsByPath["/v1/chat/stream"]["post"]["message"];
+export type QueueUpdate = Extract<ChatEvent, { type: "data-queue" }>["data"];
+
+export type PolvoMessage = UIMessage<ChatMetrics, { queue: QueueUpdate }>;
 
 export interface SavedChat {
   id: string;

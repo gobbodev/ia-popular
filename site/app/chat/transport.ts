@@ -7,6 +7,9 @@ import { getTurnstileToken, markTurnstileVerified, requireTurnstileReverify, TUR
 
 /** Recusa com uma mensagem propria para mostrar na conversa. */
 export class ChatNotice extends Error {}
+/** Fila cheia: a mensagem nao foi aceita e volta para o campo. */
+export class ChatBusy extends ChatNotice {}
+export const BUSY_MESSAGE = "Tá todo mundo querendo falar comigo agora. Tenta de novo daqui a pouco!";
 
 type ErrorBody = { code?: string; message?: string; details?: { vpnDetected?: boolean } };
 
@@ -74,8 +77,11 @@ async function checkResponse(response: Response): Promise<void> {
         message || `Opa, muita mensagem de uma vez! Tente de novo ${waitText(response.headers.get("Retry-After"))}.`,
       );
     }
-    case 503:
+    case 503: {
+      const { code, message } = await readError(response);
+      if (code === "CHAT_BUSY") throw new ChatBusy(message || BUSY_MESSAGE);
       void refreshStatus();
+    }
   }
 }
 
