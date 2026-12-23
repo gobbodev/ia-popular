@@ -220,6 +220,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/gpu/wake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/gpu/wake */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            chatEnabled: boolean;
+                            /** @enum {string} */
+                            gpuStatus: "idle" | "starting" | "ready" | "stopping" | "error";
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/status": {
         parameters: {
             query?: never;
@@ -245,10 +286,11 @@ export interface paths {
                     content: {
                         "application/json": {
                             activeModelVersion: string;
+                            canWake: boolean;
                             chatEnabled: boolean;
                             contextWindowTokens: number;
                             /** @enum {string} */
-                            gpuStatus: "idle" | "starting" | "ready" | "error";
+                            gpuStatus: "idle" | "starting" | "ready" | "stopping" | "error";
                             limits: {
                                 maxMessageChars: number;
                                 maxRequestsPerMinute: number;
@@ -301,11 +343,20 @@ export interface components {
             };
         };
         PolvoRuntimeConfig: {
+            activeGpuInstanceId: string | null;
+            activeGpuManaged: boolean;
+            activeGpuPrivateIp: string | null;
             activeModelVersion: string;
-            adsMode: "off" | "direct" | "adsense" | "carbon";
+            adsMode: "direct" | "adsense" | "carbon" | "off";
             chatEnabled: boolean;
-            gpuStatus: "idle" | "starting" | "ready" | "error";
+            gpuStatus: "idle" | "starting" | "ready" | "stopping" | "error";
+            manualPause: boolean;
             restingMessage: string;
+        };
+        WakeGpuResult: {
+            chatEnabled: boolean;
+            gpuStatus: "idle" | "starting" | "ready" | "stopping" | "error";
+            message: string;
         };
     };
     responses: never;

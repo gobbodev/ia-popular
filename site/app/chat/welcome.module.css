@@ -17,6 +17,15 @@
   background: var(--panel); box-shadow: 0 6px 0 var(--wash); text-align: center;
 }
 .notice p { margin: 12px auto 0; color: var(--dim); font-size: 15px; line-height: 1.55 }
+.wakeButton {
+  margin-top: 18px; padding: 11px 22px; border: 1px solid var(--accent); border-radius: 999px;
+  background: var(--accent); color: var(--bg); font-size: 15px; font-weight: 700; letter-spacing: -.01em;
+  cursor: pointer; transition: opacity .16s, transform .16s;
+}
+.wakeButton:hover:not(:disabled) { opacity: .92; transform: translateY(-1px) }
+.wakeButton:disabled { opacity: .55; cursor: not-allowed }
+.wakeHint { margin-top: 10px; font-size: 13px; color: var(--dim) }
+.wakeError { margin-top: 10px; font-size: 13px; color: #b42318; font-weight: 600 }
 
 @media (max-width: 1000px) {
   .topics button { gap: 10px; padding-inline: 12px }

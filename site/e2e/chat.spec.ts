@@ -191,10 +191,74 @@ test.describe("limites e falhas", () => {
   });
 
   test("chat em pausa explica o motivo e trava o campo", async ({ page, request }) => {
-    await cenario(request, { status: { chatEnabled: false, gpuStatus: "idle" } });
+    await cenario(request, { status: { chatEnabled: false, gpuStatus: "idle", canWake: false } });
     await page.goto("/chat");
     await expect(page.getByText("A GPU que roda a IA do Polvo está em pausa.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Acordar o Polvo" })).toHaveCount(0);
     await expect(campo(page)).toBeDisabled();
+  });
+
+  test("botao Acordar o Polvo envia token Turnstile, entra em starting e libera quando fica ready", async ({ page, request }) => {
+    await cenario(request, {
+      status: { chatEnabled: false, gpuStatus: "idle", canWake: true, turnstileRequired: false },
+    });
+    await page.route("https://challenges.cloudflare.com/**", (route) =>
+      route.fulfill({
+        contentType: "text/javascript",
+        body: `window.turnstile = {
+          render: (_, o) => { window.resolverCaptchaWake = () => o.callback("wake-token-ok"); return "w"; },
+          reset: () => {},
+          remove: () => {},
+        };`,
+      }),
+    );
+    await page.goto("/chat");
+    const botao = page.getByRole("button", { name: "Acordar o Polvo" });
+    await expect(botao).toBeVisible();
+    await page.waitForFunction("window.resolverCaptchaWake");
+    await expect(botao).toBeDisabled();
+
+    await page.evaluate("window.resolverCaptchaWake()");
+    await expect(botao).toBeEnabled();
+    await botao.click();
+
+    await expect(page.getByRole("heading", { name: /Acordando o Polvo/ })).toBeVisible();
+    const wakes = (await (await request.get(`${API}/_wakes`)).json()) as Array<{ headers: Record<string, string> }>;
+    expect(wakes).toHaveLength(1);
+    expect(wakes[0].headers["x-turnstile-token"]).toBe("wake-token-ok");
+
+    // Quando a GPU ficar ready, libera o chat automaticamente.
+    await cenario(request, { status: { chatEnabled: true, gpuStatus: "ready", canWake: true } });
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect(campo(page)).toBeEnabled();
+  });
+
+  test("estado stopping nao mostra botao de acordar", async ({ page, request }) => {
+    await cenario(request, { status: { chatEnabled: false, gpuStatus: "stopping", canWake: true } });
+    await page.goto("/chat");
+    await expect(page.getByText("O Polvo acabou de deitar para descansar.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Acordar o Polvo" })).toHaveCount(0);
+  });
+
+  test("GPU dorme no meio da conversa mantendo o historico e oferecendo banner de acordar", async ({ page, request }) => {
+    await page.goto("/chat");
+    await mandar(page, "oi polvo");
+    await expect(conversa(page)).toContainText("Resposta para: oi polvo");
+
+    await cenario(request, { status: { chatEnabled: false, gpuStatus: "idle", canWake: true, turnstileRequired: false } });
+    await page.route("https://challenges.cloudflare.com/**", (route) =>
+      route.fulfill({
+        contentType: "text/javascript",
+        body: `window.turnstile = {
+          render: (_, o) => { o.callback("banner-token"); return "w"; },
+          reset: () => {},
+          remove: () => {},
+        };`,
+      }),
+    );
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect(conversa(page)).toContainText("Resposta para: oi polvo");
+    await expect(conversa(page).getByRole("button", { name: "Acordar o Polvo" })).toBeVisible();
   });
 
   test("pausa no meio da resposta interrompe e mantem o que chegou", async ({ page, request }) => {

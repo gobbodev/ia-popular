@@ -6,6 +6,7 @@ const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const STATUS = {
   chatEnabled: true,
   gpuStatus: "ready",
+  canWake: false,
   restingMessage: "O Polvo esta descansando.",
   modelVersion: "modelo-de-teste",
   activeModelVersion: "modelo-de-teste",
@@ -22,9 +23,11 @@ const STATUS = {
 
 let cenario;
 let pedidos;
+let wakePedidos;
 const reiniciar = (novo = {}) => {
-  cenario = { status: {}, chat: "ok", foraDoAr: false, ...novo };
+  cenario = { status: {}, chat: "ok", wake: "ok", foraDoAr: false, ...novo };
   pedidos = [];
+  wakePedidos = [];
 };
 reiniciar();
 
@@ -89,6 +92,7 @@ createServer(async (req, res) => {
     return json(res, 200, {});
   }
   if (pathname === "/_pedidos") return json(res, 200, pedidos);
+  if (pathname === "/_wakes") return json(res, 200, wakePedidos);
   if (cenario.foraDoAr) return req.socket.destroy();
   if (req.headers["x-internal-proxy-secret"] !== "segredo-dos-testes") return json(res, 401, {});
   if (pathname === "/v1/contract") return json(res, 200, { openapi: "3.1.0" });
@@ -99,6 +103,18 @@ createServer(async (req, res) => {
   if (pathname === "/v1/ads/7/click") return res.writeHead(302, { location: "https://exemplo.test/oferta" }).end();
   if (pathname === "/v1/ads/7/impression") return json(res, 200, { recorded: req.method === "POST" });
   if (pathname === "/v1/status") return json(res, 200, { ...STATUS, ...cenario.status });
+  if (pathname === "/v1/gpu/wake" && req.method === "POST") {
+    wakePedidos.push({ headers: req.headers });
+    if (typeof cenario.wake === "object") {
+      return json(res, cenario.wake.status, { data: null, ...cenario.wake });
+    }
+    cenario.status = { ...cenario.status, chatEnabled: false, gpuStatus: "starting" };
+    return json(res, 200, {
+      gpuStatus: "starting",
+      chatEnabled: false,
+      message: "Acordando o Polvo! Leva cerca de 1 a 2 minutos.",
+    });
+  }
   if (pathname === "/v1/chat/stream") {
     const { messages } = await lerJson(req);
     const pedido = { messages, headers: req.headers, interrompido: false };

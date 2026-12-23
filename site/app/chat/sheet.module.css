@@ -9,13 +9,13 @@
 @keyframes rise { from { transform: translateY(100%) } }
 @keyframes fade { from { opacity: 0 } }
 
-.sheet section { padding: 28px 22px 24px }
-.sheet h2 { margin: 0 0 22px; padding-right: 32px; font-size: 26px; letter-spacing: -.045em }
+.sheet section { padding: 22px 22px 24px }
+.sheet header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px }
+.sheet h2 { margin: 0; font-size: 26px; letter-spacing: -.045em }
 .sheet h2 em { font: italic 1.12em Georgia, serif; color: var(--accent) }
 .close {
-  position: absolute; top: 20px; right: 18px;
-  display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 50%;
-  background: var(--wash); color: var(--dim); font-size: 22px; line-height: 1;
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  background: var(--wash); color: var(--dim);
 }
 
 @media (max-width: 760px) {
@@ -26,10 +26,9 @@
   .sheet[open] { animation: rise .23s ease-out }
   .sheet section { padding-inline: 16px }
   .sheet section::before {
-    content: ""; display: block; width: 36px; height: 4px; margin: -18px auto 16px;
+    content: ""; display: block; width: 36px; height: 4px; margin: -12px auto 10px;
     border-radius: 5px; background: var(--line);
   }
-  .close { top: 24px; right: 16px }
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet[open], .sheet[open]::backdrop { animation: none }

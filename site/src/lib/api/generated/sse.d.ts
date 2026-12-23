@@ -49,7 +49,7 @@ export interface SseEventsByPath {
   "/v1/gpu/status/stream": {
     get: {
       message: {
-        status: "idle" | "starting" | "ready" | "error";
+        status: "idle" | "starting" | "ready" | "stopping" | "error";
       };
     };
   };
