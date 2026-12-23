@@ -1,4 +1,4 @@
-// One checkpoint per memory round.
+// Game points for zero, one, two, or at least three mistakes.
 export const scores = [100, 94, 88, 83] as const;
 
 /**

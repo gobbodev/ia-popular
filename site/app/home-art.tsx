@@ -1,17 +1,11 @@
-// Original lettering and illustration for the home.
+import Image from "next/image";
+
+export function BrandLogo() {
+  return <Image src="/ia-popular-logo.svg" width={147} height={56} alt="IA Popular" unoptimized />;
+}
+
 export function BrandMark() {
-  return (
-    <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
-      <g fill="currentColor">
-        {Array.from({length:8},(_,i) => (
-          <ellipse key={i} cx="24" cy="12" rx="6.3" ry="11.7" transform={`rotate(${i*45} 24 24)`} />
-        ))}
-      </g>
-      <circle cx="24" cy="24" r="12.4" fill="#ffcf37"/>
-      <circle cx="24" cy="24" r="8" fill="#214db7"/>
-      <path d="M16 22q9-1 15 6" stroke="white" strokeWidth="2" fill="none"/>
-    </svg>
-  );
+  return <Image src="/icon.svg" width={100} height={100} alt="" unoptimized />;
 }
 
 export function Lettering() {

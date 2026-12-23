@@ -6,11 +6,13 @@ import Image from "next/image";
 import { useState } from "react";
 import { BrandMark } from "./home-art";
 
-const cards = ["Polvo", "Chapéu", "Brasil", "Polvo", "Chapéu", "Brasil"] as const;
+const cards = ["Polvo", "Chapéu", "Brasil"] as const;
+const lengths = [3, 4, 5, 6, 7] as const;
 type Face = (typeof cards)[number];
 
-function shuffle() {
+function shuffle(size: number) {
   const deck = [...cards];
+  while (deck.length < size) deck.push(cards[Math.floor(Math.random() * cards.length)]);
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -53,7 +55,7 @@ function Score({ progress }: { progress: number }) {
     <figure className="chart-wrap">
       <figcaption>QI do Polvo <strong>{score} pontos</strong></figcaption>
       <svg className="chart" viewBox="0 0 490 190" role="img"
-        aria-label={`QI do Polvo. Início em 100, placar atual de ${score}, meta de 83 pontos.`}>
+        aria-label={`QI do Polvo. Início em 100 pontos. Placar atual de ${score} pontos.`}>
         <defs>
           <linearGradient id="tide" x2="0" y2="1">
             <stop stopColor="var(--hill)" stopOpacity=".35" />
@@ -67,7 +69,7 @@ function Score({ progress }: { progress: number }) {
           <g key={x} transform={`translate(${x} ${y})`} textAnchor="middle">
             <circle r="8" fill={i <= progress ? "var(--accent)" : "var(--panel)"} stroke="var(--accent)" strokeWidth="3"/>
             <text x={i===3?-20:0} y="-18" fontSize="26" fontWeight="800" fill="var(--ink)">{scores[i]}</text>
-            {(i===0 || i===3) && <text y="34" fontSize="18" fill="var(--dim)">{i===0?"Início":"Meta"}</text>}
+            {i === 0 && <text y="34" fontSize="18" fill="var(--dim)">Início</text>}
           </g>
         ))}
         <g transform="translate(419 142)">
@@ -95,17 +97,42 @@ export default function MemoryGame() {
   const [index, setIndex] = useState(0);
   const [target, setTarget] = useState(0);
   const [answer, setAnswer] = useState<Face>();
-  const [hits, setHits] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
   const showing = index < deck.length;
-  const finished = !!answer && round === 2;
+  const answered = answer !== undefined;
+  const finished = answered && round === lengths.length - 1;
+  const hits = round + Number(answered) - mistakes;
+  const progress = Math.min(mistakes, scores.length - 1);
+  const correct = answer === deck[target];
+  const reveal = answered ? `A ${target + 1}ª carta era ${deck[target]}.` : "";
+
   function start(next: number) {
-    setDeck([...shuffle(), ...shuffle()].slice(0, 3 + next * 2));
+    const sequence = shuffle(lengths[next]);
+    setDeck(sequence);
     setRound(next);
     setIndex(0);
-    setTarget(Math.floor(Math.random() * (next + 1)));
+    setTarget(Math.floor(Math.random() * sequence.length));
     setAnswer(undefined);
-    if (!next) setHits(0);
+    if (next === 0) setMistakes(0);
   }
+
+  function advance() {
+    if (showing) setIndex(index + 1);
+    else start(finished || !deck.length ? 0 : round + 1);
+  }
+
+  function actionLabel() {
+    if (!deck.length) return "Jogar";
+    if (finished) return "Jogar de novo";
+    if (answered) return "Próxima fase";
+    return index + 1 === deck.length ? "Responder" : "Próxima carta";
+  }
+
+  function choose(face: Face) {
+    setAnswer(face);
+    if (face !== deck[target]) setMistakes(mistakes + 1);
+  }
+
   return (
     <section id="evolucao" className="shell spread">
       <div>
@@ -113,28 +140,49 @@ export default function MemoryGame() {
         <h2>A IA <em>perdeu o fio?</em></h2>
         <p>Você pede uma receita sem leite. Muitas mensagens depois, a IA sugere um pudim de leite. O que aconteceu?</p>
         <p>Quanto mais a conversa cresce, mais contexto a IA precisa consultar. Ela pode deixar passar uma instrução no meio do papo e dar uma resposta menos precisa.</p>
-        <p><strong>Agora é sua vez.</strong> Memorize 3, depois 5 e por fim 7 cartas. A cada rodada, o Polvo vai perguntar por uma das primeiras.</p>
+        <p><strong>E não é só a IA que esquece, não.</strong> Duvida? Clique em <strong>Jogar</strong> e teste sua memória.</p>
         <small className="memorySource">Na IA, esse efeito varia conforme o modelo, a tarefa e a posição da informação. <a href="https://aclanthology.org/2024.tacl-1.9/" target="_blank" rel="noreferrer">Liu et al., <i>Lost in the Middle</i> (TACL, 2024)</a></small>
-        <Score progress={taxado ? 3 : round + Number(!!answer)}/>
+        <Score progress={taxado ? scores.length - 1 : progress} />
       </div>
       <div className="game recall">
-        <div className="game-status"><strong>Rodada {round+1} de 3</strong><span>Acertos · {hits}/3</span></div>
-        <div aria-live="polite" className="clue">
-          {!deck.length ? <><BrandMark/><strong>De olho nas primeiras cartas!</strong></> :
-            showing ? <><CardArt face={deck[index]}/><strong>{index+1}/{deck.length} · {deck[index]}</strong></> :
-            answer ? <><CardArt face={deck[target]}/><strong>{answer === deck[target] ? "Acertou!" : "Quase!"} Era {deck[target]}.</strong></> :
-            <strong>Qual era a {target+1}ª carta?</strong>}
+        <div className="game-status">
+          <strong>{finished ? "Fim de jogo" : `Fase ${round + 1} de ${lengths.length}`}</strong>
+          <span>{finished ? `${lengths.length} fases completas` : `Acertos · ${hits}/${lengths.length}`}</span>
+        </div>
+        <div aria-live="polite" aria-atomic="true" className="clue">
+          {finished ? (
+            <div className="memory-result">
+              <strong>Seu QI no jogo</strong>
+              <span>{scores[progress]} <small>pontos</small></span>
+              <b>{hits} {hits === 1 ? "acerto" : "acertos"} · {mistakes} {mistakes === 1 ? "erro" : "erros"}</b>
+              <small>{correct ? "Acertou a última!" : "Errou a última."} {reveal}</small>
+            </div>
+          ) : !deck.length ? (
+            <>
+              <BrandMark />
+              <strong>De olho na sequência!</strong>
+              <small>Memorize a ordem das cartas. A cada fase, o Polvo sorteia uma posição.</small>
+            </>
+          ) : showing ? (
+            <><CardArt face={deck[index]} /><strong>{index + 1}/{deck.length} · {deck[index]}</strong></>
+          ) : answered ? (
+            <><CardArt face={deck[target]} /><strong>{correct ? "Acertou!" : "Quase!"} {reveal}</strong></>
+          ) : (
+            <strong>Qual era a {target + 1}ª carta?</strong>
+          )}
         </div>
         <div className="recall-actions">
-          {deck.length > 0 && !showing && !answer ?
-            <div className="deck">{cards.slice(0,3).map(face =>
-              <button key={face} className="tile" data-shown="true" aria-label={face} onClick={() => {
-                setAnswer(face);
-                if (face === deck[target]) setHits(hits+1);
-              }}><CardArt face={face}/></button>)}</div> :
-            <button className="recallNext" onClick={() => showing ? setIndex(index+1) : start(finished || !deck.length ? 0 : round+1)}>
-              {!deck.length ? "Começar" : finished ? "Jogar de novo" : answer ? "Próxima rodada" : index+1 === deck.length ? "Responder" : "Próxima carta"}
-            </button>}
+          {deck.length > 0 && !showing && !answered ? (
+            <div className="deck">
+              {cards.map(face => (
+                <button key={face} type="button" className="tile" data-shown="true" aria-label={face} onClick={() => choose(face)}>
+                  <CardArt face={face} />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <button type="button" className="recallNext" onClick={advance}>{actionLabel()}</button>
+          )}
         </div>
       </div>
     </section>

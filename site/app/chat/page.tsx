@@ -1,12 +1,14 @@
-import type { Metadata, Viewport } from "next";
+import type { Viewport } from "next";
+import { pageMetadata } from "../seo";
 import Conversation from "./conversation";
 
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
-export const metadata: Metadata = {
-  title: "Papo com o Polvo | IA popular",
-  description: "Acorde o Polvo, puxe um assunto e leve o QI dele de 100 a 83 pontos.",
-};
+export const metadata = pageMetadata(
+  "/chat",
+  "Chat com o Polvo | IA Popular",
+  "Pergunte quem é a Letícia ou puxe outro assunto. Converse em português com o Polvo, a IA brasileira de oito braços e chapéu de palha.",
+);
 
 export default function ChatPage() {
   return <Conversation />;

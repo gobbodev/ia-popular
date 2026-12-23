@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore } from "react";
 import AdSlot from "../ad-slot";
 
-import { BrandMark, Promenade } from "../home-art";
+import { BrandLogo, Promenade } from "../home-art";
 import { MascotArt, type GpuStatus, type Pose } from "../mascot";
 import { PaletteCycle, Palettes, usePalette } from "../palettes";
 import {
@@ -845,7 +845,7 @@ export default function Conversation() {
   return (
     <div className={`site-root ${css.page}`} data-theme={theme}>
       <header className={css.header}>
-        <Link className="brand" href="/"><BrandMark />IA popular</Link>
+        <Link className="brand" href="/"><BrandLogo /></Link>
         <Palettes />
         <Link className={css.back} href="/"><Icon name="back" size={17} />Início</Link>
       </header>

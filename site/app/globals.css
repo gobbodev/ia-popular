@@ -25,13 +25,8 @@ button { cursor: pointer; color: inherit }
 }
 .brand, nav, .palettes, .actions, .cta, .chat-link, .kicker,
 .mascot-caption, .mascot-caption a, footer { display: flex; align-items: center }
-.brand {
-  width: fit-content;
-  gap: 10px;
-  color: var(--accent);
-  font: 900 23px/1 "Arial Black", "Segoe UI", sans-serif;
-  letter-spacing: -.07em;
-}
+.brand { width: fit-content }
+.brand img { width: 147px; height: auto }
 nav { gap: clamp(18px, 2.2vw, 34px); font-size: 15px; font-weight: 600 }
 .nav-links { display: contents }
 nav a { position: relative; padding-block: 10px }
@@ -229,8 +224,7 @@ body:has(.player[open]) { overflow: hidden }
 #experimento .comparison p:not(.kicker) { color: #e3edff; font-size: 16px }
 .comparison small { display: block; margin-top: 22px; padding-top: 14px; border-top: 1px solid #416592; color: #c2dcff; font-size: 14px }
 footer { justify-content: space-between; gap: 12px; padding-block: 32px; color: var(--dim); font-size: 13px }
-footer .brand { font-size: 18px }
-footer .brand svg { width: 30px; height: 30px }
+footer .brand img { width: 116px }
 footer > a:last-child { font-weight: 700 }
 .project-links { display: grid; gap: 12px }
 .project-shortcuts { display: flex; align-items: center; gap: 24px }
@@ -263,8 +257,7 @@ footer > a:last-child { font-weight: 700 }
 @media (min-width: 801px) and (max-width: 1000px) {
   .topbar { grid-template-columns: auto 1fr auto; column-gap: 14px }
   .topbar nav { justify-content: center; font-size: 14px; gap: 15px }
-  .topbar .brand { font-size: 20px }
-  .topbar .brand svg { width: 34px }
+  .topbar .brand img { width: 126px }
   .game-status > span { font-size: 12px }
 }
 @media (max-width: 1060px) {
@@ -277,8 +270,6 @@ footer > a:last-child { font-weight: 700 }
 }
 @media (max-width: 800px) {
   .topbar { min-height: 74px; grid-template-columns: auto 1fr auto }
-  .brand { font-size: 20px; gap: 7px }
-  .brand svg { width: 34px }
   nav { justify-content: center; font-size: 13px; gap: 18px }
   .hero { grid-template-columns: 1fr; padding: 38px 0 46px; gap: 18px }
   .hero-copy { display: grid; justify-items: center; text-align: center }
@@ -345,8 +336,7 @@ footer > a:last-child { font-weight: 700 }
   .promenade { transform: scaleY(.8) }
 }
 @media (max-width: 360px) {
-  .topbar .brand { font-size: 17px; gap: 4px }
-  .topbar .brand svg { width: 27px }
+  .topbar .brand img { width: 108px }
   .menu-toggle { margin-left: 2px }
   .palettes button { width: 31px }
   .actions { flex-direction: column; gap: 10px }
@@ -362,8 +352,13 @@ footer > a:last-child { font-weight: 700 }
 }
 
 .recall {background:var(--panel);border:1px solid var(--line);padding:clamp(16px,3vw,32px);border-radius:26px}
-.recall .clue {display:grid;justify-items:center;align-content:center;gap:12px;height:190px;font-size:20px;letter-spacing:-.03em;text-align:center}
+.recall .clue {display:grid;justify-items:center;align-content:center;gap:10px;min-height:216px;font-size:20px;letter-spacing:-.03em;text-align:center}
 .clue :is(img,svg) {width:112px;height:100px;object-fit:contain}
+.clue small { max-width: 38ch; font-size: 15px; line-height: 1.4; color: var(--dim); letter-spacing: normal }
+.memory-result { display: grid; justify-items: center; gap: 8px }
+.memory-result span { color: var(--accent); font-size: 60px; font-weight: 900; line-height: 1; letter-spacing: -.06em }
+.memory-result span small { color: inherit; font-size: 18px }
+.memory-result b { background: var(--sun); color: #123b30; font-size: 15px; border-radius: 24px; padding: 5px 14px; letter-spacing: normal }
 .recall-actions {min-height:80px;display:grid;align-items:center}
 .recallNext {border-radius:16px;background:var(--accent);color:white;min-height:52px;font-weight:700;width:100%}
 .recall .deck {margin:0}

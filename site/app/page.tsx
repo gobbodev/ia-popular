@@ -5,7 +5,7 @@ import AdSlot from "./ad-slot";
 
 import Story from "./story";
 import Mascot from "./mascot";
-import { BrandMark, Lettering, Promenade } from "./home-art";
+import { BrandLogo, Lettering, Promenade } from "./home-art";
 import Link from "next/link";
 import { Palettes, usePalette } from "./palettes";
 
@@ -49,8 +49,8 @@ export default function Home() {
       <header className="shell topbar" onKeyDown={event => {
         if (event.key === "Escape") setMenuOpen(false);
       }}>
-        <a className="brand" href="#inicio" onClick={() => setMenuOpen(false)} aria-label="IA popular, início">
-          <BrandMark />IA popular
+        <a className="brand" href="#inicio" onClick={() => setMenuOpen(false)} aria-label="IA Popular, início">
+          <BrandLogo />
         </a>
         <button type="button" className="menu-toggle" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
           aria-expanded={menuOpen} aria-controls="links" onClick={() => setMenuOpen(!menuOpen)}>
@@ -114,7 +114,7 @@ export default function Home() {
         </section>
       </main>
       <footer className="shell">
-        <a href="#inicio" className="brand"><BrandMark />IA popular</a>
+        <a href="#inicio" className="brand"><BrandLogo /></a>
         <ProjectLinks compact />
         <a href="#inicio">Voltar ao topo ↑</a>
       </footer>

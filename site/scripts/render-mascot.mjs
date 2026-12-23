@@ -17,7 +17,7 @@ const group = (transform, content) => `<g transform="${transform}">${content}</g
 // Each cup is tied to a fixed sample on a cubic in the rest pose.
 // Bending or stretching the arm must never change the sample or count.
 const steps = 22;
-function arm([x,y,r], segments, side, cups, base = gold, tattooIndex) {
+function arm([x,y,r], segments, side, cups, base = gold, tattoo) {
   const points = [];
   for (const [a,b,c,d,u,v,end] of segments) {
     for (let i = points.length ? 1 : 0; i <= steps; i++) {
@@ -49,12 +49,12 @@ function arm([x,y,r], segments, side, cups, base = gold, tattooIndex) {
     art += group(`translate(${cx} ${cy}) rotate(${round(angle*180/PI)})`,
       oval(0,0,size*1.12,size*.78,"#ffe7ae",2.6)+path(`M${-size*.42} 1q${size*.4} ${-size*.6} ${size*.84} -1`,"none",2));
   }
-  if (tattooIndex != null) art += tattoo(points[tattooIndex]);
+  if (tattoo) art += tattoo.draw(points[tattoo.index]);
   return art + path(edge,"none",5.7);
 }
 
 // Anchor the ink to the same moving cross-section as the suckers.
-function tattoo({at,angle,radius}) {
+function clownTattoo({at,angle,radius}) {
   const [x,y] = at(-.38);
   const pen = "#544038";
   return group(`translate(${x} ${y}) rotate(${round(angle*180/PI-90)}) scale(${radius/40})`, [
@@ -67,6 +67,13 @@ function tattoo({at,angle,radius}) {
     oval(0,.5,3.6,3.2,"#ba4831",1.2),
     path("M-7 12L0 15L7 12V18L0 15L-7 18Z",pen,1,pen),
   ].join(""));
+}
+
+function vascoTattoo({at,angle,radius}) {
+  const [x,y] = at(-.38);
+  const cross = "M-11-16H11L5-5L16-11V11L5 5L11 16H-11L-5 5L-16 11V-11L-5-5Z";
+  return group(`translate(${x} ${y}) rotate(${round(angle*180/PI-90)}) scale(${radius/44})`,
+    path(cross,"#cf2235",5,"#432a24") + path(cross,"#cf2235",2.3,"#fff5df"));
 }
 
 // Custom condensed lettering keeps the can legible without a system font.
@@ -241,12 +248,12 @@ function octopus(state,time,sleep,shock) {
       [283,443,318,532,229,557+6*sin(t),33],
       [154,578+6*sin(t),128,512,167,498,15],
       [197,486,206,521,183,524,4],
-    ],-1,[7,14,21,27,35,43],gold,14),
+    ],-1,[7,14,21,27,35,43],gold,{index:14,draw:clownTattoo}),
     arm([405,371,48],[
       [432,435,387,524,464,559+6*cos(t),32],
       [535,593+6*cos(t),591,521,543,485,16],
       [508,458,481,506,519,512,4],
-    ],1,[7,14,20,25,31,37,42,47]),
+    ],1,[7,14,20,25,31,37,42,47],gold,{index:15,draw:vascoTattoo}),
     // Webbing joins all four roots, leaving folds between the arms.
     path("M247 336Q290 305 322 307L376 307Q430 306 465 337L483 368Q460 398 458 421Q389 368 358 414Q319 369 254 411L231 360Z",gold),
     
